@@ -1,0 +1,140 @@
+# Habitron Security Check
+
+Prüft eine Home-Assistant-Anlage auf typische Sicherheitslücken und erstellt einen Bericht mit Ampel, Befunden und Maßnahmen. Die Prüfung liest nur. Geändert wird erst, wenn ein Befund über „Beheben“ einzeln bestätigt wurde. Am Router und an Geräten ändert die App nichts.
+
+## Bedienung
+
+1. App starten und in der Seitenleiste **Security Check** öffnen.
+2. Unter **Einstellungen** die vier Fragen zur Anlage beantworten und den Umfang wählen. „unbekannt" ist erlaubt und wird vorsichtig bewertet. Die Angaben bleiben gespeichert.
+3. In der **Übersicht** auf **Prüfung starten** drücken. Dort steht vorher, was geprüft wird.
+4. Den Bericht ansehen, drucken oder als HTML und JSON herunterladen.
+5. Bei Bedarf über dem Bericht **Beheben** aufklappen und Befunde einzeln abarbeiten.
+
+Das Menü an der Seite:
+
+| Eintrag | Inhalt |
+|---|---|
+| Übersicht | Ergebnis der letzten Prüfung, Start einer neuen |
+| Bericht | der neueste Bericht |
+| Archiv | die letzten zehn Berichte, öffnen oder löschen |
+| Änderungen | was die App an der Anlage geändert hat, mit Rücknahme |
+| Einstellungen | Angaben zur Anlage, Umfang, Stand der Optionen |
+| Regelwerk | Stand und Herkunft der Regeln |
+
+Auf dem Handy klappt das Menü über die drei Striche in der Kopfleiste auf.
+
+## Umfang
+
+Immer geprüft:
+
+- Konfigurationsdateien: Konten, zweiter Faktor, Anmeldesperre, Zugriffstoken, Klartext-Zugangsdaten, Proxy-Einstellungen, Backups und ihre Ziele, Cloud, externe Adresse, KI-Dienste, offene Reparaturen.
+- Supervisor: Versionen und Updates, Apps und ihre Rechte, Samba, SSH, Netzlaufwerke.
+- Ports am HA-Host: alle TCP-Ports, gesehen aus dem Heimnetz.
+- Geräte und Integrationen gegen die Tabellen des Regelwerks: bekannte Lücken, Router-Firmware, Hersteller-Clouds, eigene Integrationen mit offenen Updates.
+
+Nur mit Häkchen in den Einstellungen. Das Häkchen gilt für jede weitere Prüfung, bis es entfernt wird:
+
+- **Heimnetz prüfen.** Sucht Geräte im eigenen Subnetz und baut zu einer festen Portliste Verbindungen auf. Von Weboberflächen wird die Startseite abgerufen. Es gibt keine Anmeldeversuche. An Steuer-Ports wie Modbus oder eBUS werden keine Daten gesendet. Netze mit mehr als 1022 Adressen werden nicht durchsucht.
+- **Router nach Portfreigaben fragen.** Fragt den Router über UPnP, ohne Anmeldung und nur lesend. Ist UPnP am Router aus, bleibt der Punkt „nicht geprüft".
+
+Mit Zugangsdaten des Routers:
+
+- **Router-Zugang.** Unter Einstellungen lassen sich Benutzername und Kennwort der Fritz!Box hinterlegen. Damit liest die App die vollständige Liste der Portfreigaben und die Namen der Geräte über TR-064. Der Bericht nennt den Namen neben der IP-Adresse; mit „Namen im Bericht kürzen“ erscheinen nur die ersten drei Zeichen. Verlangt die Fritz!Box bei der Anmeldung nur ein Kennwort, bleibt der Benutzername leer. An der Fritz!Box muss „Zugriff für Anwendungen zulassen" eingeschaltet sein.
+- Ist „Router nach Portfreigaben fragen" angehakt, läuft diese Abfrage bei jeder Prüfung mit. Für einen vorhandenen Bericht lässt sie sich über die Karte **Router mit Zugangsdaten abfragen** nachholen. Schlägt sie fehl, steht der Grund in dieser Karte.
+- **Speichern und testen** in den Einstellungen fragt den Router sofort ab und zeigt, ob der Zugriff klappt. Bei einem Fehler stehen Grund, Schritt und HTTP-Status in der Karte.
+- Die Zugangsdaten werden verschlüsselt im privaten Ordner der App gespeichert, den keine Freigabe zeigt, und nur an den Router gesendet. Der Schlüssel liegt auf demselben Gerät und wird nicht in Backups aufgenommen. Ein Backup enthält deshalb kein lesbares Kennwort; nach dem Einspielen eines Backups müssen die Zugangsdaten neu eingetragen werden. Wer vollen Zugriff auf das Gerät hat, kann sie entschlüsseln. **Zugangsdaten löschen** entfernt beide Dateien.
+
+Bitte den Heimnetz-Scan nur im eigenen Netz ausführen.
+
+Jede IP-Adresse im Bericht gleicht die App mit Home Assistant ab. Führt Home Assistant das Gerät, nennt der Befund die Art: Haustechnik, Kamera oder Unterhaltungsgerät. Befunde an Unterhaltungsgeräten wie Fernsehern und Lautsprechern zählen höchstens als niedrig. Port 9999 gilt nur als eBUS und Port 7777 nur als Habitron, wenn das Gerät eBUS-Daten sendet oder Home Assistant es so führt.
+
+## Punktzahl
+
+Die Ampel: Grün bei 90 bis 100 Punkten, Gelb bei 75 bis 89 Punkten oder einem Befund „hoch“, Rot unter 75 Punkten oder bei einem Befund „kritisch“.
+
+Die Punktzahl startet bei 100. Jede Stufe kann höchstens ihr Kontingent kosten: kritisch 50, hoch 30, mittel 15, niedrig 5. Jeder Befund kostet ein Fünftel davon, also 10, 6, 3 oder 1 Punkt. Nach fünf Befunden ist eine Stufe ausgeschöpft. Hinweise kosten nichts. Die Zahl hängt nur von den Befunden ab und ist deshalb zwischen Anlagen vergleichbar, wenn der Umfang der Prüfung gleich war.
+
+Neben dem Gesamtwert zeigt der Bericht zwei Teilwerte mit eigener Ampel, berechnet nach demselben Schema:
+
+- **Extern**: was durch den Router oder über Dienste im Internet erreichbar ist. Dazu zählen Fernzugriff, externe Adresse, Portfreigaben, Router-Firmware, Proxy- und Browser-Schutz, Sprachassistenten, KI-Dienste und Hersteller-Clouds.
+- **Intern**: was ein Gerät oder eine App im Heimnetz ausnutzen kann. Dazu zählen Konten und Anmeldung, Apps, Integrationen, Zugangsdaten in YAML, offene Ports und Geräte im Heimnetz.
+
+Backups, Diagnosedaten und der Umfang der Anlage zählen nur im Gesamtwert. Jeder Befund trägt das Etikett „extern“ oder „intern“. Grün ist eine Kachel nur, wenn alle ihre Punkte geprüft wurden. Fehlt ein Teil, zum Beispiel die Router-Abfrage, ist die Ampel grau und die Kachel nennt, wie viele Punkte fehlen. Gelb und Rot gelten immer.
+
+## Beheben
+
+Unter dem Bericht listet **Beheben** die Befunde, die sich in der App ändern oder mit einer Anleitung abarbeiten lassen. Jeder Befund hat eine eigene Seite mit Vorher und Nachher und den Folgen. Geändert wird erst nach dem Haken und **Jetzt ändern**. Einen Knopf für alles gibt es nicht.
+
+Die App ändert selbst:
+
+| Befund | Änderung | Rücknahme |
+|---|---|---|
+| Keine Anmeldesperre | Fehlversuche bis zur Sperre, Standard 5 | Home Assistant nimmt die Änderung zurück, wenn sie nicht bestätigt wird |
+| Backup-Ziel unverschlüsselt | Verschlüsselung für alle Ziele | ja |
+| Zu viele Administratoren | ausgewählte Konten werden Benutzer | ja |
+| SSH mit Passwort | Passwort aus, Zugang nur mit Schlüssel | nein, das alte Passwort wird nicht aufbewahrt |
+| Samba ohne Passwort oder für ganze Netze offen | Passwort und erlaubte Adressen | Adressliste ja, Passwort nein |
+
+Dazu im Einzelnen:
+
+- **Anmeldesperre.** Home Assistant startet sofort neu. Danach die App öffnen und die Änderung innerhalb von fünf Minuten bestätigen. Ohne Bestätigung nimmt Home Assistant sie zurück und startet noch einmal neu.
+- **Backups.** Geht nur, wenn in Home Assistant schon ein Verschlüsselungsschlüssel festgelegt ist. Gilt für neue Backups.
+- **Administratoren.** Der Besitzer und das Konto, das die Seite gerade nutzt, stehen nicht zur Auswahl.
+- **SSH.** Geht nur, wenn in der SSH-App ein Schlüssel hinterlegt ist. Die SSH-App startet neu.
+- **Samba.** Das Passwort wird eingegeben, nicht erzeugt. Die App speichert es nicht. Erlaubt sind bis zu 8 Adressen oder Netze aus dem Heimnetz, keines größer als 256 Adressen. Die Samba-App startet neu.
+
+Mit Anleitung und **Erneut prüfen**: zweiter Faktor, ungenutzte Zugriffstoken, Zugangsdaten in YAML-Dateien. Diese Schritte kann nur das jeweilige Konto oder ein Mensch mit Blick in die Dateien tun.
+
+Die Seite **Änderungen** zeigt, was die App geändert hat, und bietet die Rücknahme an. Passwörter und Schlüssel stehen dort nie. Im Bericht tragen erledigte Befunde den Vermerk „behoben am“. Die Punktzahl ändert sich erst mit einer neuen Prüfung.
+
+Die App schreibt nie in Dateien von Home Assistant. Sie nutzt die Schnittstellen von Home Assistant und Supervisor, so wie die Oberfläche selbst.
+
+## Datenschutz
+
+- In der Werkseinstellung verlässt nichts das Gerät. Es gibt keine Telemetrie.
+- Die beiden Online-Optionen sind aus. Was sie senden, steht unter Einstellungen.
+- Kennwörter, Token und Schlüssel werden nicht in den Bericht übernommen. Festgehalten wird nur, ob ein Kennwort gesetzt ist.
+- Die App speichert ein einziges Kennwort: das des Routers, und nur, wenn es unter Einstellungen eingetragen wurde. Es liegt verschlüsselt vor und steht nie in Berichten oder im Protokoll.
+- Berichte liegen als JSON im Datenordner der App unter `reports`. Die Ansicht und der HTML-Download werden daraus bei jedem Aufruf neu aufgebaut. Sie beschreiben den Aufbau der Anlage und sollten nicht öffentlich geteilt werden.
+
+## Rechte der App
+
+| Recht | Wofür |
+|---|---|
+| Supervisor-Rolle `manager` | Einstellungen anderer Apps lesen (Samba, SSH); beim Beheben die Optionen der Samba- und der SSH-App ändern und diese Apps neu starten |
+| Zugriff auf Home Assistant (`homeassistant_api`) | Nur beim Beheben: Anmeldesperre, Backup-Verschlüsselung und Rechte von Konten ändern |
+| Host-Netz | Ports am Host und im Heimnetz so prüfen, wie andere Geräte sie sehen |
+| Konfigurationsordner, nur lesend | Konten, Backups und YAML-Dateien auswerten |
+
+Die Oberfläche ist nur über Home Assistant erreichbar. Der Server lauscht auf der internen Adresse des Supervisors und nimmt nur von dort Verbindungen an.
+
+## Grenzen
+
+- Ein Punkt ohne Befund ist kein Beweis für Sicherheit. Der Bericht nennt je Prüfung, was sie nicht erkennt.
+- Weboberflächen, die erst nach einem Klick eine Anmeldung verlangen, können als „ohne Anmeldung" erscheinen.
+- UDP-Dienste und IPv6-Freigaben werden nicht erfasst.
+- Die Tabelle der Geräte-Lücken ist ein Ausschnitt. Ein Gerät ohne Treffer kann trotzdem Lücken haben. Geräte, deren Firmware-Stand Home Assistant nicht kennt, erscheinen als „möglich“.
+- In der Companion-App funktioniert das Herunterladen nicht zuverlässig. Dafür den Browser nutzen.
+- `secrets.yaml` wird nie geöffnet. Ob dort ein einzelner Eintrag fehlt, erkennt die App deshalb nicht.
+- Beheben ändert nur die genannte Einstellung. Zugangsdaten, die schon in Backups oder Kopien standen, bleiben dort lesbar und gehören beim Anbieter erneuert.
+
+## Einstellungen
+
+| Option | Bedeutung |
+|---|---|
+| `report_language` | Sprache des Berichts. Englische Texte folgen in einer späteren Version. |
+| `rules_update` | Lädt höchstens einmal am Tag ein neues Regelwerk von GitHub. Standard: aus. |
+| `online_checks` | Fragt bei GitHub die neueste Version eigener Integrationen ab, die kein Store verwaltet. Standard: aus. |
+
+### Regelwerk aktualisieren
+
+Das Regelwerk enthält Schwellen, Portlisten und die Tabellen für Geräte-Lücken, Router-Firmware, Hersteller und Werkspasswörter. Die App bringt einen Stand mit. Mit `rules_update` holt sie beim Start und vor einer Prüfung einen neueren Stand.
+
+- Gesendet wird nur der Abruf der Datei. Daten der Anlage gehen nicht mit.
+- Das Regelwerk ist signiert. Die App prüft Signatur, Prüfsummen und Inhalt und nimmt nur neuere Stände an. Schlägt eine Prüfung fehl, bleibt der bisherige Stand.
+- Ein Update ändert nur Daten, nie Programmcode. Neue Prüfungen kommen mit einer neuen Version der App.
+- Die Seite **Regelwerk** und der Bericht zeigen, welcher Stand verwendet wurde. Dort lässt sich auch sofort nach einem neuen Stand suchen.
+
+### Online-Abfragen
+
+Eigene Integrationen aus einem Store prüft die App ohne Internet, der Store kennt die neueste Version. Für Integrationen ohne Store fragt `online_checks` die Seite des Projekts bei GitHub. Gesendet wird nur der Name des Repositorys, höchstens 30 Abfragen je Prüfung.

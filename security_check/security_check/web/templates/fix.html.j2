@@ -1,0 +1,70 @@
+{% extends "base.html.j2" %}
+{% block content %}
+<div class="page-h"><svg class="ico"><use href="#i-fix"/></svg><h1>{{ t("web.fix_title") if fix else guide.title }}</h1></div>
+<div class="buttons"><a class="button" href="../../view/{{ report_id }}">{{ t("web.back") }}</a></div>
+<article class="card finding {{ finding.severity }}">
+  <h3><span class="badge sev-{{ finding.severity }}">{{ t("severity." ~ finding.severity) }}</span> {{ finding.title }}<span class="cid">{{ finding.check_id }}</span>{% if finding.fixed %} <span class="badge fixed">{{ t("ui.fixed") }}</span>{% endif %}</h3>
+  <dl class="facts">
+    <dt>{{ t("ui.evidence") }}</dt><dd>{{ finding.evidence }}</dd>
+    {% if finding.affected %}<dt>{{ t("ui.affected") }}</dt><dd>{{ finding.affected|join(", ") }}</dd>{% endif %}
+    <dt>{{ t("ui.recommendation") }}</dt><dd class="do">{{ finding.recommendation }}</dd>
+  </dl>
+</article>
+{% if fix and not plan.possible %}
+<div class="note">{{ reason }}</div>
+{% elif fix %}
+<form method="post" action="../../fix/{{ report_id }}/{{ finding.id }}" autocomplete="off">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div class="pcard form">
+    <h2>{{ t("web.fix_what") }}</h2>
+    <p>{{ t("fixes." ~ fix.fix_id ~ ".what") }}</p>
+    {% if plan.rows or plan.choices %}
+    <div class="tablewrap">
+    <table>
+      <thead><tr>{% if plan.choices %}<th></th>{% endif %}<th>{{ t("web.fix_setting") }}</th><th>{{ t("web.fix_before") }}</th><th>{{ t("web.fix_after") }}</th></tr></thead>
+      <tbody>
+      {% for row in plan.rows %}
+      <tr>{% if plan.choices %}<td></td>{% endif %}<td>{{ row.label }}</td><td>{{ row.before }}</td><td><b>{{ row.after }}</b></td></tr>
+      {% endfor %}
+      {% for row in plan.choices %}
+      <tr><td><input type="checkbox" name="choice" value="{{ row.id }}" id="c-{{ row.id }}"></td><td><label for="c-{{ row.id }}">{{ row.label }}</label></td><td>{{ row.before }}</td><td><b>{{ row.after }}</b></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% endif %}
+    {% for field in plan.inputs %}
+    <label class="row"><span>{{ field.label }}</span>
+      <input type="{{ field.type }}" name="{{ field.name }}" autocomplete="{{ "new-password" if field.type == "password" else "off" }}"
+        {%- if field.value is defined and field.value is not none %} value="{{ field.value }}"{% endif %}
+        {%- if field.min is defined %} min="{{ field.min }}" max="{{ field.max }}"{% endif %}
+        {%- if field.type == "password" %} maxlength="128"{% else %} maxlength="200"{% endif %} required></label>
+    {% endfor %}
+  </div>
+  {% if plan.warnings %}
+  <div class="pcard">
+    <h2>{{ t("web.fix_effects") }}</h2>
+    <ul class="plain">{% for line in plan.warnings %}<li>{{ line }}</li>{% endfor %}</ul>
+  </div>
+  {% endif %}
+  <div class="pcard form">
+    <label class="check"><input type="checkbox" name="understood" value="1" required><span>{{ t("web.fix_understood") }}</span></label>
+    <p class="buttons"><button type="submit" class="primary">{{ t("web.fix_apply") }}</button></p>
+  </div>
+</form>
+{% else %}
+<div class="pcard">
+  <h2>{{ t("web.fix_steps") }}</h2>
+  <ol>{% for step in guide.steps %}<li>{{ step }}</li>{% endfor %}</ol>
+  {% if guide.link %}<p><a class="button" href="{{ guide.link.href }}" target="_top" rel="noopener">{{ guide.link.label }}</a></p>{% endif %}
+</div>
+{% if guide.recheck %}
+<form method="post" action="../../recheck/{{ report_id }}/{{ finding.id }}">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <p class="buttons"><button type="submit" class="primary">{{ t("web.fix_recheck") }}</button> <span class="muted">{{ t("web.fix_recheck_text") }}</span></p>
+</form>
+{% else %}
+<p class="muted">{{ t("web.fix_recheck_scan") }}</p>
+{% endif %}
+{% endif %}
+{% endblock %}

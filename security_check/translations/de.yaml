@@ -1,0 +1,11 @@
+---
+configuration:
+  report_language:
+    name: Berichtssprache
+    description: Sprache des Berichts. Englische Texte folgen in einer späteren Version.
+  rules_update:
+    name: Regelwerk aktualisieren
+    description: Lädt höchstens einmal am Tag ein signiertes Regelwerk von GitHub. Es werden keine Daten der Anlage gesendet.
+  online_checks:
+    name: Online-Abfragen
+    description: Fragt bei GitHub die neueste Version eigener Integrationen ab, die kein Store verwaltet. Gesendet wird nur der Name des Repositorys.

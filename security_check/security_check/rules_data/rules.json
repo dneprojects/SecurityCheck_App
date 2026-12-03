@@ -1,0 +1,170 @@
+{
+  "version": "2026.12.9",
+  "created": "2026-12-03",
+  "weights": {
+    "critical": 10,
+    "high": 6,
+    "medium": 3,
+    "low": 1,
+    "info": 0
+  },
+  "score_budgets": {
+    "critical": 50,
+    "high": 30,
+    "medium": 15,
+    "low": 5
+  },
+  "thresholds": {
+    "admins_medium": 1,
+    "admins_high": 2,
+    "backup_max_age_days": 14,
+    "backup_min_copies": 2,
+    "backup_failed_gap_hours": 24,
+    "exposed_many": 50,
+    "yaml_min_value_length": 4,
+    "core_releases_behind_high": 2,
+    "addon_rating_low": 2,
+    "flat_network_hosts": 8,
+    "lan_max_hosts": 1022,
+    "host_probe_max_ports": 64,
+    "router_max_mappings": 200,
+    "http_min_visible_text": 80,
+    "dynamic_port_min": 32768,
+    "cve_max_findings": 25,
+    "component_stale_months": 12,
+    "online_max_lookups": 30,
+    "token_unused_days": 180,
+    "tokens_many": 10,
+    "custom_components_many": 15,
+    "light_green_min": 90,
+    "light_yellow_min": 75
+  },
+  "yaml": {
+    "secret_key_pattern": "(?i)(^|_)(password|passwd|pwd|secret|token|api_?key|client_secret|psk|bearer|access_key|private_key|auth_key|pin)($|_)",
+    "id_key_pattern": "(?i)(^|_)(id|ids|uuid|mac|address|url|path|file|entity|device)$",
+    "max_file_bytes": 2000000,
+    "max_files": 500
+  },
+  "sensitive_domains": ["lock", "alarm_control_panel", "camera"],
+  "sensitive_cover_classes": ["garage", "door", "gate"],
+  "cloud_assistants": ["cloud.google_assistant", "cloud.alexa"],
+  "nabu_casa_domains": ["ui.nabu.casa"],
+  "addon_kinds": {
+    "core_ssh": "ssh",
+    "a0d7b954_ssh": "ssh_community",
+    "core_samba": "samba",
+    "core_mosquitto": "mosquitto"
+  },
+  "host_known_ports": {
+    "22": "ssh",
+    "53": "dns",
+    "111": "rpcbind",
+    "80": "http",
+    "139": "samba",
+    "443": "https",
+    "445": "samba",
+    "1883": "mqtt",
+    "1884": "mqtt_ws",
+    "4357": "observer",
+    "5355": "llmnr",
+    "5357": "wsd",
+    "8123": "core",
+    "8883": "mqtt_tls",
+    "8884": "mqtt_wss",
+    "18555": "go2rtc",
+    "22222": "dev_ssh",
+    "40000": "matter_ws"
+  },
+  "addon_host_ports": [
+    {"match": "music_assistant", "ports": [8095, 8097, 8927]},
+    {"match": "smart_hub", "ports": [7777]}
+  ],
+  "lan_sweep_ports": [80, 443, 22, 445, 8080],
+  "lan_ports": [21, 22, 23, 80, 81, 443, 445, 502, 554, 1883, 1984, 3389, 5000, 5001, 5900, 7777, 8000, 8080, 8081, 8123, 8443, 8554, 8883, 9999],
+  "http_ports_tls": [443, 5001, 8443],
+  "mqtt_ports": [1883],
+  "http_probe_ports": [80, 81, 443, 1984, 5000, 5001, 8000, 8080, 8081, 8095, 8099, 8123, 8443, 9000],
+  "never_probe_ports": [21, 22, 23, 53, 139, 445, 502, 554, 1883, 1884, 3389, 5355, 5900, 6638, 7777, 8554, 8555, 8883, 8884, 9999, 20108, 22222],
+  "stream_ports": [554, 1984, 8554, 8555],
+  "control_ports": {
+    "502": "modbus",
+    "7777": "habitron",
+    "9999": "ebus"
+  },
+  "control_ports_lower": [502],
+  "insecure_ports": {
+    "21": "ftp",
+    "23": "telnet"
+  },
+  "remote_desktop_ports": {
+    "5900": "vnc",
+    "3389": "rdp"
+  },
+  "router_sensitive_ports": [21, 22, 23, 139, 445, 502, 554, 1883, 1984, 3389, 5000, 5001, 5900, 7777, 8123, 8554, 9999, 22222],
+  "open_server_signatures": ["ShellyHTTP"],
+  "login_signatures": ["type=\"password\"", "type='password'", "type=password", "login", "log in", "sign in", "signin", "anmeld", "passwor", "kennwort", "authent", "home-assistant", "unauthorized"],
+  "control_title_keywords": ["heiz", "heat", "ebus", "modbus", "solar", "wallbox", "kamera", "camera", "tür", "door", "garage", "alarm", "stream", "nvr", "habitron", "smart hub"],
+  "ai_cloud_domains": ["openai_conversation", "google_generative_ai_conversation", "anthropic", "open_router", "extended_openai_conversation"],
+  "instance_link_domains": ["remote_homeassistant"],
+  "repair_security_keywords": ["ssl", "tls", "certificate", "insecure", "unencrypted", "encryption", "password", "security", "vulnerab", "unhealthy", "untrusted"],
+  "backup_offsite_agents": ["cloud", "google_drive", "onedrive", "dropbox", "aws_s3", "azure_storage", "backblaze_b2", "cloudflare_r2", "idrive_e2"],
+  "checks": [
+    {"id": "ACC-01", "group": "accounts", "side": "inside", "needs": ["storage"], "effort": "sofort", "fix": "guided"},
+    {"id": "ACC-02", "group": "accounts", "side": "inside", "needs": ["storage"], "effort": "sofort", "fix": "auto"},
+    {"id": "ACC-03", "group": "accounts", "side": "inside", "needs": ["storage"], "effort": "sofort", "fix": "auto"},
+    {"id": "ACC-04", "group": "accounts", "side": "inside", "needs": ["yaml"], "effort": "sofort", "fix": "manual"},
+    {"id": "ACC-05", "group": "accounts", "side": "inside", "needs": ["storage"], "effort": "woche", "fix": "guided"},
+    {"id": "ACC-06", "group": "accounts", "side": "inside", "needs": ["storage"], "effort": "woche", "fix": "none"},
+    {"id": "ACC-07", "group": "accounts", "side": "inside", "needs": ["storage"], "effort": "sofort", "fix": "manual"},
+
+    {"id": "CLD-01", "group": "cloud", "side": "outside", "needs": ["storage"], "effort": "sofort", "fix": "manual"},
+    {"id": "CLD-02", "group": "cloud", "side": "outside", "needs": ["storage"], "effort": "sofort", "fix": "manual"},
+    {"id": "CLD-03", "group": "cloud", "side": "outside", "needs": ["storage"], "effort": "woche", "fix": "manual"},
+    {"id": "CLD-04", "group": "cloud", "side": "outside", "needs": ["storage"], "effort": "woche", "fix": "manual"},
+    {"id": "CLD-05", "group": "cloud", "needs": ["storage"], "effort": "woche", "fix": "none"},
+    {"id": "CLD-06", "group": "cloud", "side": "outside", "needs": ["storage"], "effort": "woche", "fix": "manual"},
+
+    {"id": "ADD-01", "group": "addons", "side": "inside", "needs": ["supervisor"], "effort": "sofort", "fix": "auto"},
+    {"id": "ADD-02", "group": "addons", "side": "inside", "needs": ["host_net"], "effort": "sofort", "fix": "guided"},
+    {"id": "ADD-03", "group": "addons", "side": "inside", "needs": ["supervisor"], "effort": "sofort", "fix": "auto"},
+    {"id": "ADD-04", "group": "addons", "side": "inside", "needs": ["host_net"], "effort": "woche", "fix": "none"},
+    {"id": "ADD-05", "group": "addons", "side": "inside", "needs": ["supervisor"], "effort": "woche", "fix": "manual"},
+    {"id": "ADD-06", "group": "addons", "side": "inside", "needs": ["supervisor"], "effort": "sofort", "fix": "manual"},
+    {"id": "ADD-07", "group": "addons", "side": "inside", "needs": ["supervisor", "host_net"], "effort": "woche", "fix": "manual"},
+    {"id": "ADD-08", "group": "addons", "side": "inside", "needs": ["supervisor", "host_net"], "effort": "sofort", "fix": "manual"},
+    {"id": "ADD-09", "group": "addons", "side": "inside", "needs": ["supervisor"], "effort": "woche", "fix": "manual"},
+    {"id": "ADD-10", "group": "addons", "side": "inside", "needs": ["supervisor"], "effort": "woche", "fix": "manual"},
+
+    {"id": "CFG-01", "group": "config", "side": "inside", "needs": ["yaml"], "effort": "sofort", "fix": "guided"},
+    {"id": "CFG-02", "group": "config", "side": "inside", "needs": ["yaml"], "effort": "woche", "fix": "none"},
+    {"id": "CFG-03", "group": "config", "side": "inside", "needs": ["yaml"], "effort": "woche", "fix": "manual"},
+    {"id": "CFG-04", "group": "config", "side": "outside", "needs": ["yaml"], "effort": "sofort", "fix": "manual"},
+    {"id": "CFG-05", "group": "config", "side": "outside", "needs": ["storage"], "effort": "woche", "fix": "manual"},
+    {"id": "CFG-06", "group": "config", "side": "inside", "needs": ["files", "storage"], "effort": "woche", "fix": "manual"},
+    {"id": "CFG-07", "group": "config", "side": "inside", "needs": ["storage"], "effort": "quartal", "fix": "manual"},
+    {"id": "CFG-08", "group": "config", "side": "inside", "needs": ["storage"], "effort": "woche", "fix": "manual"},
+
+    {"id": "BAK-01", "group": "backup", "needs": ["storage"], "effort": "sofort", "fix": "auto"},
+    {"id": "BAK-02", "group": "backup", "needs": ["storage"], "effort": "woche", "fix": "manual"},
+    {"id": "BAK-03", "group": "backup", "needs": ["storage"], "effort": "sofort", "fix": "manual"},
+    {"id": "BAK-04", "group": "backup", "needs": ["storage"], "effort": "quartal", "fix": "none"},
+
+    {"id": "NET-01", "group": "host", "side": "inside", "needs": ["host_net", "supervisor"], "effort": "woche", "fix": "manual"},
+    {"id": "NET-02", "group": "host", "side": "inside", "needs": ["host_net"], "effort": "woche", "fix": "manual"},
+    {"id": "NET-03", "group": "host", "side": "outside", "needs": ["storage", "supervisor"], "effort": "sofort", "fix": "manual"},
+    {"id": "NET-04", "group": "host", "side": "inside", "needs": ["supervisor", "lan"], "effort": "quartal", "fix": "manual"},
+
+    {"id": "LAN-01", "group": "lan", "side": "inside", "needs": ["lan"], "effort": "woche", "fix": "none"},
+    {"id": "LAN-02", "group": "lan", "side": "inside", "needs": ["lan"], "effort": "woche", "fix": "manual"},
+    {"id": "LAN-03", "group": "lan", "side": "inside", "needs": ["lan"], "effort": "woche", "fix": "manual"},
+    {"id": "LAN-04", "group": "lan", "side": "inside", "needs": ["storage"], "effort": "woche", "fix": "manual"},
+    {"id": "LAN-05", "group": "lan", "side": "inside", "needs": ["lan"], "effort": "woche", "fix": "manual"},
+
+    {"id": "RTR-01", "group": "router", "side": "outside", "needs": ["router"], "effort": "sofort", "fix": "manual"},
+    {"id": "RTR-02", "group": "router", "side": "outside", "needs": ["supervisor"], "effort": "sofort", "fix": "manual"},
+    {"id": "RTR-03", "group": "router", "side": "outside", "needs": ["storage"], "effort": "woche", "fix": "manual"},
+
+    {"id": "GEN-01", "group": "general", "needs": ["storage"], "effort": "quartal", "fix": "none"},
+    {"id": "GEN-02", "group": "general", "side": "outside", "needs": ["storage"], "effort": "quartal", "fix": "none"}
+  ]
+}

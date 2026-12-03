@@ -1,0 +1,11 @@
+---
+configuration:
+  report_language:
+    name: Report language
+    description: Language of the report. English texts will follow in a later version.
+  rules_update:
+    name: Update rules
+    description: Downloads a signed rule set from GitHub at most once a day. No data of this installation is sent.
+  online_checks:
+    name: Online lookups
+    description: Asks GitHub for the latest version of custom integrations that no store manages. Only the repository name is sent.

@@ -1,0 +1,38 @@
+name: Rules release
+
+# Publishes the signed rule bundle. The private key is never in this repository or its secrets:
+# release/rules-bundle.tar.gz is signed on the maintainer's machine (tools/build_bundle.py) and committed.
+# This workflow only checks it and attaches it to a release. Start it with a tag "rules-JJJJ.MM.N".
+#
+# The app downloads releases/latest/download/rules-bundle.tar.gz, so every later release
+# of this repository must carry the bundle as well.
+
+on:
+  push:
+    tags: ["rules-*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - run: pip install --requirement requirements-dev.txt
+      - run: pytest -q
+      - name: Check the signed bundle
+        run: >
+          python tools/build_bundle.py --verify release/rules-bundle.tar.gz
+          --same-as-repo --expect-version "${GITHUB_REF_NAME#rules-}"
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "$GITHUB_REF_NAME" release/rules-bundle.tar.gz
+          --title "Regelwerk ${GITHUB_REF_NAME#rules-}"
+          --notes "Signiertes Regelwerk. Die App lädt es, wenn die Option zum Aktualisieren des Regelwerks eingeschaltet ist."
+          --latest

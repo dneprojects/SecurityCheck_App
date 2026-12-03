@@ -1,0 +1,70 @@
+{% extends "base.html.j2" %}
+{% block content %}
+<div class="page-h"><svg class="ico"><use href="#i-doc"/></svg><h1>{{ t("web.report_from", created=created) }}</h1></div>
+<div class="buttons">
+  <button type="button" id="print">{{ t("web.print") }}</button>
+  <a class="button" href="../download/{{ report_id }}/html">{{ t("web.download") }} HTML</a>
+  <a class="button" href="../download/{{ report_id }}/json">{{ t("web.download") }} JSON</a>
+</div>
+{% if fixables %}
+<details class="fold">
+  <summary>{{ t("web.fix_section", n=fixables|length) }}</summary>
+  <div class="body">
+    <p class="muted">{{ t("web.fix_section_text") }}</p>
+    <div class="rows">
+      {% for row in fixables %}
+      <div>
+        <span><span class="badge sev-{{ row.finding.severity }}">{{ t("severity." ~ row.finding.severity) }}</span></span>
+        <span class="grow">{{ row.finding.title }}{% if row.finding.fixed %} <span class="badge fixed">{{ t("ui.fixed") }}</span>{% endif %}</span>
+        <span class="act"><a class="button" href="../fix/{{ report_id }}/{{ row.finding.id }}">{{ t("web.fix_button_" ~ row.kind) }}</a></span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</details>
+{% endif %}
+{% if router_host %}
+<details class="fold"{{ " open" if router_error }}>
+  <summary>{{ t("web.tr064") }}{% if has_tr064 %} ✓{% endif %}</summary>
+  <div class="body">
+    {% if router_error %}<div class="note err">{{ router_error }}{% if router_detail %}<br><span class="muted">{{ t("web.err_detail", detail=router_detail) }}</span>{% endif %}</div>{% endif %}
+    <p class="muted">{{ t("web.tr064_text", host=router_host) }}</p>
+    {% if router_login %}
+    <form method="post" action="../router/{{ report_id }}">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <p class="buttons"><button type="submit" class="primary">{{ t("web.tr064_start") }}</button>
+        <a class="button" href="../settings#router">{{ t("web.tr064_change") }}</a></p>
+    </form>
+    {% else %}
+    <p>{{ t("web.tr064_need_login") }}</p>
+    <p class="buttons"><a class="button primary" href="../settings#router">{{ t("web.tr064_to_settings") }}</a></p>
+    {% endif %}
+  </div>
+</details>
+{% endif %}
+<iframe class="report" id="report" src="../report/{{ report_id }}?embed=1{% if go %}#go-{{ go }}{% endif %}" title="{{ t("ui.product") }}"></iframe>
+{% endblock %}
+{% block script %}
+<script>
+(function () {
+  var frame = document.getElementById('report');
+  // the report takes its full height, so the page scrolls as one
+  function fit() {
+    try {
+      var doc = frame.contentDocument;
+      if (doc && doc.body) { frame.style.height = (doc.body.offsetHeight + 4) + 'px'; }
+    } catch (e) { /* keeps its minimum height */ }
+  }
+  frame.addEventListener('load', function () {
+    fit();
+    var doc = frame.contentDocument;
+    if (doc && window.ResizeObserver) { new ResizeObserver(fit).observe(doc.body); }
+  });
+  window.addEventListener('resize', fit);
+  document.getElementById('print').addEventListener('click', function () {
+    frame.contentWindow.focus();
+    frame.contentWindow.print();
+  });
+})();
+</script>
+{% endblock %}

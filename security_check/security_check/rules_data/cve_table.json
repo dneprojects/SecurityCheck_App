@@ -1,0 +1,827 @@
+{
+  "devices": [
+    {
+      "id": "CVE-2026-57473",
+      "match": {
+        "manufacturer": "(?i)^reolink",
+        "model": "(?i)home hub",
+        "sw_version_lt": "3.3.0.456",
+        "version_parse": "dotted"
+      },
+      "severity": "medium",
+      "cvss": 5.8,
+      "title_de": "Reolink Home Hub: Kamera-Zugangsdaten im lokalen Netz angreifbar",
+      "advice_de": "Firmware des Home Hub auf v3.3.0.456_26031911 oder neuer aktualisieren.",
+      "source": "https://www.nozominetworks.com/labs/vulnerability-advisories-cve-2026-57473",
+      "published": "2026-06-26"
+    },
+    {
+      "id": "CVE-2025-55637",
+      "match": {
+        "manufacturer": "(?i)^reolink",
+        "model": "(?i)video doorbell.*wi-?fi",
+        "sw_version_lt": null,
+        "version_parse": "none"
+      },
+      "severity": "critical",
+      "cvss": 9.8,
+      "title_de": "Reolink Video Doorbell WiFi: Befehlseinschleusung über DDNS-Einstellung",
+      "advice_de": "Neueste Firmware einspielen und die Türklingel nicht direkt aus dem Internet erreichbar machen.",
+      "source": "https://nvd.nist.gov/vuln/detail/CVE-2025-55637",
+      "published": "2025-08-22"
+    },
+    {
+      "id": "CVE-2026-102369",
+      "match": {
+        "manufacturer": "(?i)^(tp-?link|tapo)",
+        "model": "(?i)^(tapo[ _-]?)?c120",
+        "hw_version": "(?i)^(v(er)?[. ]?)?1([.]|$)",
+        "sw_version_lt": "1.9.4",
+        "version_parse": "dotted"
+      },
+      "severity": "high",
+      "cvss": 8.7,
+      "title_de": "Tapo C120: Befehlsausführung ohne Anmeldung aus dem lokalen Netz",
+      "advice_de": "Kamera-Firmware in der Tapo-App auf 1.9.4 oder neuer aktualisieren.",
+      "source": "https://www.tp-link.com/us/support/faq/5321/",
+      "published": "2026-10-01"
+    },
+    {
+      "id": "CVE-2026-15315",
+      "match": {
+        "manufacturer": "(?i)^(tp-?link|tapo)",
+        "model": "(?i)^(tapo[ _-]?)?c200",
+        "hw_version": "(?i)^(v(er)?[. ]?)?5([.]|$)",
+        "sw_version_lt": "1.4.6",
+        "version_parse": "dotted"
+      },
+      "severity": "high",
+      "cvss": 8.8,
+      "title_de": "Tapo C200: Anmeldung aus dem lokalen Netz umgehbar",
+      "advice_de": "Kamera-Firmware in der Tapo-App aktualisieren (Hardware V5 ab 1.4.6, Hardware V3 ab 1.9.2).",
+      "source": "https://www.tp-link.com/us/support/faq/5248/",
+      "published": "2026-08-18"
+    },
+    {
+      "id": "CVE-2026-15315",
+      "match": {
+        "manufacturer": "(?i)^(tp-?link|tapo)",
+        "model": "(?i)^(tapo[ _-]?)?c200",
+        "hw_version": "(?i)^(v(er)?[. ]?)?3([.]|$)",
+        "sw_version_lt": "1.9.2",
+        "version_parse": "dotted"
+      },
+      "severity": "high",
+      "cvss": 8.8,
+      "title_de": "Tapo C200: Anmeldung aus dem lokalen Netz umgehbar",
+      "advice_de": "Kamera-Firmware in der Tapo-App aktualisieren (Hardware V5 ab 1.4.6, Hardware V3 ab 1.9.2).",
+      "source": "https://www.tp-link.com/us/support/faq/5248/",
+      "published": "2026-08-18"
+    },
+    {
+      "id": "CVE-2026-34121",
+      "match": {
+        "manufacturer": "(?i)^(tp-?link|tapo)",
+        "model": "(?i)^(tapo[ _-]?)?c520ws",
+        "sw_version_lt": "1.2.4",
+        "version_parse": "dotted"
+      },
+      "severity": "high",
+      "cvss": 8.8,
+      "title_de": "Tapo C520WS: Konfigurationsdienst ohne Anmeldung aus dem lokalen Netz nutzbar",
+      "advice_de": "Kamera-Firmware in der Tapo-App auf 1.2.4 oder neuer aktualisieren.",
+      "source": "https://www.tp-link.com/us/support/faq/5047/",
+      "published": "2026-04-02"
+    },
+    {
+      "id": "CVE-2025-15557",
+      "match": {
+        "manufacturer": "(?i)^(tp-?link|tapo)",
+        "model": "(?i)^(tapo[ _-]?)?p100",
+        "sw_version_lt": "1.2.6",
+        "version_parse": "dotted"
+      },
+      "severity": "high",
+      "cvss": 8.8,
+      "title_de": "Tapo P100: Cloud-Verbindung im lokalen Netz abhör- und manipulierbar",
+      "advice_de": "Firmware der Steckdose in der Tapo-App auf 1.2.6 oder neuer aktualisieren.",
+      "source": "https://www.tp-link.com/us/support/faq/4949/",
+      "published": "2026-02-05"
+    },
+    {
+      "id": "CVE-2026-76784",
+      "match": {
+        "manufacturer": "(?i)^(tp-?link|kasa)",
+        "model": "(?i)^kp115",
+        "sw_version_lt": "1.1.1",
+        "version_parse": "dotted"
+      },
+      "severity": "high",
+      "cvss": 8.7,
+      "title_de": "Kasa KP115: lokale Steuerbefehle lassen sich mitlesen und fälschen",
+      "advice_de": "Firmware der Steckdose in der Kasa-App auf 1.1.1 oder neuer aktualisieren.",
+      "source": "https://www.tp-link.com/us/support/faq/5267/",
+      "published": "2026-08-26"
+    },
+    {
+      "id": "CVE-2025-11243",
+      "match": {
+        "manufacturer": "(?i)^(shelly|allterco)",
+        "model": "(?i)pro ?4 ?pm",
+        "sw_version_lt": "1.6.0",
+        "version_parse": "dotted"
+      },
+      "severity": "high",
+      "cvss": 7.4,
+      "title_de": "Shelly Pro 4PM: Gerät lässt sich aus dem Netz zum Absturz bringen",
+      "advice_de": "Firmware des Shelly Pro 4PM auf 1.6.0 oder neuer aktualisieren.",
+      "source": "https://www.cisa.gov/news-events/ics-advisories/icsa-25-322-02",
+      "published": "2025-11-18"
+    },
+    {
+      "id": "CVE-2025-12056",
+      "match": {
+        "manufacturer": "(?i)^(shelly|allterco)",
+        "model": "(?i)pro ?3 ?em",
+        "sw_version_lt": "1.4.4",
+        "version_parse": "dotted"
+      },
+      "severity": "high",
+      "cvss": 7.4,
+      "title_de": "Shelly Pro 3EM: Neustart ohne Anmeldung aus dem Netz auslösbar",
+      "advice_de": "Firmware des Shelly Pro 3EM auf 1.4.4 oder neuer aktualisieren.",
+      "source": "https://www.nozominetworks.com/labs/vulnerability-advisories-cve-2025-12056",
+      "published": "2025-11-18"
+    },
+    {
+      "id": "CVE-2026-76954",
+      "match": {
+        "manufacturer": "(?i)^synology",
+        "model": null,
+        "sw_version_lt": [
+          "7.2.2-72806-10",
+          "7.3.2-86009-5",
+          "7.4.1-90080-1"
+        ],
+        "version_parse": "numbers"
+      },
+      "severity": "critical",
+      "cvss": 9.8,
+      "title_de": "Synology DSM: SQL-Lücke in der Anmelde-API erlaubt Dateizugriff ohne Login",
+      "advice_de": "DSM aktualisieren: 7.2.2-72806-10, 7.3.2-86009-5 oder 7.4.1-90080-1 oder neuer.",
+      "source": "https://www.synology.com/en-global/security/advisory/Synology_SA_26_19",
+      "published": "2026-11-10"
+    },
+    {
+      "id": "CVE-2026-120382",
+      "match": {
+        "manufacturer": "(?i)^synology",
+        "model": null,
+        "sw_version_lt": [
+          "7.2.2-72806-11",
+          "7.3.2-86009-6",
+          "7.4.1-90080-2"
+        ],
+        "version_parse": "numbers"
+      },
+      "severity": "critical",
+      "cvss": 9.8,
+      "title_de": "Synology DSM: Dateien aus dem Netz ohne Anmeldung les- und schreibbar",
+      "advice_de": "DSM aktualisieren: 7.2.2-72806-11, 7.3.2-86009-6 oder 7.4.1-90080-2 oder neuer.",
+      "source": "https://www.synology.com/en-global/security/advisory/Synology_SA_26_21",
+      "published": "2026-11-19"
+    },
+    {
+      "id": "CVE-2023-6317",
+      "match": {
+        "manufacturer": "(?i)^lg",
+        "model": "(?i)(43UM7000|OLED55CX|OLED48C1|OLED55A2)",
+        "sw_version_lt": null,
+        "version_parse": "none"
+      },
+      "severity": "critical",
+      "cvss": 9.8,
+      "title_de": "LG webOS 4 bis 7: privilegiertes Konto ohne PIN-Abfrage anlegbar",
+      "advice_de": "Am Fernseher unter Einstellungen > Support die Software-Aktualisierung ausführen.",
+      "source": "https://bitdefender.com/blog/labs/vulnerabilities-identified-in-lg-webos/",
+      "published": "2024-04-09"
+    },
+    {
+      "id": "CVE-2023-46892",
+      "match": {
+        "manufacturer": "(?i)^meross",
+        "model": "(?i)msh30q",
+        "sw_version_lt": null,
+        "version_parse": "none"
+      },
+      "severity": "high",
+      "cvss": 8.8,
+      "title_de": "Meross MSH30Q: Funkbefehle lassen sich aufzeichnen und erneut senden",
+      "advice_de": "Firmware in der Meross-App aktuell halten; ein Hersteller-Update ist nicht dokumentiert.",
+      "source": "https://nvd.nist.gov/vuln/detail/CVE-2023-46892",
+      "published": "2024-01-23"
+    },
+    {
+      "id": "CVE-2025-10910",
+      "match": {
+        "manufacturer": "(?i)^govee",
+        "model": "(?i)h6056",
+        "sw_version_lt": null,
+        "version_parse": "none"
+      },
+      "severity": "critical",
+      "cvss": 9.3,
+      "title_de": "Govee H6056: Gerät lässt sich über die Cloud von Fremden übernehmen",
+      "advice_de": "In der Govee-Home-App unter Geräteinformationen die Firmware aktualisieren.",
+      "source": "https://cert.pl/en/posts/2025/12/CVE-2025-10910/",
+      "published": "2025-12-18"
+    },
+    {
+      "id": "CVE-2022-35122",
+      "match": {
+        "manufacturer": "(?i)^ecowitt",
+        "model": "(?i)gw1100",
+        "sw_version_lt": null,
+        "version_parse": "none"
+      },
+      "severity": "critical",
+      "cvss": 9.1,
+      "title_de": "Ecowitt GW1100: WLAN-Passwort ohne Anmeldung aus dem Netz auslesbar",
+      "advice_de": "Firmware über die Ecowitt-App aktualisieren und das Gateway nicht aus dem Internet erreichbar machen.",
+      "source": "https://nvd.nist.gov/vuln/detail/CVE-2022-35122",
+      "published": "2022-08-17"
+    }
+  ],
+  "homeassistant": [
+    {
+      "id": "CVE-2026-91131",
+      "component": "core",
+      "fixed_in": "2026.8.0",
+      "severity": "medium",
+      "cvss": 5.4,
+      "title_de": "SSRF über die SSDP-Geräteerkennung",
+      "advice_de": "Home Assistant Core mindestens auf 2026.8.0 aktualisieren.",
+      "source": "https://github.com/home-assistant/core/security/advisories/GHSA-6456-4qg9-cqpj",
+      "published": "2026-10-29"
+    },
+    {
+      "id": "CVE-2026-91130",
+      "component": "core",
+      "fixed_in": "2026.7.0",
+      "severity": "high",
+      "cvss": 8.8,
+      "title_de": "XSS in der Statistikdiagramm-Karte",
+      "advice_de": "Home Assistant Core mindestens auf 2026.7.0 aktualisieren.",
+      "source": "https://github.com/home-assistant/core/security/advisories/GHSA-wx4m-69m9-gx3m",
+      "published": "2026-09-16"
+    },
+    {
+      "id": "CVE-2026-91129",
+      "component": "core",
+      "fixed_in": "2026.2.3",
+      "severity": "medium",
+      "cvss": 5.4,
+      "title_de": "SSRF über die mDNS-Geräteerkennung",
+      "advice_de": "Home Assistant Core mindestens auf 2026.2.3 aktualisieren.",
+      "source": "https://github.com/home-assistant/core/security/advisories/GHSA-4ghv-53cq-7wp3",
+      "published": "2026-09-16"
+    },
+    {
+      "id": "CVE-2026-54317",
+      "component": "core",
+      "fixed_in": "2026.6.0",
+      "severity": "high",
+      "cvss": 7.6,
+      "title_de": "Konnected: Schaltzustände und Zonen im LAN ohne Anmeldung lesbar",
+      "advice_de": "Home Assistant Core mindestens auf 2026.6.0 aktualisieren.",
+      "source": "https://github.com/home-assistant/core/security/advisories/GHSA-x84v-g949-293w",
+      "published": "2026-06-18"
+    },
+    {
+      "id": "CVE-2026-33044",
+      "component": "core",
+      "fixed_in": "2026.1.2",
+      "severity": "medium",
+      "cvss": null,
+      "title_de": "Gespeichertes XSS in der Kartenansicht über Gerätenamen",
+      "advice_de": "Home Assistant Core mindestens auf 2026.1.2 aktualisieren.",
+      "source": "https://github.com/home-assistant/core/security/advisories/GHSA-r584-6283-p7xc",
+      "published": "2026-03-27"
+    },
+    {
+      "id": "CVE-2026-33045",
+      "component": "core",
+      "fixed_in": "2026.1.2",
+      "severity": "medium",
+      "cvss": null,
+      "title_de": "Gespeichertes XSS in der Verlaufsdiagramm-Karte",
+      "advice_de": "Home Assistant Core mindestens auf 2026.1.2 aktualisieren.",
+      "source": "https://github.com/home-assistant/core/security/advisories/GHSA-46j8-vpx8-6p72",
+      "published": "2026-03-27"
+    },
+    {
+      "id": "CVE-2026-34205",
+      "component": "supervisor",
+      "fixed_in": "2026.03.2",
+      "severity": "critical",
+      "cvss": 9.6,
+      "title_de": "App-Endpunkte (Add-ons) ohne Anmeldung im lokalen Netz erreichbar",
+      "advice_de": "Supervisor mindestens auf 2026.03.2 aktualisieren.",
+      "source": "https://github.com/home-assistant/core/security/advisories/GHSA-gh5m-4m97-c95h",
+      "published": "2026-03-27"
+    },
+    {
+      "id": "CVE-2025-62172",
+      "component": "core",
+      "fixed_in": "2025.10.2",
+      "severity": "high",
+      "cvss": 8.5,
+      "title_de": "Gespeichertes XSS im Diagramm-Tooltip über Entitätsnamen",
+      "advice_de": "Home Assistant Core mindestens auf 2025.10.2 aktualisieren.",
+      "source": "https://github.com/home-assistant/core/security/advisories/GHSA-mq77-rv97-285m",
+      "published": "2025-10-14"
+    },
+    {
+      "id": "CVE-2025-25305",
+      "component": "core",
+      "fixed_in": "2024.1.6",
+      "severity": "high",
+      "cvss": 7.0,
+      "title_de": "TLS-Zertifikatsprüfung bei ausgehenden Verbindungen fehlerhaft",
+      "advice_de": "Home Assistant Core mindestens auf 2024.1.6 aktualisieren.",
+      "source": "https://github.com/home-assistant/core/security/advisories/GHSA-m3pm-rpgg-5wj6",
+      "published": "2025-02-18"
+    },
+    {
+      "id": "CVE-2023-50715",
+      "component": "core",
+      "fixed_in": "2023.12.3",
+      "severity": "medium",
+      "cvss": 4.3,
+      "title_de": "Benutzerkonten im LAN ohne Anmeldung auslesbar",
+      "advice_de": "Home Assistant Core mindestens auf 2023.12.3 aktualisieren.",
+      "source": "https://github.com/home-assistant/core/security/advisories/GHSA-jqpc-rc7g-vf83",
+      "published": "2023-12-14"
+    },
+    {
+      "id": "CVE-2023-41899",
+      "component": "core",
+      "fixed_in": "2023.9.0",
+      "severity": "low",
+      "cvss": null,
+      "title_de": "Teilweise Server-Side Request Forgery in Core",
+      "advice_de": "Home Assistant Core mindestens auf 2023.9.0 aktualisieren.",
+      "source": "https://github.com/home-assistant/core/security/advisories/GHSA-4r74-h49q-rr3h",
+      "published": "2023-10-19"
+    },
+    {
+      "id": "CVE-2023-41893",
+      "component": "core",
+      "fixed_in": "2023.9.0",
+      "severity": "low",
+      "cvss": null,
+      "title_de": "Kontoübernahme über die Anmeldung per auth_callback",
+      "advice_de": "Home Assistant Core mindestens auf 2023.9.0 aktualisieren.",
+      "source": "https://github.com/home-assistant/core/security/advisories/GHSA-qhhj-7hrc-gqj5",
+      "published": "2023-10-19"
+    },
+    {
+      "id": "CVE-2023-41895",
+      "component": "core",
+      "fixed_in": "2023.9.0",
+      "severity": "critical",
+      "cvss": null,
+      "title_de": "Vollständige Übernahme über javascript-URI in auth_callback",
+      "advice_de": "Home Assistant Core mindestens auf 2023.9.0 aktualisieren.",
+      "source": "https://github.com/home-assistant/core/security/advisories/GHSA-jvxq-x42r-f7mv",
+      "published": "2023-10-19"
+    },
+    {
+      "id": "CVE-2023-41894",
+      "component": "core",
+      "fixed_in": "2023.9.0",
+      "severity": "low",
+      "cvss": null,
+      "title_de": "Nur-lokale Webhooks über SniTun von außen erreichbar",
+      "advice_de": "Home Assistant Core mindestens auf 2023.9.0 aktualisieren.",
+      "source": "https://github.com/home-assistant/core/security/advisories/GHSA-wx3j-3v2j-rf45",
+      "published": "2023-10-19"
+    },
+    {
+      "id": "CVE-2023-41896",
+      "component": "core",
+      "fixed_in": "2023.9.0",
+      "severity": "critical",
+      "cvss": null,
+      "title_de": "Vollständige Übernahme über gefälschten WebSocket-Server",
+      "advice_de": "Home Assistant Core mindestens auf 2023.9.0 aktualisieren.",
+      "source": "https://github.com/home-assistant/core/security/advisories/GHSA-cr83-q7r2-7f5q",
+      "published": "2023-10-19"
+    },
+    {
+      "id": "CVE-2023-41897",
+      "component": "core",
+      "fixed_in": "2023.9.0",
+      "severity": "critical",
+      "cvss": null,
+      "title_de": "Fehlender X-Frame-Options-Header erlaubt Clickjacking",
+      "advice_de": "Home Assistant Core mindestens auf 2023.9.0 aktualisieren.",
+      "source": "https://github.com/home-assistant/core/security/advisories/GHSA-935v-rmg9-44mw",
+      "published": "2023-10-19"
+    },
+    {
+      "id": "CVE-2023-27482",
+      "component": "core",
+      "fixed_in": "2023.3.2",
+      "severity": "critical",
+      "cvss": 10.0,
+      "title_de": "Umgehung der Anmeldung an der Supervisor-API",
+      "advice_de": "Home Assistant Core mindestens auf 2023.3.2 aktualisieren.",
+      "source": "https://github.com/home-assistant/core/security/advisories/GHSA-2j8f-h4mr-qr25",
+      "published": "2023-03-08"
+    },
+    {
+      "id": "CVE-2023-27482",
+      "component": "supervisor",
+      "fixed_in": "2023.03.3",
+      "severity": "critical",
+      "cvss": 10.0,
+      "title_de": "Umgehung der Anmeldung an der Supervisor-API",
+      "advice_de": "Supervisor mindestens auf 2023.03.3 aktualisieren.",
+      "source": "https://github.com/home-assistant/core/security/advisories/GHSA-2j8f-h4mr-qr25",
+      "published": "2023-03-08"
+    }
+  ],
+  "router_firmware": [
+    {
+      "match": {
+        "manufacturer": "(?i)^(avm|fritz)",
+        "model": "(?i)fritz!box 7590(?![0-9])(?! ?ax)"
+      },
+      "latest": "8.51",
+      "version_parse": "fritzos",
+      "source": "https://download.avm.de/fritzbox/fritzbox-7590/deutschland/fritz.os/info_de.txt",
+      "checked": "2026-12-02"
+    },
+    {
+      "match": {
+        "manufacturer": "(?i)^(avm|fritz)",
+        "model": "(?i)fritz!box 7590 ?ax"
+      },
+      "latest": "8.51",
+      "version_parse": "fritzos",
+      "source": "https://fritz.com/pages/status-produktunterstuetzung",
+      "checked": "2026-12-02"
+    },
+    {
+      "match": {
+        "manufacturer": "(?i)^(avm|fritz)",
+        "model": "(?i)fritz!box 7530(?![0-9])(?! ?ax)"
+      },
+      "latest": "8.26",
+      "version_parse": "fritzos",
+      "source": "https://download.avm.de/fritzbox/fritzbox-7530/deutschland/fritz.os/info_de.txt",
+      "checked": "2026-12-02"
+    },
+    {
+      "match": {
+        "manufacturer": "(?i)^(avm|fritz)",
+        "model": "(?i)fritz!box 7530 ?ax"
+      },
+      "latest": "8.50",
+      "version_parse": "fritzos",
+      "source": "https://download.avm.de/fritzbox/fritzbox-7530-ax/deutschland/fritz.os/info_de.txt",
+      "checked": "2026-12-02"
+    },
+    {
+      "match": {
+        "manufacturer": "(?i)^(avm|fritz)",
+        "model": "(?i)fritz!box 7510(?![0-9])"
+      },
+      "latest": "8.51",
+      "version_parse": "fritzos",
+      "source": "https://fritz.com/pages/status-produktunterstuetzung",
+      "checked": "2026-12-02"
+    },
+    {
+      "match": {
+        "manufacturer": "(?i)^(avm|fritz)",
+        "model": "(?i)fritz!box 7520(?![0-9])"
+      },
+      "latest": "8.25",
+      "version_parse": "fritzos",
+      "source": "https://fritz.com/pages/status-produktunterstuetzung",
+      "checked": "2026-12-02"
+    },
+    {
+      "match": {
+        "manufacturer": "(?i)^(avm|fritz)",
+        "model": "(?i)fritz!box 7583(?![0-9])(?! ?vdsl)"
+      },
+      "latest": "8.26",
+      "version_parse": "fritzos",
+      "source": "https://fritz.com/pages/status-produktunterstuetzung",
+      "checked": "2026-12-02"
+    },
+    {
+      "match": {
+        "manufacturer": "(?i)^(avm|fritz)",
+        "model": "(?i)fritz!box 7583 ?vdsl"
+      },
+      "latest": "8.26",
+      "version_parse": "fritzos",
+      "source": "https://fritz.com/pages/status-produktunterstuetzung",
+      "checked": "2026-12-02"
+    },
+    {
+      "match": {
+        "manufacturer": "(?i)^(avm|fritz)",
+        "model": "(?i)fritz!box 7490(?![0-9])"
+      },
+      "latest": "7.62",
+      "version_parse": "fritzos",
+      "source": "https://fritz.com/pages/status-produktunterstuetzung",
+      "checked": "2026-12-02"
+    },
+    {
+      "match": {
+        "manufacturer": "(?i)^(avm|fritz)",
+        "model": "(?i)fritz!box 7682(?![0-9])"
+      },
+      "latest": "8.51",
+      "version_parse": "fritzos",
+      "source": "https://fritz.com/pages/status-produktunterstuetzung",
+      "checked": "2026-12-02"
+    },
+    {
+      "match": {
+        "manufacturer": "(?i)^(avm|fritz)",
+        "model": "(?i)fritz!box 7690(?![0-9])"
+      },
+      "latest": "8.51",
+      "version_parse": "fritzos",
+      "source": "https://fritz.com/pages/status-produktunterstuetzung",
+      "checked": "2026-12-02"
+    },
+    {
+      "match": {
+        "manufacturer": "(?i)^(avm|fritz)",
+        "model": "(?i)fritz!box 6490( cable)?(?![0-9])"
+      },
+      "latest": "7.57",
+      "version_parse": "fritzos",
+      "source": "https://fritz.com/pages/status-produktunterstuetzung",
+      "checked": "2026-12-02"
+    },
+    {
+      "match": {
+        "manufacturer": "(?i)^(avm|fritz)",
+        "model": "(?i)fritz!box 6591( cable)?(?![0-9])"
+      },
+      "latest": "8.25",
+      "version_parse": "fritzos",
+      "source": "https://fritz.com/pages/status-produktunterstuetzung",
+      "checked": "2026-12-02"
+    },
+    {
+      "match": {
+        "manufacturer": "(?i)^(avm|fritz)",
+        "model": "(?i)fritz!box 6660( cable)?(?![0-9])"
+      },
+      "latest": "8.51",
+      "version_parse": "fritzos",
+      "source": "https://fritz.com/pages/status-produktunterstuetzung",
+      "checked": "2026-12-02"
+    },
+    {
+      "match": {
+        "manufacturer": "(?i)^(avm|fritz)",
+        "model": "(?i)fritz!box 6670( cable)?(?![0-9])"
+      },
+      "latest": "8.51",
+      "version_parse": "fritzos",
+      "source": "https://fritz.com/pages/status-produktunterstuetzung",
+      "checked": "2026-12-02"
+    },
+    {
+      "match": {
+        "manufacturer": "(?i)^(avm|fritz)",
+        "model": "(?i)fritz!box 6690( cable)?(?![0-9])(?! ?pro)"
+      },
+      "latest": "8.51",
+      "version_parse": "fritzos",
+      "source": "https://fritz.com/pages/status-produktunterstuetzung",
+      "checked": "2026-12-02"
+    },
+    {
+      "match": {
+        "manufacturer": "(?i)^(avm|fritz)",
+        "model": "(?i)fritz!box 6690 ?pro"
+      },
+      "latest": "8.51",
+      "version_parse": "fritzos",
+      "source": "https://fritz.com/pages/status-produktunterstuetzung",
+      "checked": "2026-12-02"
+    },
+    {
+      "match": {
+        "manufacturer": "(?i)^(avm|fritz)",
+        "model": "(?i)fritz!box 6850 ?lte"
+      },
+      "latest": "8.51",
+      "version_parse": "fritzos",
+      "source": "https://fritz.com/pages/status-produktunterstuetzung",
+      "checked": "2026-12-02"
+    },
+    {
+      "match": {
+        "manufacturer": "(?i)^(avm|fritz)",
+        "model": "(?i)fritz!box 6850 ?5g"
+      },
+      "latest": "8.51",
+      "version_parse": "fritzos",
+      "source": "https://fritz.com/pages/status-produktunterstuetzung",
+      "checked": "2026-12-02"
+    },
+    {
+      "match": {
+        "manufacturer": "(?i)^(avm|fritz)",
+        "model": "(?i)fritz!box 6890( lte)?(?![0-9])"
+      },
+      "latest": "7.57",
+      "version_parse": "fritzos",
+      "source": "https://fritz.com/pages/status-produktunterstuetzung",
+      "checked": "2026-12-02"
+    },
+    {
+      "match": {
+        "manufacturer": "(?i)^(avm|fritz)",
+        "model": "(?i)fritz!box 5530( fiber)?(?![0-9])"
+      },
+      "latest": "8.25",
+      "version_parse": "fritzos",
+      "source": "https://download.avm.de/fritzbox/fritzbox-5530-fiber/deutschland/fritz.os/info_de.txt",
+      "checked": "2026-12-02"
+    },
+    {
+      "match": {
+        "manufacturer": "(?i)^(avm|fritz)",
+        "model": "(?i)fritz!box 5590( fiber)?(?![0-9])"
+      },
+      "latest": "8.51",
+      "version_parse": "fritzos",
+      "source": "https://fritz.com/pages/status-produktunterstuetzung",
+      "checked": "2026-12-02"
+    },
+    {
+      "match": {
+        "manufacturer": "(?i)^(avm|fritz)",
+        "model": "(?i)fritz!box 5690(?![0-9])(?! ?(pro|xgs))"
+      },
+      "latest": "8.51",
+      "version_parse": "fritzos",
+      "source": "https://fritz.com/pages/status-produktunterstuetzung",
+      "checked": "2026-12-02"
+    },
+    {
+      "match": {
+        "manufacturer": "(?i)^(avm|fritz)",
+        "model": "(?i)fritz!box 5690 ?pro"
+      },
+      "latest": "8.51",
+      "version_parse": "fritzos",
+      "source": "https://fritz.com/pages/status-produktunterstuetzung",
+      "checked": "2026-12-02"
+    },
+    {
+      "match": {
+        "manufacturer": "(?i)^(avm|fritz)",
+        "model": "(?i)fritz!box 5690 ?xgs"
+      },
+      "latest": "8.51",
+      "version_parse": "fritzos",
+      "source": "https://fritz.com/pages/status-produktunterstuetzung",
+      "checked": "2026-12-02"
+    },
+    {
+      "match": {
+        "manufacturer": "(?i)^(avm|fritz)",
+        "model": "(?i)fritz!box 4040(?![0-9])"
+      },
+      "latest": "8.03",
+      "version_parse": "fritzos",
+      "source": "https://fritz.com/pages/status-produktunterstuetzung",
+      "checked": "2026-12-02"
+    },
+    {
+      "match": {
+        "manufacturer": "(?i)^(avm|fritz)",
+        "model": "(?i)fritz!box 4050(?![0-9])"
+      },
+      "latest": "8.51",
+      "version_parse": "fritzos",
+      "source": "https://fritz.com/pages/status-produktunterstuetzung",
+      "checked": "2026-12-02"
+    },
+    {
+      "match": {
+        "manufacturer": "(?i)^(avm|fritz)",
+        "model": "(?i)fritz!box 4060(?![0-9])"
+      },
+      "latest": "8.25",
+      "version_parse": "fritzos",
+      "source": "https://fritz.com/pages/status-produktunterstuetzung",
+      "checked": "2026-12-02"
+    },
+    {
+      "match": {
+        "manufacturer": "(?i)^(avm|fritz)",
+        "model": "(?i)fritz!repeater 600(?![0-9])"
+      },
+      "latest": "8.25",
+      "version_parse": "fritzos",
+      "source": "https://fritz.com/pages/status-produktunterstuetzung",
+      "checked": "2026-12-02"
+    },
+    {
+      "match": {
+        "manufacturer": "(?i)^(avm|fritz)",
+        "model": "(?i)fritz!repeater 1200(?![0-9])(?! ?ax)"
+      },
+      "latest": "8.25",
+      "version_parse": "fritzos",
+      "source": "https://fritz.com/pages/status-produktunterstuetzung",
+      "checked": "2026-12-02"
+    },
+    {
+      "match": {
+        "manufacturer": "(?i)^(avm|fritz)",
+        "model": "(?i)fritz!repeater 1200 ?ax"
+      },
+      "latest": "8.51",
+      "version_parse": "fritzos",
+      "source": "https://download.avm.de/fritzwlan/fritzrepeater-1200-ax/deutschland/fritz.os/info_de.txt",
+      "checked": "2026-12-02"
+    },
+    {
+      "match": {
+        "manufacturer": "(?i)^(avm|fritz)",
+        "model": "(?i)fritz!repeater 1700(?![0-9])"
+      },
+      "latest": "8.26",
+      "version_parse": "fritzos",
+      "source": "https://fritz.com/pages/status-produktunterstuetzung",
+      "checked": "2026-12-02"
+    },
+    {
+      "match": {
+        "manufacturer": "(?i)^(avm|fritz)",
+        "model": "(?i)fritz!repeater 2400(?![0-9])"
+      },
+      "latest": "8.25",
+      "version_parse": "fritzos",
+      "source": "https://download.avm.de/fritzwlan/fritzrepeater-2400/deutschland/fritz.os/info_de.txt",
+      "checked": "2026-12-02"
+    },
+    {
+      "match": {
+        "manufacturer": "(?i)^(avm|fritz)",
+        "model": "(?i)fritz!repeater 2700(?![0-9])"
+      },
+      "latest": "8.26",
+      "version_parse": "fritzos",
+      "source": "https://fritz.com/pages/status-produktunterstuetzung",
+      "checked": "2026-12-02"
+    },
+    {
+      "match": {
+        "manufacturer": "(?i)^(avm|fritz)",
+        "model": "(?i)fritz!repeater 3000(?![0-9])(?! ?ax)"
+      },
+      "latest": "8.25",
+      "version_parse": "fritzos",
+      "source": "https://fritz.com/pages/status-produktunterstuetzung",
+      "checked": "2026-12-02"
+    },
+    {
+      "match": {
+        "manufacturer": "(?i)^(avm|fritz)",
+        "model": "(?i)fritz!repeater 3000 ?ax"
+      },
+      "latest": "8.51",
+      "version_parse": "fritzos",
+      "source": "https://download.avm.de/fritzwlan/fritzrepeater-3000-ax/deutschland/fritz.os/info_de.txt",
+      "checked": "2026-12-02"
+    },
+    {
+      "match": {
+        "manufacturer": "(?i)^(avm|fritz)",
+        "model": "(?i)fritz!repeater 6000(?![0-9])"
+      },
+      "latest": "8.51",
+      "version_parse": "fritzos",
+      "source": "https://download.avm.de/fritzwlan/fritzrepeater-6000/deutschland/fritz.os/info_de.txt",
+      "checked": "2026-12-02"
+    }
+  ]
+}

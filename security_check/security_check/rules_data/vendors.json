@@ -1,0 +1,420 @@
+[
+  {
+    "vendor": "Tuya",
+    "domains": [
+      "tuya"
+    ],
+    "cloud": "required",
+    "country": "CN",
+    "note_de": "Die Integration steuert alle Geräte über die Tuya-Cloud, Zustände und Befehle laufen über Server des Herstellers.",
+    "advice_de": "Wo möglich auf lokale Steuerung umstellen und das Tuya-Konto mit einem eigenen, starken Passwort schützen.",
+    "incidents": []
+  },
+  {
+    "vendor": "Tuya (LocalTuya)",
+    "domains": [
+      "localtuya"
+    ],
+    "cloud": "optional",
+    "country": "CN",
+    "note_de": "LocalTuya steuert die Geräte direkt im Heimnetz; das Tuya-Cloud-Konto dient nur dem Abruf der Geräteschlüssel und ist nicht zwingend.",
+    "advice_de": "Die lokale Steuerung beibehalten; wer den Geräten das Internet sperrt, muss laut Projekt auch deren DNS-Anfragen sperren.",
+    "incidents": []
+  },
+  {
+    "vendor": "Meross (Meross LAN)",
+    "domains": [
+      "meross_lan"
+    ],
+    "cloud": "optional",
+    "country": "CN",
+    "note_de": "Meross LAN spricht die Geräte per HTTP im Heimnetz oder über einen eigenen MQTT-Broker an, kann aber zusätzlich die Meross-Cloud nutzen.",
+    "advice_de": "Die lokale Verbindung bevorzugen und die Cloud-Anbindung nur nutzen, wenn sie gebraucht wird.",
+    "incidents": []
+  },
+  {
+    "vendor": "Meross (Meross Cloud IoT)",
+    "domains": [
+      "meross_cloud"
+    ],
+    "cloud": "required",
+    "country": "CN",
+    "note_de": "Die Integration meldet sich mit dem Meross-Konto an und steuert die Geräte über die Meross-Cloud.",
+    "advice_de": "Für das Herstellerkonto ein eigenes, starkes Passwort und wenn möglich Zwei-Faktor-Anmeldung verwenden.",
+    "incidents": []
+  },
+  {
+    "vendor": "Govee",
+    "domains": [
+      "govee"
+    ],
+    "cloud": "required",
+    "country": "CN",
+    "note_de": "Die Integration steuert Lampen und Schalter über die Govee-API im Internet und braucht dafür einen API-Schlüssel aus dem Govee-Konto.",
+    "advice_de": "Den API-Schlüssel geheim halten und für das Govee-Konto ein eigenes, starkes Passwort verwenden.",
+    "incidents": []
+  },
+  {
+    "vendor": "Dreame",
+    "domains": [
+      "dreame_vacuum"
+    ],
+    "cloud": "optional",
+    "country": "CN",
+    "note_de": "Die Integration lässt sich mit einem Dreamehome-, Mova- oder Xiaomi-Home-Konto oder vollständig lokal ohne Cloud einrichten.",
+    "advice_de": "Wenn Karten und Fotos das Haus nicht verlassen sollen, die lokale Einrichtung ohne Cloud-Konto wählen.",
+    "incidents": []
+  },
+  {
+    "vendor": "Roborock",
+    "domains": [
+      "roborock"
+    ],
+    "cloud": "required",
+    "country": "CN",
+    "note_de": "Befehle laufen bevorzugt lokal, Einrichtung, Karten und Routinen aber über die Roborock-Cloud; ohne Cloud-Zugang funktioniert die Integration laut Home Assistant nicht.",
+    "advice_de": "Für das Herstellerkonto ein eigenes, starkes Passwort und wenn möglich Zwei-Faktor-Anmeldung verwenden.",
+    "incidents": []
+  },
+  {
+    "vendor": "Reolink",
+    "domains": [
+      "reolink",
+      "reolink_dev"
+    ],
+    "cloud": "none",
+    "country": "CN",
+    "note_de": "Die Integration spricht Kameras und Rekorder direkt im Heimnetz an, eine Hersteller-Cloud wird dafür nicht benötigt.",
+    "advice_de": "Kamera nicht per Portfreigabe ins Internet stellen und die Firmware aktuell halten.",
+    "incidents": []
+  },
+  {
+    "vendor": "TP-Link (Kasa/Tapo)",
+    "domains": [
+      "tplink"
+    ],
+    "cloud": "optional",
+    "country": "CN",
+    "note_de": "Die Integration steuert die Geräte lokal, neuere Kasa- und Tapo-Geräte verlangen dafür aber die Zugangsdaten des TP-Link-Cloud-Kontos.",
+    "advice_de": "Für das TP-Link-Konto ein eigenes, starkes Passwort verwenden, weil es auch den lokalen Zugriff absichert.",
+    "incidents": []
+  },
+  {
+    "vendor": "TP-Link (Tapo, HACS)",
+    "domains": [
+      "tapo"
+    ],
+    "cloud": "optional",
+    "country": "CN",
+    "note_de": "Die Integration steuert Tapo-Geräte im Heimnetz, die Geräte brauchen laut Projekt aber Internetzugang, um die Zugangsdaten mit der Tapo-Cloud abzugleichen.",
+    "advice_de": "Für das TP-Link-Konto ein eigenes, starkes Passwort verwenden.",
+    "incidents": []
+  },
+  {
+    "vendor": "Google Nest",
+    "domains": [
+      "nest"
+    ],
+    "cloud": "required",
+    "country": "US",
+    "note_de": "Kameras, Türklingeln und Thermostate werden ausschließlich über die Google-Cloud angesprochen.",
+    "advice_de": "Das Google-Konto mit Zwei-Faktor-Anmeldung schützen.",
+    "incidents": []
+  },
+  {
+    "vendor": "LG",
+    "domains": [
+      "webostv"
+    ],
+    "cloud": "none",
+    "country": "KR",
+    "note_de": "Die Integration steuert den Fernseher direkt im Heimnetz, eine Hersteller-Cloud wird dafür nicht benötigt.",
+    "advice_de": "Kein Handlungsbedarf wegen der Cloud; Gerät aktuell halten und nicht aus dem Internet erreichbar machen.",
+    "incidents": []
+  },
+  {
+    "vendor": "Samsung",
+    "domains": [
+      "samsungtv"
+    ],
+    "cloud": "none",
+    "country": "KR",
+    "note_de": "Die Integration steuert den Fernseher direkt im Heimnetz, eine Hersteller-Cloud wird dafür nicht benötigt.",
+    "advice_de": "Kein Handlungsbedarf wegen der Cloud; Gerät aktuell halten und nicht aus dem Internet erreichbar machen.",
+    "incidents": []
+  },
+  {
+    "vendor": "Synology",
+    "domains": [
+      "synology_dsm"
+    ],
+    "cloud": "none",
+    "country": "TW",
+    "note_de": "Die Integration fragt das NAS direkt im Heimnetz ab, eine Hersteller-Cloud wird dafür nicht benötigt.",
+    "advice_de": "Das NAS nicht per Portfreigabe ins Internet stellen und DSM aktuell halten.",
+    "incidents": []
+  },
+  {
+    "vendor": "Ecowitt",
+    "domains": [
+      "ecowitt"
+    ],
+    "cloud": "none",
+    "country": "CN",
+    "note_de": "Die Wetterstation schickt ihre Messwerte direkt im Heimnetz an Home Assistant, eine Hersteller-Cloud wird dafür nicht benötigt.",
+    "advice_de": "Kein Handlungsbedarf wegen der Cloud; Gerät aktuell halten und nicht aus dem Internet erreichbar machen.",
+    "incidents": []
+  },
+  {
+    "vendor": "Shelly",
+    "domains": [
+      "shelly"
+    ],
+    "cloud": "none",
+    "country": "BG",
+    "note_de": "Die Integration spricht die Geräte direkt im Heimnetz an, eine Hersteller-Cloud wird dafür nicht benötigt.",
+    "advice_de": "Im Gerät die Anmeldung mit Passwort einschalten und die Firmware aktuell halten.",
+    "incidents": []
+  },
+  {
+    "vendor": "FRITZ! (AVM)",
+    "domains": [
+      "fritz",
+      "fritzbox"
+    ],
+    "cloud": "none",
+    "country": "DE",
+    "note_de": "Beide Integrationen fragen die FRITZ!Box direkt im Heimnetz ab, eine Hersteller-Cloud wird dafür nicht benötigt.",
+    "advice_de": "Für Home Assistant einen eigenen FRITZ!Box-Benutzer mit nur den nötigen Rechten anlegen und FRITZ!OS aktuell halten.",
+    "incidents": []
+  },
+  {
+    "vendor": "Somfy / Overkiz",
+    "domains": [
+      "overkiz"
+    ],
+    "cloud": "optional",
+    "country": "FR",
+    "note_de": "Die Integration kann die Overkiz-Cloud des Herstellers oder bei einigen Zentralen die lokale Schnittstelle nutzen.",
+    "advice_de": "Wenn die Zentrale es unterstützt, die lokale Schnittstelle verwenden.",
+    "incidents": []
+  },
+  {
+    "vendor": "Home Connect (BSH)",
+    "domains": [
+      "home_connect",
+      "home_connect_alt"
+    ],
+    "cloud": "required",
+    "country": "DE",
+    "note_de": "Zustände und Befehle der Hausgeräte laufen über die Home-Connect-Cloud des Herstellers.",
+    "advice_de": "Für das Herstellerkonto ein eigenes, starkes Passwort und wenn möglich Zwei-Faktor-Anmeldung verwenden.",
+    "incidents": []
+  },
+  {
+    "vendor": "Miele",
+    "domains": [
+      "miele"
+    ],
+    "cloud": "required",
+    "country": "DE",
+    "note_de": "Zustände und Befehle der Hausgeräte laufen über die Miele-Cloud.",
+    "advice_de": "Für das Herstellerkonto ein eigenes, starkes Passwort und wenn möglich Zwei-Faktor-Anmeldung verwenden.",
+    "incidents": []
+  },
+  {
+    "vendor": "Tibber",
+    "domains": [
+      "tibber",
+      "tibber_prices"
+    ],
+    "cloud": "required",
+    "country": "NO",
+    "note_de": "Strompreise und Verbrauchsdaten werden aus der Tibber-Cloud abgerufen.",
+    "advice_de": "Den Tibber-Zugangsschlüssel geheim halten und für das Konto ein eigenes Passwort verwenden.",
+    "incidents": [
+      {
+        "year": 2024,
+        "text_de": "Angriff auf den Tibber-Onlineshop: Daten von rund 50.000 deutschen Kunden (unter anderem Namen und E-Mail-Adressen) wurden im Darknet angeboten.",
+        "source": "https://www.heise.de/en/news/Electricity-provider-Tibber-hacked-50-000-German-customers-affected-10031690.html"
+      }
+    ]
+  },
+  {
+    "vendor": "Withings",
+    "domains": [
+      "withings"
+    ],
+    "cloud": "required",
+    "country": "FR",
+    "note_de": "Gesundheits- und Messdaten werden aus der Withings-Cloud abgerufen.",
+    "advice_de": "Für das Herstellerkonto ein eigenes, starkes Passwort und wenn möglich Zwei-Faktor-Anmeldung verwenden.",
+    "incidents": []
+  },
+  {
+    "vendor": "Spotify",
+    "domains": [
+      "spotify"
+    ],
+    "cloud": "required",
+    "country": "SE",
+    "note_de": "Wiedergabe und Steuerung laufen über die Spotify-Server.",
+    "advice_de": "Für das Herstellerkonto ein eigenes, starkes Passwort und wenn möglich Zwei-Faktor-Anmeldung verwenden.",
+    "incidents": []
+  },
+  {
+    "vendor": "Mercedes-Benz",
+    "domains": [
+      "mbapi2020"
+    ],
+    "cloud": "required",
+    "country": "DE",
+    "note_de": "Fahrzeugdaten und Befehle laufen über die Mercedes-Benz-Server, die Integration meldet sich mit dem Mercedes-Benz-Konto an.",
+    "advice_de": "Wie vom Projekt empfohlen ein eigenes Mercedes-Benz-Konto nur für Home Assistant verwenden.",
+    "incidents": []
+  },
+  {
+    "vendor": "Yeelight",
+    "domains": [
+      "yeelight"
+    ],
+    "cloud": "none",
+    "country": "CN",
+    "note_de": "Die Integration steuert die Lampen direkt im Heimnetz, eine Hersteller-Cloud wird dafür nicht benötigt.",
+    "advice_de": "Kein Handlungsbedarf wegen der Cloud; Gerät aktuell halten und nicht aus dem Internet erreichbar machen.",
+    "incidents": []
+  },
+  {
+    "vendor": "Philips Hue (Signify)",
+    "domains": [
+      "hue"
+    ],
+    "cloud": "none",
+    "country": "NL",
+    "note_de": "Die Integration spricht die Hue Bridge direkt im Heimnetz an, eine Hersteller-Cloud wird dafür nicht benötigt.",
+    "advice_de": "Kein Handlungsbedarf wegen der Cloud; Gerät aktuell halten und nicht aus dem Internet erreichbar machen.",
+    "incidents": []
+  },
+  {
+    "vendor": "Ring (Amazon)",
+    "domains": [
+      "ring"
+    ],
+    "cloud": "required",
+    "country": "US",
+    "note_de": "Kamerabilder, Klingelereignisse und Befehle laufen über die Ring-Cloud.",
+    "advice_de": "Das Ring-Konto mit einem eigenen, starken Passwort und Zwei-Faktor-Anmeldung schützen.",
+    "incidents": [
+      {
+        "year": 2023,
+        "text_de": "Die US-Behörde FTC warf Ring vor, dass Mitarbeiter private Kundenvideos einsehen konnten und Angreifer Zugriff auf Konten und Kameras von rund 55.000 US-Kunden erhielten.",
+        "source": "https://www.ftc.gov/news-events/news/press-releases/2023/05/ftc-says-ring-employees-illegally-surveilled-customers-failed-stop-hackers-taking-control-users"
+      }
+    ]
+  },
+  {
+    "vendor": "Eufy (Anker)",
+    "domains": [
+      "eufy_security"
+    ],
+    "cloud": "required",
+    "country": "CN",
+    "note_de": "Die Integration meldet sich mit einem Eufy-Konto an den regionalen Eufy-Servern an und erhält Ereignisse über deren Push-Dienst.",
+    "advice_de": "Wie vom Projekt verlangt ein zweites Eufy-Konto nur für Home Assistant verwenden und ein eigenes, starkes Passwort setzen.",
+    "incidents": [
+      {
+        "year": 2023,
+        "text_de": "Anker räumte ein, dass Eufy-Kameras entgegen der Werbung keine durchgehende Ende-zu-Ende-Verschlüsselung boten und über das Webportal unverschlüsselte Videostreams abrufbar waren.",
+        "source": "https://www.macrumors.com/2023/01/31/anker-eufy-camera-security"
+      }
+    ]
+  },
+  {
+    "vendor": "Xiaomi",
+    "domains": [
+      "xiaomi_miio"
+    ],
+    "cloud": "optional",
+    "country": "CN",
+    "note_de": "Die Integration steuert die Geräte lokal, holt den dafür nötigen Geräteschlüssel aber in der Regel über das Xiaomi-Home-Konto.",
+    "advice_de": "Für das Xiaomi-Konto ein eigenes, starkes Passwort verwenden.",
+    "incidents": []
+  },
+  {
+    "vendor": "Sonoff (eWeLink)",
+    "domains": [
+      "sonoff"
+    ],
+    "cloud": "optional",
+    "country": "CN",
+    "note_de": "Die Integration kann die Geräte im Heimnetz, über die eWeLink-Cloud oder über beides steuern und lädt die Geräteliste von den eWeLink-Servern.",
+    "advice_de": "In der Integration die Betriebsart lokal wählen, wenn die Geräte das unterstützen.",
+    "incidents": []
+  },
+  {
+    "vendor": "SwitchBot",
+    "domains": [
+      "switchbot"
+    ],
+    "cloud": "none",
+    "country": "CN",
+    "note_de": "Die Integration spricht die Geräte direkt per Bluetooth an, eine Hersteller-Cloud wird dafür nicht benötigt.",
+    "advice_de": "Kein Handlungsbedarf wegen der Cloud; Gerät aktuell halten und nicht aus dem Internet erreichbar machen.",
+    "incidents": []
+  },
+  {
+    "vendor": "Netatmo",
+    "domains": [
+      "netatmo"
+    ],
+    "cloud": "required",
+    "country": "FR",
+    "note_de": "Messwerte, Kamerabilder und Befehle laufen über die Netatmo-Cloud.",
+    "advice_de": "Für das Herstellerkonto ein eigenes, starkes Passwort und wenn möglich Zwei-Faktor-Anmeldung verwenden.",
+    "incidents": []
+  },
+  {
+    "vendor": "Vaillant (myVAILLANT)",
+    "domains": [
+      "mypyllant"
+    ],
+    "cloud": "required",
+    "country": "DE",
+    "note_de": "Die Integration liest und steuert die Heizung über das myVAILLANT-Konto in der Cloud des Herstellers.",
+    "advice_de": "Das myVAILLANT-Konto mit einem eigenen, starken Passwort schützen.",
+    "incidents": []
+  },
+  {
+    "vendor": "inexogy (Discovergy)",
+    "domains": [
+      "discovergy"
+    ],
+    "cloud": "required",
+    "country": "DE",
+    "note_de": "Zählerstände und Verbrauchswerte werden aus dem Portal des Messstellenbetreibers abgerufen.",
+    "advice_de": "Das Portal-Konto mit einem eigenen, starken Passwort schützen.",
+    "incidents": []
+  },
+  {
+    "vendor": "OilFox",
+    "domains": [
+      "oilfox"
+    ],
+    "cloud": "required",
+    "country": "DE",
+    "note_de": "Der Füllstand wird aus der OilFox-Cloud abgerufen.",
+    "advice_de": "Das OilFox-Konto mit einem eigenen, starken Passwort schützen.",
+    "incidents": []
+  },
+  {
+    "vendor": "Google Gemini",
+    "domains": [
+      "google_generative_ai_conversation"
+    ],
+    "cloud": "required",
+    "country": "US",
+    "note_de": "Anfragen an den Sprachassistenten und die mitgegebenen Gerätezustände gehen an die Google-Server.",
+    "advice_de": "Nur die Geräte für den Assistenten freigeben, die er steuern soll.",
+    "incidents": []
+  }
+]

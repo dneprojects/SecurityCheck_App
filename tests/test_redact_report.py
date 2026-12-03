@@ -1,0 +1,203 @@
+"""Redaction, schemas, rendering and the command line."""
+
+from __future__ import annotations
+
+import json
+import logging
+import re
+from importlib import resources
+
+import jsonschema
+import pytest
+from conftest import NOW, SECRETS
+
+from security_check.cli import main
+from security_check.collectors import collect, normalize_answers
+from security_check.i18n import Texts
+from security_check.redact import MASK, RedactFilter, mask_agent_id, redact, redact_text
+from security_check.report.render import build_report, render_html
+from security_check.rules import load_rules, run
+
+
+def _schema(name: str) -> dict:
+    ref = resources.files("security_check") / "model" / "schema" / name
+    return json.loads(ref.read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJmYWtlIn0.c2lnbmF0dXJl",
+        "Authorization: Bearer abcdef1234567890",
+        "password: hunter22",
+        "client_secret=abc123",
+        "mqtt_password: 'geheim'",
+        "0123456789abcdef0123456789abcdef",
+        "Ab1Zz9Qw8Er7Ty6Ui5Op4As3Df2Gh1Jk0Lm9Nb8Vc7Xz6",
+        "someone@example.org",
+        "48.123456, 9.654321",
+    ],
+)
+def test_redacted(text):
+    result = redact_text(f"vorher {text} nachher")
+    assert MASK in result
+    tail = text.split()[-1].split("=")[-1].strip("'")
+    assert tail not in result
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "configuration.yaml, Zeile 32: client_secret (64 Zeichen)",
+        "5 von 5 Konten ohne zweiten Faktor",
+        "Home Assistant 2026.11.3, Regelwerk 2026.12.1",
+        "v3.0.0.2356_23062008",
+        "192.168.178.0/24",
+        "sensor.open_meteo_solar_forecast_energy_production_today_remaining",
+        "Sperre nach 5 Fehlversuchen einschalten (http-Einstellung login_attempts_threshold).",
+        "2026-12-02T10:00:00+00:00",
+        "Einstellungen → System → Backups",
+    ],
+)
+def test_not_redacted(text):
+    assert redact_text(text) == text
+
+
+def test_mac_keeps_vendor_part():
+    assert redact_text("aa:bb:cc:dd:ee:01") == "aa:bb:cc:**:**:**"
+
+
+def test_redact_walks_structures():
+    assert redact({"a": ["password: x1y2z3", 5, None]}) == {"a": [f"password: {MASK}", 5, None]}
+
+
+def test_agent_id_mask():
+    assert mask_agent_id("hassio.local") == "hassio.local"
+    assert mask_agent_id("cloud.cloud") == "cloud.cloud"
+    assert mask_agent_id("hassio.nas_share") == "hassio.nas_share"
+    assert mask_agent_id("synology_dsm.2060QWRRQ7FS9") == "synology_dsm"
+
+
+def test_log_filter(caplog):
+    logger = logging.getLogger("sc-test")
+    logger.addFilter(RedactFilter())
+    with caplog.at_level(logging.INFO, logger="sc-test"):
+        logger.info("login with password=%s", "hunter22")
+    assert "hunter22" not in caplog.text
+
+
+def test_facts_and_report_match_schema(config):
+    rules = load_rules()
+    facts = collect(config, rules, now=NOW)
+    jsonschema.validate(facts, _schema("facts.schema.json"))
+    report = build_report(facts, run(facts, rules, Texts("de"), NOW), rules)
+    jsonschema.validate(report, _schema("report.schema.json"))
+
+
+def test_facts_schema_on_empty_directory(tmp_path):
+    rules = load_rules()
+    facts = collect(tmp_path, rules, now=NOW)
+    jsonschema.validate(facts, _schema("facts.schema.json"))
+    findings = run(facts, rules, Texts("de"), NOW)
+    assert not [f for f in findings if f.key == "error"]
+
+
+def test_no_secret_reaches_any_output(config, tmp_path):
+    out = tmp_path / "out"
+    code = main(
+        ["--config", str(config), "--out", str(out / "r.html"), "--json", str(out / "r.json"),
+         "--facts", str(out / "f.json"), "--now", NOW.isoformat()]
+    )
+    assert code == 0
+    for name in ("r.html", "r.json", "f.json"):
+        text = (out / name).read_text(encoding="utf-8")
+        for label, secret in SECRETS.items():
+            assert secret not in text, f"{label} leaked into {name}"
+    html = (out / "r.html").read_text(encoding="utf-8")
+    assert "Anna Beispiel" in html
+    assert "Nicht geprüft" in html
+    assert "http://" not in html.replace("http://www.w3.org", "") and "https://" not in html  # standalone
+
+
+def test_html_escapes_names(config):
+    rules = load_rules()
+    facts = collect(config, rules, now=NOW)
+    facts["accounts"][0]["name"] = "<script>alert(1)</script>"
+    texts = Texts("de")
+    report = build_report(facts, run(facts, rules, texts, NOW), rules)
+    html = render_html(report, facts, texts)
+    assert "<script>alert(1)</script>" not in html
+    assert "&lt;script&gt;" in html
+
+
+def test_sections_and_findings_fold(config):
+    rules = load_rules()
+    facts = collect(config, rules, now=NOW)
+    texts = Texts("de")
+    report = build_report(facts, run(facts, rules, texts, NOW), rules)
+    html = render_html(report, facts, texts)
+    # every heading folds its section; one is open at a time, at first the summary
+    assert html.count('<details class="sec"') == html.count("<h2>") == 8
+    assert html.count('<details class="sec" open>') == 1 and "afterprint" in html
+    cards = sum(f["status"] == "finding" for f in report["findings"])
+    assert html.count('<details class="card finding') == cards > 0
+    assert "<article" not in html
+    # every chip leads to a card of its severity (and side)
+    chips = re.findall(r'<a class="chip" href="#go-([a-z]+)(?:-([a-z]+))?">', html)
+    assert chips and all(
+        re.search(rf'<details class="card finding[^>]*data-sev="{sev}" data-side="{side or "[a-z]*"}"', html) for sev, side in chips
+    )
+    # the summary rates both sides, every finding of a side carries its tag
+    assert html.count('<div class="side">') == 2 and '<div class="side-h">Extern<' in html and '<div class="side-h">Intern<' in html
+    # green needs a complete check: without the router the outside is shown grey
+    outside = report["summary"]["sides"]["outside"]
+    assert (outside["light"], outside["complete"]) == ("green", False) and html.count('class="light grey"') == 1
+    tagged = sum(f["status"] == "finding" and f["side"] != "" for f in report["findings"])
+    assert html.count('<span class="tag">') == tagged > 0
+    assert html.count("<details") == html.count("</details>")
+
+
+def test_titles_name_the_topic_only():
+    # counts and names belong into the card; only the gap table brings its own title
+    findings = json.loads(resources.files("security_check").joinpath("locale/de.json").read_text(encoding="utf-8"))["findings"]
+    with_values = {(c, k) for c, variants in findings.items() for k, v in variants.items() if isinstance(v, dict) and "{" in v["title"]}
+    assert with_values == {("LAN-04", "affected"), ("LAN-04", "possible")}
+
+
+def test_cli_rejects_bad_input(config, tmp_path):
+    with pytest.raises(SystemExit):
+        main(["--config", str(tmp_path / "nothing"), "--out", str(tmp_path / "r.html")])
+    with pytest.raises(SystemExit):
+        main(["--config", str(config), "--out", str(tmp_path / "r.html"), "--answer", "remote_access=maybe"])
+    with pytest.raises(SystemExit):
+        main(["--config", str(config), "--out", str(tmp_path / "r.html"), "--answer", "novalue"])
+
+
+def test_answers_default_to_unknown():
+    assert normalize_answers({"remote_access": "no"}) == {
+        "third_parties": "unknown", "indoor_cameras": "unknown", "remote_access": "no",
+        "shared_network": "unknown", "audience": "owner",
+    }
+
+
+def test_catalog_and_texts_are_complete():
+    rules = load_rules()
+    texts = Texts("de")
+    ids = [c["id"] for c in rules["checks"]]
+    assert len(ids) == len(set(ids)) == 49
+    for check in rules["checks"]:
+        assert isinstance(texts.get(f"checks.{check['id']}.name"), str), check["id"]
+        assert texts.get(f"groups.{check['group']}")
+        assert check["effort"] in ("sofort", "woche", "quartal")
+        assert check["fix"] in ("auto", "guided", "manual", "none")
+    for check_id, variants in texts.get("findings").items():
+        assert check_id in ids
+        assert isinstance(variants.get("ok"), str)
+        assert texts.get(f"checks.{check_id}.limits"), f"{check_id} needs a limits text"
+        for key, entry in variants.items():
+            if key != "ok":
+                assert set(entry) == {"title", "evidence", "risk", "recommendation"}, (check_id, key)
+
+
+def test_english_falls_back_to_german():
+    assert Texts("en").t("ui.summary") == "Zusammenfassung"

@@ -1,0 +1,30 @@
+{% extends "base.html.j2" %}
+{% block content %}
+<div class="page-h"><svg class="ico"><use href="#i-fix"/></svg><h1>{{ t("web.fix_log") }}</h1></div>
+<p class="page-lead">{{ t("web.fix_log_text") }}</p>
+{% if not entries %}
+<div class="pcard"><p class="muted">{{ t("web.fix_log_empty") }}</p></div>
+{% endif %}
+{% for e in entries %}
+<article class="card finding{{ " pending" if e.state == "pending_confirm" }}">
+  <h3>{{ e.title }}<span class="cid">{{ e.check_id }}</span> <span class="badge state-{{ e.state }}">{{ t("web.fix_state_" ~ e.state) }}</span></h3>
+  <p class="muted">{{ e.when }}{% if e.report_id %} · <a href="view/{{ e.report_id }}">{{ t("web.fix_report") }}</a>{% endif %}</p>
+  {% if e.changes %}
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>{{ t("web.fix_setting") }}</th><th>{{ t("web.fix_before") }}</th><th>{{ t("web.fix_after") }}</th></tr></thead>
+    <tbody>{% for row in e.changes %}<tr><td>{{ row.label }}</td><td>{{ row.before }}</td><td><b>{{ row.after }}</b></td></tr>{% endfor %}</tbody>
+  </table>
+  </div>
+  {% endif %}
+  {% if e.can_confirm and in_app %}
+  <p>{{ t("web.fix_confirm_text") }}</p>
+  <form method="post" action="confirm/{{ e.id }}" class="buttons"><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit" class="primary">{{ t("web.fix_confirm") }}</button></form>
+  {% elif e.can_undo and in_app %}
+  <form method="post" action="undo/{{ e.id }}" class="buttons"><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit">{{ t("web.fix_undo") }}</button></form>
+  {% elif e.state == "applied" and e.changes %}
+  <p class="muted">{{ t("web.fix_no_undo") }}</p>
+  {% endif %}
+</article>
+{% endfor %}
+{% endblock %}

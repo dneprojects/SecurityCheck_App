@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{{ t("ui.product") }} {{ report.scan_id[:10] }}</title>
+<style>{{ css|safe }}</style>
+</head>
+<body>
+<main>
+
+<header class="top">
+  {% if logo %}<span class="logo"><img src="{{ logo|safe }}" alt="Habitron"></span>{% endif %}
+  <div>
+    <h1>{{ t("ui.product") }}</h1>
+    <p>{{ t("ui.subtitle") }}</p>
+  </div>
+</header>
+
+<div class="card meta">
+  <span>{{ t("ui.created") }}: <b>{{ report.scan_id[:16]|replace("T", " ") }}</b></span>
+  {% if report.instance.core_version %}<span>{{ t("ui.core_version") }}: <b>{{ report.instance.core_version }}</b></span>{% endif %}
+  <span>{{ t("ui.scanner_version") }}: <b>{{ report.scanner.version }}</b></span>
+  <span>{{ t("ui.rules_version") }}: <b>{{ report.scanner.rules_version }}</b>{% if report.scanner.rules_source == "update" %} ({{ t("ui.rules_by_update") }}){% endif %}</span>
+  <span>{{ t("ui.scope") }}: <b>{{ scope }}</b></span>
+  {% if report.anonymized %}<span><b>{{ t("ui.anonymized") }}</b></span>{% endif %}
+</div>
+
+<details class="sec" open><summary><h2>{{ t("ui.summary") }}</h2></summary><div class="secbody">
+<div class="card summary">
+  <div class="verdict">
+    <span class="light {{ s.light }}" role="img" aria-label="{{ t("ui.light_" ~ s.light) }}"></span>
+    <div>
+      <div class="label">{{ t("ui.light_" ~ s.light) }}</div>
+      <div class="sub">{{ t("ui.light_" ~ s.light ~ ("_score" if s.light_reason == "score" else "") ~ "_text") }}</div>
+    </div>
+    <div class="score"><div class="num">{{ s.score }}</div><div class="of">{{ t("ui.score") }} {{ t("ui.score_of") }}</div></div>
+  </div>
+  <div class="chips">
+    {% for sev in severities %}{% if s.counts[sev] %}<a class="chip" href="#go-{{ sev }}"><b>{{ s.counts[sev] }}</b>{{ t("severity." ~ sev) }}</a>{% endif %}{% endfor %}
+  </div>
+  {% if s.sides %}
+  <div class="sides">
+    {% for side in sides %}{% set p = s.sides[side] %}
+    {% set grey = p.light == "green" and not p.complete %}
+    <div class="side">
+      <div class="side-h">{{ t("ui.side_" ~ side) }}<span>{{ t("ui.side_" ~ side ~ "_text") }}</span></div>
+      <div class="verdict">
+        {% if grey %}
+        <span class="light grey" role="img" aria-label="{{ t("ui.light_grey") }}"></span>
+        <div>
+          <div class="label">{{ t("ui.light_grey") }}</div>
+          <div class="sub">{{ t("ui.light_grey_text") }}</div>
+        </div>
+        {% else %}
+        <span class="light {{ p.light }}" role="img" aria-label="{{ t("ui.light_" ~ p.light) }}"></span>
+        <div>
+          <div class="label">{{ t("ui.light_" ~ p.light) }}</div>
+          <div class="sub">{{ t("ui.light_" ~ p.light ~ ("_score" if p.light_reason == "score" else "") ~ "_text") }}</div>
+        </div>
+        {% endif %}
+        <div class="score"><div class="num">{{ p.score }}</div><div class="of">{{ t("ui.score_of") }}</div></div>
+      </div>
+      <div class="chips">
+        {% for sev in severities %}{% if p.counts[sev] %}<a class="chip" href="#go-{{ sev }}-{{ side }}"><b>{{ p.counts[sev] }}</b>{{ t("severity." ~ sev) }}</a>{% endif %}{% endfor %}
+      </div>
+      {% if p.checks_not_checked %}<p>{{ t("ui.side_not_checked", n=p.checks_not_checked, total=p.checks_total) }}</p>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% for line in summary_lines %}<p>{{ line }}</p>{% endfor %}
+  {% if fixed_count %}<p><b>{{ t("ui.fixed_note", n=fixed_count) }}</b></p>{% endif %}
+  {% if top %}
+  <p><b>{{ t("ui.sum_top") }}</b></p>
+  <ol>{% for f in top %}<li>{{ f.title }}</li>{% endfor %}</ol>
+  {% endif %}
+</div>
+</div></details>
+
+{% if open_findings %}
+<details class="sec"><summary><h2>{{ t("ui.findings") }} ({{ open_findings|length }})</h2></summary><div class="secbody">
+{% for f in open_findings %}
+<details class="card finding {{ f.severity }}{{ " is-fixed" if f.fixed }}" data-sev="{{ f.severity }}" data-side="{{ f.side }}">
+  <summary><h3><span class="badge sev-{{ f.severity }}">{{ t("severity." ~ f.severity) }}</span> {{ f.title }}<span class="cid">{{ f.check_id }}</span>{% if f.side %}<span class="tag">{{ t("ui.tag_" ~ f.side) }}</span>{% endif %}{% if f.fixed %} <span class="badge fixed">{{ t("ui.fixed_on", date=day(f.fixed.at)) }}</span>{% endif %}</h3></summary>
+  <div class="body">
+  <dl class="facts">
+    <dt>{{ t("ui.evidence") }}</dt><dd>{{ f.evidence }}</dd>
+    {% if f.affected %}<dt>{{ t("ui.affected") }}</dt><dd>{{ f.affected|join(", ") }}</dd>{% endif %}
+    <dt>{{ t("ui.risk") }}</dt><dd>{{ f.risk }}</dd>
+    <dt>{{ t("ui.recommendation") }}</dt><dd class="do">{{ f.recommendation }}</dd>
+  </dl>
+  </div>
+</details>
+{% endfor %}
+</div></details>
+{% endif %}
+
+{% if notes %}
+<details class="sec"><summary><h2>{{ t("ui.notes") }} ({{ notes|length }})</h2></summary><div class="secbody">
+{% for f in notes %}
+<details class="card finding" data-sev="{{ f.severity }}" data-side="{{ f.side }}">
+  <summary><h3>{{ f.title }}<span class="cid">{{ f.check_id }}</span>{% if f.side %}<span class="tag">{{ t("ui.tag_" ~ f.side) }}</span>{% endif %}</h3></summary>
+  <div class="body">
+  <dl class="facts">
+    <dt>{{ t("ui.evidence") }}</dt><dd>{{ f.evidence }}</dd>
+    <dt>{{ t("ui.recommendation") }}</dt><dd>{{ f.recommendation }}</dd>
+  </dl>
+  </div>
+</details>
+{% endfor %}
+</div></details>
+{% endif %}
+
+<details class="sec"><summary><h2>{{ t("ui.measures") }}</h2></summary><div class="secbody">
+{% if measures %}
+{% for effort, items in measures %}
+<div class="card todo">
+  <h3>{{ t("ui.effort_" ~ effort) }}</h3>
+  {% for f in items %}
+  <label><input type="checkbox" data-key="{{ report.scan_id }}:{{ f.key }}"><span>{{ f.recommendation }} <span class="cid">{{ f.ids|join(", ") }}</span></span></label>
+  {% endfor %}
+</div>
+{% endfor %}
+{% else %}
+<div class="card">{{ t("ui.measures_empty") }}</div>
+{% endif %}
+</div></details>
+
+{% if passed %}
+<details class="sec"><summary><h2>{{ t("ui.passed") }} ({{ passed|length }})</h2></summary><div class="secbody">
+<div class="card">
+  <ul class="plain">
+  {% for f in passed %}<li><span class="cid">{{ f.check_id }}</span><b>{{ check_name(f.check_id) }}</b>: {{ f.evidence }}</li>{% endfor %}
+  </ul>
+</div>
+</div></details>
+{% endif %}
+
+<details class="sec"><summary><h2>{{ t("ui.not_checked") }} ({{ not_checked|length }})</h2></summary><div class="secbody">
+<div class="card">
+  <p class="muted">{{ t("ui.not_checked_intro") }}</p>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>ID</th><th>{{ t("ui.check") }}</th><th>{{ t("ui.reason") }}</th></tr></thead>
+    <tbody>
+    {% for f in not_checked %}<tr><td class="id">{{ f.check_id }}</td><td>{{ check_name(f.check_id) }}</td><td>{{ f.reason }}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% if not_applicable %}
+  <h3>{{ t("ui.not_applicable") }}</h3>
+  <ul class="plain">
+  {% for f in not_applicable %}<li><span class="cid">{{ f.check_id }}</span><b>{{ check_name(f.check_id) }}</b>: {{ f.reason }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+</div>
+</div></details>
+
+<details class="sec"><summary><h2>{{ t("ui.inventory") }}</h2></summary><div class="secbody">
+{% if facts.accounts is not none %}
+<details>
+  <summary>{{ t("ui.accounts") }} ({{ facts.accounts|length }})</summary>
+  <div class="body">
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th>{{ t("ui.account") }}</th><th>{{ t("ui.role") }}</th><th>{{ t("ui.mfa") }}</th><th>{{ t("ui.local_only") }}</th><th>{{ t("ui.active") }}</th></tr></thead>
+      <tbody>
+      {% for a in facts.accounts %}
+      <tr>
+        <td>{{ a.name }}</td>
+        <td>{{ t("ui.role_owner") if a.is_owner else (t("ui.role_admin") if a.is_admin else t("ui.role_user")) }}</td>
+        <td>{{ yn(a.mfa) }}</td><td>{{ yn(a.local_only) }}</td><td>{{ yn(a.is_active) }}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% if facts.tokens %}<p class="muted">{{ t("ui.tokens") }}: {{ t("ui.tokens_line", normal=facts.tokens.normal, long_lived=facts.tokens.long_lived, system=facts.tokens.system) }}</p>{% endif %}
+  </div>
+</details>
+{% endif %}
+{% if facts.integrations is not none %}
+<details>
+  <summary>{{ t("ui.integrations") }} ({{ facts.instance.integrations }})</summary>
+  <div class="body">
+    <p>{{ t("ui.integrations_line", entries=facts.instance.config_entries, domains=facts.instance.integrations) }}</p>
+    {% if facts.custom_components %}
+    <h3>{{ t("ui.custom_components") }} ({{ facts.custom_components|length }})</h3>
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th>{{ t("ui.component") }}</th><th>{{ t("ui.version") }}</th></tr></thead>
+      <tbody>{% for c in facts.custom_components %}<tr><td>{{ c.domain }}</td><td>{{ c.version }}</td></tr>{% endfor %}</tbody>
+    </table>
+    </div>
+    {% endif %}
+  </div>
+</details>
+{% endif %}
+{% if facts.devices is not none %}
+<details>
+  <summary>{{ t("ui.devices") }} ({{ facts.devices.total }})</summary>
+  <div class="body">
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th>{{ t("ui.manufacturer") }}</th><th class="num">{{ t("ui.count") }}</th></tr></thead>
+      <tbody>
+      {% for m in facts.devices.by_manufacturer %}<tr><td>{{ m.manufacturer }}</td><td class="num">{{ m.count }}</td></tr>{% endfor %}
+      {% if facts.devices.other_manufacturers %}<tr><td class="muted">{{ facts.devices.other_manufacturers }} {{ t("ui.others") }}</td><td></td></tr>{% endif %}
+      </tbody>
+    </table>
+    </div>
+  </div>
+</details>
+{% endif %}
+{% if facts.system is not none %}
+<details>
+  <summary>{{ t("ui.system") }}</summary>
+  <div class="body">
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th>{{ t("ui.system") }}</th><th>{{ t("ui.version") }}</th><th>{{ t("ui.state") }}</th></tr></thead>
+      <tbody>
+      <tr><td>{{ t("ui.system_core") }}</td><td>{{ facts.system.core.version or "-" }}</td><td>{{ t("ui.update_open") if facts.system.core.update_available else t("ui.current") }}</td></tr>
+      {% if facts.system.os %}<tr><td>{{ t("ui.system_os") }}</td><td>{{ facts.system.os.version or "-" }}</td><td>{{ t("ui.update_open") if facts.system.os.update_available else t("ui.current") }}</td></tr>{% endif %}
+      <tr><td>{{ t("ui.system_supervisor") }}</td><td>{{ facts.system.supervisor.version or "-" }}</td><td>{{ t("ui.update_open") if facts.system.supervisor.update_available else t("ui.current") }}</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</details>
+{% endif %}
+{% if facts.addons is not none %}
+<details>
+  <summary>{{ t("ui.addons") }} ({{ facts.addons|length }})</summary>
+  <div class="body">
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th>{{ t("ui.addon") }}</th><th>{{ t("ui.version") }}</th><th>{{ t("ui.state") }}</th><th class="num">{{ t("ui.rating") }}</th><th>{{ t("ui.rights") }}</th></tr></thead>
+      <tbody>
+      {% for a in facts.addons %}
+      <tr>
+        <td>{{ a.name }}</td><td>{{ a.version }}</td>
+        <td>{{ t("ui.state_started") if a.state == "started" else t("ui.state_other") }}</td>
+        <td class="num">{{ a.rating if a.rating is not none else "-" }}</td>
+        <td>{% set flags = [] %}{% if a.host_network %}{% set _ = flags.append(t("ui.flag_host_network")) %}{% endif %}{% if a.full_access %}{% set _ = flags.append(t("ui.flag_full_access")) %}{% endif %}{% if a.docker_api %}{% set _ = flags.append(t("ui.flag_docker_api")) %}{% endif %}{% if not a.protected %}{% set _ = flags.append(t("ui.flag_unprotected")) %}{% endif %}{% if a.update_available %}{% set _ = flags.append(t("ui.flag_update")) %}{% endif %}{{ flags|join(", ") }}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </div>
+</details>
+{% endif %}
+{% if facts.host_ports is not none %}
+<details>
+  <summary>{{ t("ui.host_ports") }} ({{ facts.host_ports.open|length }})</summary>
+  <div class="body">
+    <p class="muted">{{ t("ui.host_ports_line", scanned=facts.host_ports.scanned, target=facts.host_ports.target, open=facts.host_ports.open|length) }}</p>
+    {% if facts.host_ports.open %}
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th class="num">{{ t("ui.port") }}</th><th>{{ t("ui.service") }}</th><th>{{ t("ui.login") }}</th><th>{{ t("ui.page") }}</th></tr></thead>
+      <tbody>
+      {% for p in facts.host_ports.open %}
+      <tr>
+        <td class="num">{{ p.port }}</td>
+        <td>{{ p.addon_name or (service(p.label) if p.label else service(p.kind)) }}</td>
+        <td>{% if p.http %}{{ t("ui.auth_" ~ p.http.auth) }}{% elif p.mqtt_anonymous is not none %}{{ t("ui.mqtt_open") if p.mqtt_anonymous else t("ui.mqtt_closed") }}{% else %}-{% endif %}</td>
+        <td>{{ (p.http.title if p.http else "") or "" }}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% endif %}
+  </div>
+</details>
+{% endif %}
+{% if facts.lan is not none %}
+<details>
+  <summary>{{ t("ui.lan_hosts") }} ({{ facts.lan.hosts|length }})</summary>
+  <div class="body">
+    <p class="muted">{{ t("ui.lan_line", hosts=facts.lan.hosts|length, subnet=facts.lan.subnet) }}</p>
+    {% if facts.lan.hosts %}
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th>{{ t("ui.address") }}</th><th>{{ t("ui.name") }}</th><th>{{ t("ui.vendor_id") }}</th><th>{{ t("ui.known") }}</th><th>{{ t("ui.open_ports") }}</th></tr></thead>
+      <tbody>
+      {% for h in facts.lan.hosts %}
+      <tr>
+        <td>{{ h.ip }}</td>
+        <td>{{ t("ui.gateway") if h.is_gateway else (names.get(h.ip) or h.name or "") }}</td>
+        <td>{{ h.mac_oui or "" }}</td>
+        <td>{{ yn(h.known) }}{% if h.domains %} ({{ h.domains|join(", ") }}){% endif %}</td>
+        <td>{% for p in h.ports %}{{ p.port }}{% if not loop.last %}, {% endif %}{% endfor %}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% endif %}
+  </div>
+</details>
+{% endif %}
+{% if facts.router is not none %}
+<details>
+  <summary>{{ t("ui.router") }}: {{ t("ui.router_mappings") }} ({{ mappings|length }})</summary>
+  <div class="body">
+    {% if facts.router.tr064 and facts.router.tr064.software_version %}<p class="muted">{{ facts.router.tr064.model or t("ui.router") }}, {{ t("ui.firmware") }} {{ facts.router.tr064.software_version }}</p>{% endif %}
+    {% if mappings %}
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th>{{ t("ui.source") }}</th><th>{{ t("ui.external") }}</th><th>{{ t("ui.internal") }}</th><th>{{ t("ui.description") }}</th><th>{{ t("ui.active") }}</th></tr></thead>
+      <tbody>
+      {% for m in mappings %}
+      <tr>
+        <td>{{ t("ui.router_source_" ~ m.source) }}</td>
+        <td>{{ m.protocol }} {{ m.external_port }}</td>
+        <td>{{ m.internal_client }}:{{ m.internal_port }}{% if m.name %} · {{ m.name }}{% endif %}</td>
+        <td>{{ m.description }}</td>
+        <td>{{ yn(m.enabled) }}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% else %}
+    <p>{{ t("ui.router_none") }}</p>
+    {% endif %}
+  </div>
+</details>
+{% endif %}
+<details>
+  <summary>{{ t("ui.context") }}</summary>
+  <div class="body">
+    <ul class="plain">
+      {% for key in ("third_parties", "indoor_cameras", "remote_access", "shared_network") %}
+      <li>{{ t("ui.q_" ~ key) }}: <b>{{ t("ui." ~ report.questionnaire[key]) }}</b></li>
+      {% endfor %}
+      <li>{{ t("ui.q_audience") }}: <b>{{ t("ui.audience_" ~ report.questionnaire.audience) }}</b></li>
+    </ul>
+  </div>
+</details>
+</div></details>
+
+<details class="sec"><summary><h2>{{ t("ui.method") }}</h2></summary><div class="secbody">
+<div class="card">
+  <p>{{ t("ui.method_text") }}</p>
+  {% if s.sides %}<p>{{ t("ui.method_sides") }}</p>{% endif %}
+  {% for line in method_lines %}<p>{{ line }}</p>{% endfor %}
+  {% if limits %}
+  <h3>{{ t("ui.method_limits") }}</h3>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>ID</th><th>{{ t("ui.check") }}</th><th>{{ t("ui.limits") }}</th></tr></thead>
+    <tbody>{% for row in limits %}<tr><td class="id">{{ row.id }}</td><td>{{ row.name }}</td><td>{{ row.limits }}</td></tr>{% endfor %}</tbody>
+  </table>
+  </div>
+  {% endif %}
+</div>
+</div></details>
+
+<footer>{{ t("ui.footer") }}</footer>
+</main>
+<script>
+// remember ticked measures in this browser; one card open at a time; everything open for printing
+(function () {
+  var boxes = document.querySelectorAll('.todo input[type=checkbox]');
+  boxes.forEach(function (box) {
+    var key = 'sc:' + box.dataset.key;
+    try { box.checked = localStorage.getItem(key) === '1'; } catch (e) {}
+    box.addEventListener('change', function () {
+      try { localStorage.setItem(key, box.checked ? '1' : '0'); } catch (e) {}
+    });
+  });
+  var printing = false, before = [];
+  // opening a card closes its neighbours; the opened heading stays where it was on screen
+  document.addEventListener('toggle', function (event) {
+    var card = event.target;
+    if (printing || !card.open || !card.parentElement) { return; }
+    var top = card.getBoundingClientRect().top;
+    Array.prototype.forEach.call(card.parentElement.children, function (other) {
+      if (other !== card && other.tagName === 'DETAILS') { other.open = false; }
+    });
+    var moved = card.getBoundingClientRect().top - top;
+    if (moved) {
+      try { (window.frameElement ? window.parent : window).scrollBy(0, moved); } catch (e) {}
+    }
+  }, true);
+  // a chip opens the first card of its severity and brings it into view
+  function go(key) {
+    var m = /^([a-z]+)(?:-([a-z]+))?$/.exec(key);
+    var card = m && document.querySelector('details.finding[data-sev="' + m[1] + '"]' + (m[2] ? '[data-side="' + m[2] + '"]' : ''));
+    if (!card) { return; }
+    var sec = card.closest('details.sec');
+    if (sec) { sec.open = true; }
+    card.open = true;
+    function show() {
+      try {
+        var frame = window.frameElement, win = frame ? window.parent : window;
+        var head = frame ? win.document.querySelector('header') : null;
+        var top = card.getBoundingClientRect().top + (frame ? frame.getBoundingClientRect().top : 0);
+        win.scrollBy(0, top - (head ? head.offsetHeight : 0) - 8);
+      } catch (e) { card.scrollIntoView(); }
+    }
+    setTimeout(show, 120);
+    setTimeout(show, 450);  // again once the page has its new height
+  }
+  document.addEventListener('click', function (event) {
+    var chip = event.target.closest && event.target.closest('a.chip');
+    if (chip) { event.preventDefault(); go(chip.getAttribute('href').slice(4)); }
+  });
+  if (location.hash.indexOf('#go-') === 0) {
+    window.addEventListener('load', function () { setTimeout(function () { go(location.hash.slice(4)); }, 250); });
+  }
+  window.addEventListener('beforeprint', function () {
+    printing = true;
+    before = [];
+    document.querySelectorAll('details').forEach(function (d) { before.push([d, d.open]); d.open = true; });
+  });
+  window.addEventListener('afterprint', function () {
+    before.forEach(function (pair) { pair[0].open = pair[1]; });
+    printing = false;
+  });
+})();
+</script>
+</body>
+</html>

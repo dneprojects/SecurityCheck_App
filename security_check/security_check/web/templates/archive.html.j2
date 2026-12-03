@@ -1,0 +1,24 @@
+{% extends "base.html.j2" %}
+{% block content %}
+<div class="page-h"><svg class="ico"><use href="#i-archive"/></svg><h1>{{ t("web.nav_archive") }}</h1></div>
+<p class="page-lead">{{ t("web.archive_lead") }} {{ t("web.reports_kept", n=keep) }}</p>
+<div class="pcard">
+  <h2>{{ t("web.reports") }}</h2>
+  {% if reports %}
+  <div class="rows">
+    {% for r in reports %}
+    <div>
+      <span class="when">{% if r.summary %}<span class="dot {{ r.summary.light }}"></span>{% endif %}{{ r.created }}</span>
+      <span class="grow">{% if r.summary %}{{ r.summary.score }} {{ t("ui.score") }}, {{ r.summary.findings }} {{ t("ui.findings") }}{% endif %}</span>
+      <span class="act">
+        <a class="button" href="view/{{ r.id }}">{{ t("web.open") }}</a>
+        <form method="post" action="delete/{{ r.id }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit" class="link">{{ t("web.delete") }}</button></form>
+      </span>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="muted">{{ t("web.reports_none") }}</p>
+  {% endif %}
+</div>
+{% endblock %}

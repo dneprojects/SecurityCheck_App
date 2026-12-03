@@ -1,0 +1,65 @@
+[
+  {
+    "match": {
+      "title": null,
+      "server": "(?i)^app-webs/"
+    },
+    "device_de": "Hikvision-Netzwerkkamera",
+    "note_de": "Für ältere Hikvision-Kameras ist ein werkseitiges Standardkonto dokumentiert. Nur ein Hinweis: bitte am Gerät prüfen, ob das Kennwort bereits geändert wurde.",
+    "source": "https://raw.githubusercontent.com/nmap/nmap/master/nselib/data/http-default-accounts-fingerprints.lua"
+  },
+  {
+    "match": {
+      "title": "(?i)^network video recorder login$",
+      "server": "(?i)lighttpd"
+    },
+    "device_de": "NUUO-Netzwerkvideorekorder",
+    "note_de": "Für NUUO-Videorekorder ist ein werkseitiges Standardkonto dokumentiert. Nur ein Hinweis: bitte am Gerät prüfen, ob das Kennwort bereits geändert wurde.",
+    "source": "https://raw.githubusercontent.com/nmap/nmap/master/nselib/data/http-default-accounts-fingerprints.lua"
+  },
+  {
+    "match": {
+      "title": null,
+      "server": "(?i)^web-server/[0-9]+[.]"
+    },
+    "device_de": "Ricoh-Drucker (Web Image Monitor)",
+    "note_de": "Für die Weboberfläche von Ricoh-Druckern ist ein werkseitiges Standardkonto dokumentiert. Nur ein Hinweis: bitte am Gerät prüfen, ob das Kennwort bereits geändert wurde.",
+    "source": "https://raw.githubusercontent.com/nmap/nmap/master/nselib/data/http-default-accounts-fingerprints.lua"
+  },
+  {
+    "match": {
+      "title": "(?i)^lantronix thinweb manager",
+      "server": "(?i)^gordian embedded"
+    },
+    "device_de": "Lantronix-Druckserver (ThinWeb Manager)",
+    "note_de": "Für Lantronix-Druckserver ist ein werkseitiges Standardkennwort dokumentiert. Nur ein Hinweis: bitte am Gerät prüfen, ob das Kennwort bereits geändert wurde.",
+    "source": "https://raw.githubusercontent.com/nmap/nmap/master/nselib/data/http-default-accounts-fingerprints.lua"
+  },
+  {
+    "match": {
+      "title": "(?i)^netman 204 login$",
+      "server": "(?i)^mini_httpd/[0-9]+[.]"
+    },
+    "device_de": "Riello-USV-Netzwerkkarte NetMan 204",
+    "note_de": "Für die USV-Netzwerkkarte NetMan 204 sind werkseitige Standardkonten dokumentiert. Nur ein Hinweis: bitte am Gerät prüfen, ob das Kennwort bereits geändert wurde.",
+    "source": "https://raw.githubusercontent.com/nmap/nmap/master/nselib/data/http-default-accounts-fingerprints.lua"
+  },
+  {
+    "match": {
+      "title": null,
+      "server": "(?i)^schneider-web/v[0-9]+[.]"
+    },
+    "device_de": "Schneider-Electric-Steuerung (Modicon)",
+    "note_de": "Für die Weboberfläche von Modicon-Steuerungen ist ein werkseitiges Standardkonto dokumentiert. Nur ein Hinweis: bitte am Gerät prüfen, ob das Kennwort bereits geändert wurde.",
+    "source": "https://raw.githubusercontent.com/nmap/nmap/master/nselib/data/http-default-accounts-fingerprints.lua"
+  },
+  {
+    "match": {
+      "title": "(?i)^iotawatt configuration app$",
+      "server": null
+    },
+    "device_de": "IoTaWatt-Energiemonitor",
+    "note_de": "Die Konfigurationsseite des IoTaWatt ist ohne Anmeldung erreichbar, solange kein Kennwort gesetzt wurde.",
+    "source": "https://raw.githubusercontent.com/projectdiscovery/nuclei-templates/main/http/iot/iotawatt-app-exposure.yaml"
+  }
+]

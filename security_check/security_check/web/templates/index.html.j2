@@ -1,0 +1,78 @@
+{% extends "base.html.j2" %}
+{% block content %}
+<div class="page-h"><svg class="ico"><use href="#i-dash"/></svg><h1>{{ t("web.nav_overview") }}</h1></div>
+<p class="page-lead">{{ t("web.intro") }}</p>
+{% if status.state == "error" %}<div class="note err">{{ status.error }}</div>{% endif %}
+{% if offline %}<div class="note">{{ t("web.dev_mode") }}</div>{% endif %}
+
+{% if status.state == "running" %}
+<div class="pcard" id="progress">
+  <h2>{{ t("web.running") }}</h2>
+  <div class="bar"><div id="fill" style="width: {{ status.percent }}%"></div></div>
+  <p class="muted" id="step">{{ status.step }}</p>
+</div>
+{% else %}
+{% if last %}
+<div class="pcard">
+  <h2>{{ t("web.last_run") }}</h2>
+  {% if last.summary %}
+  <div class="verdict">
+    <span class="light {{ last.summary.light }}" role="img" aria-label="{{ t("ui.light_" ~ last.summary.light) }}"></span>
+    <div>
+      <div class="label">{{ t("ui.light_" ~ last.summary.light) }}</div>
+      <div class="sub">{{ last.created }}</div>
+    </div>
+    <div class="score"><div class="num">{{ last.summary.score }}</div><div class="of">{{ t("ui.score") }} {{ t("ui.score_of") }}</div></div>
+  </div>
+  <div class="chips">
+    {% for sev in ("critical", "high", "medium", "low", "info") %}{% if last.summary.counts[sev] %}<a class="chip" href="view/{{ last.id }}?go={{ sev }}"><b>{{ last.summary.counts[sev] }}</b>{{ t("severity." ~ sev) }}</a>{% endif %}{% endfor %}
+  </div>
+  {% if last.summary.sides %}
+  <div class="chips">
+    {% for side in ("outside", "inside") %}{% set p = last.summary.sides[side] %}<span class="chip"><span class="dot {{ "grey" if p.light == "green" and not p.complete else p.light }}"></span>{{ t("ui.side_" ~ side) }} <b>{{ last.summary.sides[side].score }}</b></span>{% endfor %}
+  </div>
+  {% endif %}
+  {% else %}
+  <p>{{ last.created }}</p>
+  {% endif %}
+  <p><a class="button primary" href="view/{{ last.id }}">{{ t("web.open_report") }}</a></p>
+</div>
+{% endif %}
+
+<div class="pcard">
+  <h2>{{ t("web.new_run") }}</h2>
+  <p>{{ t("web.scope_base") }}</p>
+  <dl class="kv">
+    <dt>{{ t("web.consent_lan") }}</dt><dd>{{ t("ui.yes") if settings.scope.lan and not offline else t("ui.no") }}</dd>
+    <dt>{{ t("web.consent_router") }}</dt><dd>{{ t("ui.yes") if settings.scope.router and not offline else t("ui.no") }}</dd>
+    <dt>{{ t("web.anonymize") }}</dt><dd>{{ t("ui.yes") if settings.scope.anonymize else t("ui.no") }}</dd>
+    <dt>{{ t("web.context") }}</dt><dd>{{ t("web.answers_count", n=answered, total=4) }}</dd>
+  </dl>
+  <form method="post" action="scan" class="buttons">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button type="submit" class="primary">{{ t("web.start") }}</button>
+    <a class="button" href="settings">{{ t("web.change_settings") }}</a>
+  </form>
+  <p class="muted">{{ t("ui.rules_update" if bundle.source == "update" else "ui.rules_image", version=bundle.version, created=bundle.created or "") }}</p>
+</div>
+{% endif %}
+{% endblock %}
+{% block script %}
+{% if status.state == "running" %}
+<script>
+(function () {
+  var fill = document.getElementById('fill'), step = document.getElementById('step');
+  function poll() {
+    fetch('status', {cache: 'no-store'}).then(function (r) { return r.json(); }).then(function (s) {
+      fill.style.width = s.percent + '%';
+      step.textContent = s.step;
+      if (s.state === 'done' && s.report_id) { location.href = 'view/' + s.report_id; return; }
+      if (s.state !== 'running') { location.reload(); return; }
+      setTimeout(poll, 1000);
+    }).catch(function () { setTimeout(poll, 3000); });
+  }
+  poll();
+})();
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,1598 @@
+{
+  "ui": {
+    "product": "Security Check",
+    "subtitle": "Prüfbericht für Home Assistant",
+    "created": "Erstellt",
+    "core_version": "Home Assistant",
+    "scanner_version": "Programm",
+    "rules_version": "Regelwerk",
+    "scope": "Umfang",
+    "summary": "Zusammenfassung",
+    "score": "Punkte",
+    "score_of": "von 100",
+    "light_red": "Rot",
+    "light_yellow": "Gelb",
+    "light_green": "Grün",
+    "light_red_text": "Kritische Befunde offen",
+    "light_yellow_text": "Hohe Befunde offen",
+    "light_green_text": "Keine kritischen oder hohen Befunde",
+    "light_red_score_text": "Viele Befunde offen",
+    "light_yellow_score_text": "Mehrere mittlere Befunde offen",
+    "sum_findings": "{n} Befunde, davon {critical} kritisch und {high} hoch.",
+    "sum_no_findings": "Keine Befunde in den geprüften Punkten.",
+    "sum_checked": "{ok} von {checked} geprüften Punkten sind ohne Befund.",
+    "sum_not_checked": "{n} von {total} Punkten des Prüfkatalogs wurden nicht geprüft.",
+    "sum_top": "Am wichtigsten",
+    "findings": "Befunde",
+    "notes": "Hinweise",
+    "passed": "Ohne Befund",
+    "not_checked": "Nicht geprüft",
+    "not_checked_intro": "Diese Punkte des Prüfkatalogs sind in diesem Bericht nicht bewertet.",
+    "not_applicable": "Nicht zutreffend",
+    "measures": "Maßnahmen",
+    "measures_empty": "Keine Maßnahmen offen.",
+    "effort_sofort": "Sofort",
+    "effort_woche": "Diese Woche",
+    "effort_quartal": "Dieses Quartal",
+    "inventory": "Inventar",
+    "accounts": "Konten",
+    "account": "Konto",
+    "role": "Rolle",
+    "role_owner": "Besitzer",
+    "role_admin": "Administrator",
+    "role_user": "Benutzer",
+    "mfa": "Zweiter Faktor",
+    "local_only": "Nur lokal",
+    "active": "Aktiv",
+    "yes": "ja",
+    "no": "nein",
+    "unknown": "unbekannt",
+    "tokens": "Anmeldungen und Token",
+    "tokens_line": "{normal} Anmeldungen, {long_lived} langlebige Token, {system} Systemtoken",
+    "integrations": "Integrationen",
+    "integrations_line": "{entries} Einträge aus {domains} Integrationen",
+    "custom_components": "Fremd-Integrationen",
+    "component": "Integration",
+    "version": "Version",
+    "devices": "Geräte",
+    "devices_line": "{total} Geräte",
+    "manufacturer": "Hersteller",
+    "count": "Anzahl",
+    "others": "weitere",
+    "backup": "Backup",
+    "context": "Kontext laut Angaben",
+    "q_third_parties": "Andere Haushalte betroffen",
+    "q_indoor_cameras": "Kameras oder Mikrofone innen",
+    "q_remote_access": "Fernzugriff gebraucht",
+    "q_shared_network": "Gäste im selben WLAN",
+    "q_audience": "Bericht für",
+    "audience_owner": "Betreiber",
+    "audience_installer": "Installateur",
+    "method": "Methodik und Grenzen",
+    "method_text": "Der Bericht beruht auf einem festen Regelwerk. Es wurde nur gelesen, nichts verändert. Zugangsdaten werden nicht in den Bericht übernommen. Ein Punkt ohne Befund ist kein Beweis für Sicherheit.",
+    "method_limits": "Was die geprüften Punkte nicht erkennen",
+    "check": "Prüfung",
+    "limits": "Nicht erkennbar",
+    "reason": "Grund",
+    "evidence": "Beleg",
+    "risk": "Risiko",
+    "recommendation": "Maßnahme",
+    "affected": "Betrifft",
+    "footer": "Lokal erstellt. Es wurden keine Daten übertragen. Der Bericht beschreibt den Aufbau der Anlage und sollte nicht öffentlich geteilt werden.",
+    "anonymized": "Namen anonymisiert",
+    "redacted": "[geschwärzt]",
+    "unlimited": "unbegrenzt ({value})",
+    "yaml_hit": "{file}, Zeile {line}: {key} ({length} Zeichen)",
+    "and_more": "und {n} weitere",
+    "and": "und",
+    "all": "alle",
+    "src_files": "Konfigurationsdateien",
+    "src_supervisor": "Supervisor",
+    "src_host_net": "Ports am HA-Host",
+    "src_lan": "Heimnetz",
+    "src_router": "Router",
+    "method_supervisor": "Vom Supervisor wurden Versionen, Apps und deren Einstellungen gelesen. Von Passwörtern wird nur festgehalten, ob eines gesetzt ist.",
+    "method_host_net": "Am HA-Host wurden alle TCP-Ports auf Erreichbarkeit aus dem Heimnetz geprüft.",
+    "method_lan": "Im Heimnetz wurden Verbindungen zu einer festen Portliste aufgebaut und Startseiten abgerufen. Es gab keine Anmeldeversuche und keine Zugriffe außerhalb des eigenen Netzes. Jede Adresse wird mit Home Assistant abgeglichen: Führt Home Assistant das Gerät als Unterhaltungsgerät (Fernseher, Lautsprecher), zählt ein Befund dort höchstens als niedrig.",
+    "method_router": "Der Router wurde nur lesend nach Portfreigaben gefragt.",
+    "system": "System",
+    "system_core": "Home Assistant Core",
+    "system_os": "Betriebssystem",
+    "system_supervisor": "Supervisor",
+    "update_open": "Update offen",
+    "current": "aktuell",
+    "addons": "Apps",
+    "addon": "App",
+    "state": "Zustand",
+    "state_started": "läuft",
+    "state_other": "gestoppt",
+    "rating": "Bewertung",
+    "rights": "Besonderheiten",
+    "flag_host_network": "Host-Netz",
+    "flag_full_access": "Vollzugriff",
+    "flag_docker_api": "Docker",
+    "flag_unprotected": "Schutzmodus aus",
+    "flag_update": "Update offen",
+    "host_ports": "Offene Ports am HA-Host",
+    "host_ports_line": "{scanned} Ports an {target} geprüft, {open} offen.",
+    "port": "Port",
+    "service": "Dienst",
+    "login": "Anmeldung",
+    "page": "Seite",
+    "auth_none": "keine",
+    "auth_basic": "ja",
+    "auth_login": "ja",
+    "auth_forbidden": "gesperrt",
+    "auth_redirect": "unklar",
+    "auth_unknown": "unklar",
+    "mqtt_open": "keine",
+    "mqtt_closed": "ja",
+    "lan_hosts": "Geräte im Heimnetz",
+    "lan_line": "{hosts} Geräte in {subnet} gefunden.",
+    "address": "Adresse",
+    "name": "Name",
+    "vendor_id": "Hersteller-Kennung",
+    "known": "In HA bekannt",
+    "open_ports": "Offene Ports",
+    "gateway": "Router",
+    "router": "Router",
+    "router_mappings": "Portfreigaben",
+    "router_none": "Keine Portfreigaben gemeldet.",
+    "router_source_igd": "UPnP",
+    "router_source_tr064": "TR-064",
+    "source": "Quelle",
+    "external": "Extern",
+    "internal": "Intern",
+    "description": "Bezeichnung",
+    "firmware": "Firmware",
+    "also": "auch",
+    "right_unprotected": "Schutzmodus aus",
+    "right_full_access": "Vollzugriff",
+    "right_low_rating": "Bewertung {rating} von 8",
+    "right_apparmor": "AppArmor aus",
+    "fixed_in": "{id}: {title} (behoben in {version})",
+    "rules_image": "Regelwerk {version} (mit der App geliefert)",
+    "rules_update": "Regelwerk {version} (per Update, vom {created})",
+    "rules_by_update": "per Update",
+    "days": "Tage",
+    "analytics_base": "Basisdaten",
+    "analytics_usage": "genutzte Integrationen",
+    "analytics_statistics": "Statistik",
+    "analytics_diagnostics": "Diagnose und Absturzberichte",
+    "analytics_snapshots": "Gerätedaten",
+    "apps_count": ", {n} Apps",
+    "fixed": "behoben",
+    "fixed_on": "behoben am {date}",
+    "fixed_note": "{n} Befunde wurden nach diesem Bericht behoben. Punktzahl und Ampel zeigen den Stand davor, ein neuer Lauf den aktuellen.",
+    "side_outside": "Extern",
+    "side_inside": "Intern",
+    "side_outside_text": "Router, Fernzugriff, Cloud",
+    "side_inside_text": "Heimnetz, Konten, Apps, Geräte",
+    "side_not_checked": "{n} von {total} Punkten nicht geprüft.",
+    "tag_outside": "extern",
+    "tag_inside": "intern",
+    "method_sides": "Die zwei Teilwerte nutzen dasselbe Punkteschema wie der Gesamtwert. Extern zählt, was durch den Router oder über Dienste im Internet erreichbar ist: Fernzugriff, Portfreigaben, externe Adresse, Sprachassistenten und Hersteller-Clouds. Intern zählt, was ein Gerät oder eine App im Heimnetz ausnutzen kann: Konten und Anmeldung, Apps, Integrationen, offene Ports und Geräte. Backups und allgemeine Punkte zählen nur im Gesamtwert.",
+    "light_grey": "Unvollständig",
+    "light_grey_text": "Kein Befund, aber nicht alles geprüft",
+    "kind_media": "Unterhaltungsgerät",
+    "kind_building": "Haustechnik",
+    "kind_camera": "Kamera"
+  },
+  "severity": {
+    "critical": "Kritisch",
+    "high": "Hoch",
+    "medium": "Mittel",
+    "low": "Niedrig",
+    "info": "Hinweis"
+  },
+  "groups": {
+    "accounts": "Konten und Anmeldung",
+    "cloud": "Fernzugriff und Cloud",
+    "addons": "Host und Apps",
+    "config": "Konfiguration",
+    "backup": "Backups",
+    "host": "Netz: HA-Host",
+    "lan": "Netz: Heimnetz",
+    "router": "Router",
+    "general": "Allgemein"
+  },
+  "reasons": {
+    "not_implemented": "In dieser Version noch nicht enthalten",
+    "needs_supervisor": "Supervisor nicht erreichbar (Lauf außerhalb der App)",
+    "needs_host_net": "Port-Test nur in der App möglich",
+    "needs_lan": "Heimnetz-Scan nicht ausgeführt",
+    "needs_router": "Router-Abfrage nicht ausgeführt",
+    "needs_online": "Online-Abfrage nicht freigegeben",
+    "file_missing": "Datei {file} nicht gefunden",
+    "yaml_error": "YAML-Konfiguration nicht lesbar",
+    "error": "Interner Fehler ({detail})",
+    "no_cloud": "Home Assistant Cloud nicht eingerichtet",
+    "no_assistant": "Kein Cloud-Sprachassistent aktiv",
+    "no_zha": "ZHA nicht eingerichtet",
+    "no_backup_config": "Automatische Backups nicht eingerichtet",
+    "endpoint_failed": "Supervisor hat die Abfrage nicht beantwortet",
+    "no_ssh_addon": "Keine SSH-App installiert",
+    "no_samba": "Samba-App nicht installiert",
+    "samba_stopped": "Samba-App ist gestoppt",
+    "no_mqtt": "Kein MQTT-Broker am HA-Host",
+    "probe_unclear": "Der Broker hat nicht eindeutig geantwortet",
+    "no_mounts": "Keine Netzlaufwerke eingebunden",
+    "no_igd": "Kein Router mit UPnP gefunden (am Router abgeschaltet oder nicht vorhanden)",
+    "igd_error": "Router gefunden, die Abfrage der Portfreigaben schlug fehl",
+    "needs_tr064": "Abfrage mit Router-Zugangsdaten nicht ausgeführt (eigener Schritt)",
+    "covered_by_tr064": "Durch die Abfrage mit Router-Zugangsdaten abgedeckt (RTR-02)",
+    "table_empty": "Tabelle im Regelwerk ist leer",
+    "option_off": "Online-Abfragen sind in den Optionen ausgeschaltet",
+    "no_custom_components": "Keine eigenen Integrationen installiert",
+    "router_unknown": "Router-Modell nicht bekannt oder nicht in der Tabelle",
+    "router_no_version": "Firmware-Stand des Routers nicht lesbar",
+    "file_unreadable": "Datei {file} nicht lesbar",
+    "no_instance_link": "Keine Kopplung mit einer anderen Instanz eingerichtet"
+  },
+  "checks": {
+    "ACC-01": {
+      "name": "Zweiter Faktor je Konto",
+      "limits": "Ob die Authenticator-App sicher verwahrt ist; Konten externer Anmeldeanbieter."
+    },
+    "ACC-02": {
+      "name": "Anzahl Administratoren",
+      "limits": "Ob die Personen die Rechte tatsächlich brauchen."
+    },
+    "ACC-03": {
+      "name": "Sperre nach Fehlversuchen",
+      "limits": "Ob ein vorgeschalteter Proxy die Adresse des Anmelders verdeckt."
+    },
+    "ACC-04": {
+      "name": "Anmeldeanbieter",
+      "limits": "Ob ein eingetragenes Netz tatsächlich vertrauenswürdig ist."
+    },
+    "ACC-05": {
+      "name": "Langlebige Zugriffstoken",
+      "limits": "Wo ein Token hinterlegt ist und ob es noch gebraucht wird."
+    },
+    "ACC-06": {
+      "name": "Inaktive Konten und Konten ohne Anmeldung",
+      "limits": "Ob ein Konto noch gebraucht wird."
+    },
+    "ACC-07": {
+      "name": "Einrichtung abgeschlossen",
+      "limits": "Der Zustand zur Laufzeit; gelesen wird der gespeicherte Stand."
+    },
+    "CLD-01": {
+      "name": "Fernzugriff über Home Assistant Cloud",
+      "limits": "Ob das Nabu-Casa-Konto selbst einen zweiten Faktor hat."
+    },
+    "CLD-02": {
+      "name": "Eigene externe Adresse",
+      "limits": "Ob die Adresse von außen erreichbar ist und über welchen Weg (siehe Portfreigaben)."
+    },
+    "CLD-03": {
+      "name": "Cloud-Sprachassistenten",
+      "limits": "Was der Anbieter speichert und auswertet."
+    },
+    "CLD-04": {
+      "name": "KI-Dienste im Internet",
+      "limits": "Welche Entitäten der Dienst tatsächlich erhält und ob er schalten darf; Datenschutzbedingungen des Anbieters."
+    },
+    "CLD-05": {
+      "name": "Nutzungs- und Diagnosedaten",
+      "limits": "Was der Empfänger mit den Daten macht."
+    },
+    "CLD-06": {
+      "name": "Kopplung mit anderer Instanz",
+      "limits": "Die Sicherheit der anderen Instanz."
+    },
+    "ADD-01": {
+      "name": "SSH-App mit Passwort",
+      "limits": "Qualität des Passworts; ob ein hinterlegter Schlüssel in fremde Hände gelangt ist."
+    },
+    "ADD-02": {
+      "name": "Entwickler-SSH Port 22222",
+      "limits": "Ob der hinterlegte Schlüssel sicher verwahrt ist."
+    },
+    "ADD-03": {
+      "name": "Samba-Freigaben",
+      "limits": "Qualität des Passworts; Rechte einzelner Freigaben."
+    },
+    "ADD-04": {
+      "name": "Supervisor Observer Port 4357",
+      "limits": "Der Inhalt der Seite wird nicht bewertet."
+    },
+    "ADD-05": {
+      "name": "Apps mit erweiterten Rechten",
+      "limits": "Fehler im Code der Apps; gestoppte Apps."
+    },
+    "ADD-06": {
+      "name": "Updates für System und Apps",
+      "limits": "Lücken ohne veröffentlichtes Update; Fremd-Integrationen aus HACS."
+    },
+    "ADD-07": {
+      "name": "Apps mit offenem Port ohne Anmeldung",
+      "limits": "Seiten, die sich erst im Browser aufbauen (als „nicht erkennbar“ gemeldet); Dienste ohne Weboberfläche."
+    },
+    "ADD-08": {
+      "name": "MQTT ohne Anmeldung",
+      "limits": "Schwache Passwörter; Broker auf anderen Geräten (siehe LAN-03)."
+    },
+    "ADD-09": {
+      "name": "Netzlaufwerke",
+      "limits": "Ob ein Laufwerk eine Anmeldung nutzt (der Supervisor gibt das nicht preis); Rechte am NAS."
+    },
+    "ADD-10": {
+      "name": "Zustand des Supervisors",
+      "limits": "Probleme, die der Supervisor nicht selbst erkennt."
+    },
+    "CFG-01": {
+      "name": "Zugangsdaten im Klartext in YAML",
+      "limits": "Zugangsdaten in App-Ordnern und in ESPHome-Dateien; Werte unter ungewöhnlichen Schlüsselnamen."
+    },
+    "CFG-02": {
+      "name": "secrets.yaml",
+      "limits": "Der Inhalt von secrets.yaml wird nie gelesen; fehlende einzelne Einträge fallen daher nicht auf."
+    },
+    "CFG-03": {
+      "name": "Zigbee: ungesicherte Wiederanmeldung",
+      "limits": "Schlüsselqualität des Zigbee-Netzes; andere Zigbee-Lösungen als ZHA."
+    },
+    "CFG-04": {
+      "name": "Proxy-Einstellungen",
+      "limits": "Die Konfiguration des Proxys selbst."
+    },
+    "CFG-05": {
+      "name": "CORS und Frame-Schutz",
+      "limits": "Schutzmaßnahmen eines vorgeschalteten Proxys."
+    },
+    "CFG-06": {
+      "name": "Veraltete eigene Integrationen",
+      "limits": "Ob ein Update sicherheitsrelevant ist; Integrationen ohne Store und ohne GitHub-Adresse."
+    },
+    "CFG-07": {
+      "name": "Integrationen ohne Verschlüsselung",
+      "limits": "Ob das Gerät Verschlüsselung anbietet."
+    },
+    "CFG-08": {
+      "name": "Offene Reparaturen",
+      "limits": "Reparaturen, die nach dem letzten Neustart erledigt wurden, können noch gespeichert sein."
+    },
+    "BAK-01": {
+      "name": "Backup-Verschlüsselung",
+      "limits": "Sicherheit des Speicherorts; Verschlüsselung bereits vorhandener Backups."
+    },
+    "BAK-02": {
+      "name": "Backup-Ziele",
+      "limits": "Wo ein Netzlaufwerk oder ein eigener Server steht; ob das Ziel ältere Stände aufbewahrt."
+    },
+    "BAK-03": {
+      "name": "Backup-Alter und Zeitplan",
+      "limits": "Ob sich ein Backup wiederherstellen lässt."
+    },
+    "BAK-04": {
+      "name": "Backup-Inhalt",
+      "limits": "Größe und Inhalt einzelner Backups."
+    },
+    "NET-01": {
+      "name": "Offene Ports am HA-Host",
+      "limits": "UDP-Dienste; Dienste, die nur intern lauschen; was hinter einem unbekannten Port steckt."
+    },
+    "NET-02": {
+      "name": "Weboberflächen am Host ohne Anmeldung",
+      "limits": "Seiten, die sich erst im Browser aufbauen (als „nicht erkennbar“ gemeldet)."
+    },
+    "NET-03": {
+      "name": "Unverschlüsselter Zugriff von außen",
+      "limits": "Reverse-Proxy oder Tunnel auf anderen Geräten."
+    },
+    "NET-04": {
+      "name": "Trennung der Netze",
+      "limits": "Trennung durch VLAN oder Firewall-Regeln im Router."
+    },
+    "LAN-01": {
+      "name": "Geräte im Heimnetz",
+      "limits": "Geräte, die ausgeschaltet sind oder nicht antworten; Geräte in anderen Netzen."
+    },
+    "LAN-02": {
+      "name": "Weboberflächen im Heimnetz ohne Anmeldung",
+      "limits": "Seiten, die sich erst im Browser aufbauen (als „nicht erkennbar“ gemeldet); Werkspasswörter (werden nicht ausprobiert)."
+    },
+    "LAN-03": {
+      "name": "Offene Steuer-Ports im Heimnetz",
+      "limits": "eBUS und Habitron zählen nur, wenn das Gerät eBUS-Daten sendet oder Home Assistant es als solches Gerät führt; ein eBUS-Adapter, den ein anderes Programm belegt, bleibt stumm. Modbus, Telnet, FTP, VNC und RDP gelten am Port als erkannt. Ob der Dienst schalten darf (es werden keine Daten gesendet); ESPHome ohne Verschlüsselung."
+    },
+    "LAN-04": {
+      "name": "Geräte mit bekannten Lücken",
+      "limits": "Geräte ohne Firmware-Angabe in Home Assistant (als „möglich“ gemeldet); Geräte, die Home Assistant nicht kennt; Lücken, die nicht in der Tabelle stehen."
+    },
+    "LAN-05": {
+      "name": "Geräte mit bekanntem Werkspasswort",
+      "limits": "Ob das Werkspasswort noch gesetzt ist (es wird nie ausprobiert)."
+    },
+    "RTR-01": {
+      "name": "Portfreigaben am Router (UPnP)",
+      "limits": "Freigaben, die der Router über UPnP nicht nennt; IPv6-Freigaben; Fernzugriff über Hersteller-Clouds."
+    },
+    "RTR-02": {
+      "name": "Portfreigaben der Fritz!Box (TR-064)",
+      "limits": "IPv6-Freigaben; Fernzugriff über Dienste des Router-Herstellers; VPN-Zugänge."
+    },
+    "RTR-03": {
+      "name": "Firmware des Routers",
+      "limits": "Router, die Home Assistant nicht kennt; Modelle, die nicht in der Tabelle stehen."
+    },
+    "GEN-01": {
+      "name": "Umfang der Anlage",
+      "limits": "Ob eine Integration noch gebraucht wird."
+    },
+    "GEN-02": {
+      "name": "Abhängigkeit von Hersteller-Clouds",
+      "limits": "Was der Hersteller mit den Daten macht; Clouds, die nicht in der Tabelle stehen."
+    }
+  },
+  "findings": {
+    "ACC-01": {
+      "ok": "Alle {total} Konten nutzen einen zweiten Faktor.",
+      "no_mfa": {
+        "title": "Konten ohne 2FA",
+        "evidence": "{n} von {total} Konten mit Passwort haben keinen zweiten Faktor. Fernzugriff: {remote}.",
+        "risk": "Ein erratenes oder abgegriffenes Passwort genügt für den Zugriff auf die Anlage.",
+        "recommendation": "Für jedes Konto unter Profil → Sicherheit eine Authenticator-App einrichten."
+      },
+      "no_mfa_local": {
+        "title": "Lokale Konten ohne 2FA",
+        "evidence": "Konten ohne zweiten Faktor: {n}. Sie dürfen sich nur im Heimnetz anmelden.",
+        "risk": "Im Heimnetz genügt das Passwort.",
+        "recommendation": "Auch für lokale Konten eine Authenticator-App einrichten."
+      },
+      "mfa_disabled": {
+        "title": "2FA in der Konfiguration abgeschaltet",
+        "evidence": "auth_mfa_modules ist leer.",
+        "risk": "Kein Konto kann einen zweiten Faktor einrichten.",
+        "recommendation": "Eintrag auth_mfa_modules aus der Konfiguration entfernen."
+      }
+    },
+    "ACC-02": {
+      "ok": "Administratorrechte: {n} Konto.",
+      "many_admins": {
+        "title": "Zu viele Administratoren",
+        "evidence": "{n} von {total} Konten sind Administrator.",
+        "risk": "Jedes dieser Konten kann Apps installieren, Benutzer anlegen und alle Geräte steuern.",
+        "recommendation": "Administratorrechte nur dem Konto lassen, das die Anlage pflegt (Einstellungen → Personen → Benutzer)."
+      }
+    },
+    "ACC-03": {
+      "ok": "Sperre nach {threshold} Fehlversuchen aktiv.",
+      "no_threshold": {
+        "title": "Keine Sperre nach Fehlversuchen",
+        "evidence": "Schwelle: {threshold_text}. IP-Sperre: {ban}. Quelle: {source}.",
+        "risk": "Passwörter lassen sich beliebig oft durchprobieren.",
+        "recommendation": "Sperre nach 5 Fehlversuchen einschalten (http-Einstellung login_attempts_threshold)."
+      },
+      "ban_off": {
+        "title": "IP-Sperre abgeschaltet",
+        "evidence": "Schwelle: {threshold_text}. IP-Sperre: {ban}. Quelle: {source}.",
+        "risk": "Fehlversuche bleiben ohne Folgen.",
+        "recommendation": "IP-Sperre einschalten (http-Einstellung ip_ban_enabled)."
+      }
+    },
+    "ACC-04": {
+      "ok": "Anmeldung nur mit Benutzername und Passwort.",
+      "trusted_networks": {
+        "title": "Anmeldung ohne Passwort aus vertrauten Netzen",
+        "evidence": "Trusted Networks: {networks}.",
+        "risk": "Jedes Gerät in diesen Netzen meldet sich ohne Passwort und ohne zweiten Faktor an.",
+        "recommendation": "Trusted Networks entfernen oder auf einzelne feste Adressen begrenzen."
+      },
+      "bypass": {
+        "title": "Anmeldung ohne Passwort und ohne Benutzerauswahl",
+        "evidence": "Trusted Networks mit allow_bypass_login: {networks}.",
+        "risk": "Aus diesen Netzen ist die Anlage ohne jede Abfrage offen.",
+        "recommendation": "allow_bypass_login entfernen und Trusted Networks auf einzelne Adressen begrenzen."
+      },
+      "public": {
+        "title": "Vertrautes Netz umfasst öffentliche Adressen",
+        "evidence": "Trusted Networks: {networks}.",
+        "risk": "Anmeldung ohne Passwort ist auch von außerhalb des Heimnetzes möglich.",
+        "recommendation": "Öffentliche Netze sofort aus Trusted Networks entfernen."
+      },
+      "legacy": {
+        "title": "Veralteter Anmeldeanbieter konfiguriert",
+        "evidence": "Anbieter: {types}.",
+        "risk": "Ein gemeinsames Passwort ohne Benutzerkonto und ohne zweiten Faktor.",
+        "recommendation": "Eintrag aus auth_providers entfernen."
+      }
+    },
+    "CLD-01": {
+      "ok": "Fernzugriff über Home Assistant Cloud ist abgeschaltet.",
+      "remote_on": {
+        "title": "Fernzugriff über Home Assistant Cloud aktiv",
+        "evidence": "Die Anmeldeseite ist über Nabu Casa aus dem Internet erreichbar. Kein offener Router-Port nötig.",
+        "risk": "Passwort und zweiter Faktor sind der einzige Schutz vor Zugriff von außen.",
+        "recommendation": "Beibehalten, wenn Fernzugriff gebraucht wird, und für alle Konten einen zweiten Faktor einrichten."
+      },
+      "remote_not_needed": {
+        "title": "Fernzugriff aktiv, aber laut Angaben nicht gebraucht",
+        "evidence": "Fernzugriff über Home Assistant Cloud ist eingeschaltet.",
+        "risk": "Die Anmeldeseite ist ohne Nutzen aus dem Internet erreichbar.",
+        "recommendation": "Fernzugriff abschalten (Einstellungen → Home Assistant Cloud)."
+      },
+      "remote_enable_allowed": {
+        "title": "Fernzugriff lässt sich über das Nabu-Casa-Konto einschalten",
+        "evidence": "Fernzugriff ist aus, das Einschalten aus der Ferne ist erlaubt.",
+        "risk": "Wer das Nabu-Casa-Konto übernimmt, kann den Fernzugriff öffnen.",
+        "recommendation": "Einschalten aus der Ferne abstellen oder das Nabu-Casa-Konto mit zweitem Faktor sichern."
+      }
+    },
+    "CLD-03": {
+      "ok": "Cloud-Sprachassistent ohne freigegebene Entitäten.",
+      "assistant_on": {
+        "title": "Entitäten für Cloud-Sprachassistenten freigegeben",
+        "evidence": "Freigegebene Entitäten: {detail}.",
+        "risk": "Der Anbieter kennt Namen und Zustände der freigegebenen Geräte und kann sie schalten.",
+        "recommendation": "Freigaben prüfen und auf das Nötige begrenzen (Einstellungen → Sprachassistenten)."
+      },
+      "sensitive": {
+        "title": "Schlösser, Tore oder Kameras für Cloud-Sprachassistenten freigegeben",
+        "evidence": "{detail}",
+        "risk": "Ein übernommenes Anbieterkonto oder ein Sprachbefehl von Fremden kann Zugänge öffnen.",
+        "recommendation": "Freigabe für diese Geräte entfernen oder eine PIN für sichere Geräte setzen."
+      },
+      "no_pin": {
+        "title": "Schlösser für Google Assistant ohne PIN freigegeben",
+        "evidence": "{detail}",
+        "risk": "Türen lassen sich per Sprachbefehl ohne Rückfrage öffnen.",
+        "recommendation": "PIN für sichere Geräte setzen (Einstellungen → Sprachassistenten → Google Assistant)."
+      }
+    },
+    "ADD-01": {
+      "ok": "Keine laufende SSH-App mit Passwort-Anmeldung.",
+      "password": {
+        "title": "SSH-App erlaubt Anmeldung mit Passwort",
+        "evidence": "Ein Passwort ist gesetzt, {keys} Schlüssel hinterlegt. Der SSH-Port ist am Host offen.",
+        "risk": "Passwörter lassen sich im Heimnetz durchprobieren. SSH gibt vollen Zugriff auf die Konfiguration.",
+        "recommendation": "In der SSH-App das Passwort leeren und nur einen Schlüssel (authorized_keys) eintragen."
+      },
+      "password_internal": {
+        "title": "SSH-App mit Passwort, Port nicht freigegeben",
+        "evidence": "Ein Passwort ist gesetzt, {keys} Schlüssel hinterlegt. Der SSH-Port ist am Host nicht geöffnet.",
+        "risk": "Sobald der Port freigegeben wird, genügt das Passwort.",
+        "recommendation": "In der SSH-App das Passwort leeren und nur einen Schlüssel (authorized_keys) eintragen."
+      },
+      "forwarding": {
+        "title": "SSH-App erlaubt Port-Weiterleitung",
+        "evidence": "Die TCP-Weiterleitung ist eingeschaltet.",
+        "risk": "Über eine SSH-Sitzung sind andere Geräte im Heimnetz erreichbar.",
+        "recommendation": "Weiterleitung in der SSH-App abschalten, wenn sie nicht gebraucht wird."
+      }
+    },
+    "ADD-02": {
+      "ok": "Port 22222 ist geschlossen.",
+      "open": {
+        "title": "Entwickler-SSH am Host offen (Port 22222)",
+        "evidence": "Port 22222 nimmt Verbindungen an.",
+        "risk": "Der Zugang führt als root direkt ins Betriebssystem, an Home Assistant vorbei.",
+        "recommendation": "Entwickler-SSH nach der Fehlersuche wieder abschalten."
+      }
+    },
+    "ADD-03": {
+      "ok": "Samba mit Passwort und engem Adressbereich.",
+      "no_password": {
+        "title": "Samba-Freigabe ohne Passwort",
+        "evidence": "In der Samba-App ist kein Passwort gesetzt.",
+        "risk": "Jedes Gerät im Heimnetz kann Konfiguration und Backups lesen und ändern.",
+        "recommendation": "In der Samba-App ein langes Passwort setzen oder die App stoppen."
+      },
+      "wide_hosts": {
+        "title": "Samba für ganze private Adressbereiche freigegeben",
+        "evidence": "{wide} von {total} Einträgen in allow_hosts umfassen mehr als ein Heimnetz. Freigaben: {shares}.",
+        "risk": "Jedes Gerät im Netz kann das Passwort durchprobieren. Die Freigaben enthalten Zugangsdaten und Backups.",
+        "recommendation": "allow_hosts auf einzelne Rechner begrenzen und nur benötigte Freigaben einschalten. App stoppen, wenn sie nicht gebraucht wird."
+      },
+      "compat": {
+        "title": "Samba im Kompatibilitätsmodus",
+        "evidence": "compatibility_mode ist eingeschaltet (SMB1, NTLMv1).",
+        "risk": "Die alten Protokolle sind unverschlüsselt und angreifbar.",
+        "recommendation": "Kompatibilitätsmodus in der Samba-App abschalten."
+      }
+    },
+    "ADD-04": {
+      "ok": "Port 4357 ist geschlossen.",
+      "open": {
+        "title": "Supervisor-Observer erreichbar (Port 4357)",
+        "evidence": "Port 4357 nimmt Verbindungen an. Das ist der Standard.",
+        "risk": "Die Seite ist nur lesend.",
+        "recommendation": "Keine Maßnahme nötig. Die Seite zeigt nur den Zustand des Supervisors."
+      }
+    },
+    "ADD-05": {
+      "ok": "{n} laufende Apps ohne erweiterte Rechte.",
+      "low_rating": {
+        "title": "Apps mit niedriger Sicherheitsbewertung",
+        "evidence": "Der Supervisor bewertet diese Apps mit höchstens {limit} von 8 Punkten.",
+        "risk": "Die App hat weitreichende Rechte auf dem Host.",
+        "recommendation": "Prüfen, ob die App gebraucht wird und aus vertrauenswürdiger Quelle stammt."
+      },
+      "unprotected": {
+        "title": "Schutzmodus abgeschaltet",
+        "evidence": "Der Schutzmodus der App ist aus.",
+        "risk": "Die App kann den gesamten Host steuern.",
+        "recommendation": "Schutzmodus in den Einstellungen der App wieder einschalten."
+      },
+      "full_access": {
+        "title": "Apps mit Vollzugriff auf den Host",
+        "evidence": "Vollzugriff auf Hardware oder auf die Docker-Schnittstelle.",
+        "risk": "Eine Lücke in der App trifft das ganze System.",
+        "recommendation": "Nur behalten, wenn nötig. Updates zeitnah einspielen."
+      },
+      "apparmor": {
+        "title": "Apps ohne AppArmor-Profil",
+        "evidence": "AppArmor ist für die App abgeschaltet.",
+        "risk": "Eine Schutzschicht des Betriebssystems fehlt.",
+        "recommendation": "Beim Hersteller der App nach einem Profil fragen."
+      },
+      "host_network": {
+        "title": "Apps im Host-Netz",
+        "evidence": "Diese Apps öffnen ihre Ports direkt am Host.",
+        "risk": "Die Ports sind ohne Umweg aus dem Heimnetz erreichbar.",
+        "recommendation": "Zur Kenntnis. Welche Ports offen sind, zeigen die Punkte NET-01 und ADD-07."
+      }
+    },
+    "ADD-06": {
+      "ok": "System und {n} Apps sind aktuell.",
+      "system": {
+        "title": "Updates für das System offen",
+        "evidence": "Für diese Teile gibt es eine neuere Version.",
+        "risk": "Sicherheitslücken werden nur mit Updates geschlossen.",
+        "recommendation": "Updates unter Einstellungen → System → Updates einspielen, vorher ein Backup anlegen."
+      },
+      "addons": {
+        "title": "Updates für Apps offen",
+        "evidence": "{n} von {total} Apps sind nicht aktuell.",
+        "risk": "Bekannte Lücken in Apps bleiben offen.",
+        "recommendation": "App-Updates einspielen oder automatische Updates je App einschalten."
+      },
+      "channel": {
+        "title": "Supervisor nicht im stabilen Kanal",
+        "evidence": "Update-Kanal: {channel}.",
+        "risk": "Vorabversionen sind weniger getestet.",
+        "recommendation": "Auf den Kanal stable zurückstellen, wenn kein Grund für Vorabversionen besteht."
+      },
+      "auto_update": {
+        "title": "Automatische Updates des Supervisors aus",
+        "evidence": "auto_update ist abgeschaltet.",
+        "risk": "Sicherheitsupdates des Supervisors kommen verzögert.",
+        "recommendation": "Automatische Updates des Supervisors wieder einschalten."
+      },
+      "known_vuln": {
+        "title": "Bekannte Lücken in der installierten Version",
+        "evidence": "Für die installierte Version sind Sicherheitsmeldungen von Home Assistant bekannt.",
+        "risk": "Die Lücken sind veröffentlicht und beschrieben.",
+        "recommendation": "Home Assistant aktualisieren."
+      }
+    },
+    "ADD-07": {
+      "ok": "{n} App-Ports geprüft, keiner antwortet ohne Anmeldung.",
+      "stream": {
+        "title": "Kamera- oder Stream-Dienst ohne Anmeldung",
+        "evidence": "Die Seite antwortet im Heimnetz ohne Anmeldung.",
+        "risk": "Jedes Gerät im Heimnetz kann Bild und Ton abrufen.",
+        "recommendation": "Anmeldung im Dienst einschalten oder den Port in der App-Konfiguration schließen."
+      },
+      "ingress": {
+        "title": "App-Oberfläche an Home Assistant vorbei erreichbar",
+        "evidence": "Der Ingress-Port der App antwortet direkt im Heimnetz, ohne Anmeldung.",
+        "risk": "Die Anmeldung von Home Assistant wird umgangen.",
+        "recommendation": "Hersteller der App informieren. Die App sollte nur Verbindungen vom Supervisor annehmen."
+      },
+      "open": {
+        "title": "App-Port ohne Anmeldung",
+        "evidence": "Die Seite antwortet im Heimnetz ohne Anmeldung.",
+        "risk": "Jedes Gerät im Heimnetz kann den Dienst bedienen.",
+        "recommendation": "Port in der App-Konfiguration schließen und die Oberfläche über Home Assistant öffnen."
+      },
+      "unclear": {
+        "title": "App-Port, Anmeldung nicht erkennbar",
+        "evidence": "Die Seite baut sich erst im Browser auf. Ob sie eine Anmeldung verlangt, ist von außen nicht zu sehen.",
+        "risk": "Ohne Anmeldung könnte jedes Gerät im Heimnetz den Dienst bedienen.",
+        "recommendation": "Seite im Browser öffnen und prüfen, ob sie ein Kennwort verlangt."
+      }
+    },
+    "ADD-08": {
+      "ok": "Der MQTT-Broker verlangt eine Anmeldung.",
+      "anonymous": {
+        "title": "MQTT-Broker ohne Anmeldung",
+        "evidence": "Der Broker nimmt eine Verbindung ohne Benutzer und Kennwort an.",
+        "risk": "Jedes Gerät im Heimnetz kann Zustände mitlesen und Geräte schalten.",
+        "recommendation": "Im Broker anonyme Verbindungen abschalten und Benutzer anlegen."
+      }
+    },
+    "ADD-09": {
+      "ok": "{n} Netzlaufwerke eingebunden, ohne Auffälligkeit.",
+      "smb1": {
+        "title": "Netzlaufwerk mit SMB1",
+        "evidence": "Das Laufwerk ist mit SMB-Version 1.0 eingebunden.",
+        "risk": "SMB1 ist unverschlüsselt und angreifbar.",
+        "recommendation": "Am NAS SMB2 oder SMB3 einschalten und das Laufwerk neu einbinden."
+      },
+      "failed": {
+        "title": "Netzlaufwerk nicht verbunden",
+        "evidence": "Der Supervisor meldet {n} von {total} Laufwerken als nicht aktiv.",
+        "risk": "Backups auf dieses Laufwerk schlagen fehl.",
+        "recommendation": "Verbindung unter Einstellungen → System → Speicher prüfen."
+      },
+      "nfs": {
+        "title": "Netzlaufwerk über NFS",
+        "evidence": "NFS kennt keine Anmeldung, der Zugriff hängt an der IP-Adresse.",
+        "risk": "Am NAS entscheidet allein die Freigabeliste.",
+        "recommendation": "Am NAS die Freigabe auf die Adresse des HA-Hosts begrenzen."
+      }
+    },
+    "ADD-10": {
+      "ok": "Der Supervisor meldet keine Probleme.",
+      "unhealthy": {
+        "title": "Supervisor meldet einen fehlerhaften Zustand",
+        "evidence": "Gründe: {reasons}.",
+        "risk": "Updates und Backups können blockiert sein.",
+        "recommendation": "Ursache unter Einstellungen → System → Reparaturen beheben."
+      },
+      "unsupported": {
+        "title": "Installation gilt als nicht unterstützt",
+        "evidence": "Gründe: {reasons}.",
+        "risk": "Updates des Supervisors können ausbleiben.",
+        "recommendation": "Ursache unter Einstellungen → System → Reparaturen prüfen."
+      },
+      "issues": {
+        "title": "Offene Hinweise des Supervisors",
+        "evidence": "{n} Hinweise stehen unter Reparaturen.",
+        "risk": "Einzelne Funktionen können eingeschränkt sein.",
+        "recommendation": "Hinweise unter Einstellungen → System → Reparaturen durchsehen."
+      }
+    },
+    "CFG-01": {
+      "ok": "Keine Zugangsdaten im Klartext in {files} YAML-Dateien gefunden.",
+      "plain": {
+        "title": "Zugangsdaten im Klartext in der YAML-Konfiguration",
+        "evidence": "{detail}",
+        "risk": "Jede Kopie, jedes Backup und jeder mit Dateizugriff sieht diese Werte.",
+        "recommendation": "Werte nach secrets.yaml verschieben und die betroffenen Schlüssel beim Anbieter neu erzeugen."
+      },
+      "commented": {
+        "title": "Auskommentierte Zugangsdaten in der YAML-Konfiguration",
+        "evidence": "{detail}",
+        "risk": "Auch auskommentierte Schlüssel sind lesbar und oft noch gültig.",
+        "recommendation": "Zeilen löschen und die Schlüssel beim Anbieter sperren, falls sie noch gelten."
+      },
+      "contact": {
+        "title": "Telefonnummern oder E-Mail-Adressen in der YAML-Konfiguration",
+        "evidence": "{detail}",
+        "risk": "Persönliche Kontaktdaten stehen in jeder Kopie der Konfiguration.",
+        "recommendation": "Werte nach secrets.yaml verschieben."
+      }
+    },
+    "CFG-03": {
+      "ok": "ZHA nutzt die Standardeinstellung für die Anmeldung von Geräten.",
+      "key_in_clear": {
+        "title": "Zigbee sendet den Netzwerkschlüssel unverschlüsselt",
+        "evidence": "ZHA: SEND_KEY_IN_CLEAR in {source}.",
+        "risk": "Wer in Funkreichweite mithört, während sich ein Gerät anmeldet, kann den Schlüssel des Zigbee-Netzes mitlesen.",
+        "recommendation": "Eintrag TRUST_CENTER_POLICY entfernen oder ohne dieses Bit setzen, dann ZHA neu starten."
+      },
+      "unsecured_rejoins": {
+        "title": "Zigbee: Eintrag zur Wiederanmeldung entspricht der Vorgabe",
+        "evidence": "ZHA: ALLOW_UNSECURED_REJOINS in {source}.",
+        "risk": "Kein zusätzliches Risiko. Bei Funkmodulen mit EZSP ab Version 8 erlaubt ZHA die ungesicherte Wiederanmeldung auch ohne den Eintrag.",
+        "recommendation": "Der Eintrag kann entfallen, er ändert nichts."
+      }
+    },
+    "BAK-01": {
+      "ok": "Automatische Backups sind an allen {n} Zielen verschlüsselt.",
+      "no_password": {
+        "title": "Automatische Backups ohne Verschlüsselung",
+        "evidence": "Kein Verschlüsselungsschlüssel für automatische Backups gesetzt.",
+        "risk": "Ein Backup enthält alle Zugangsdaten und Anmeldetoken der Anlage im Klartext.",
+        "recommendation": "Verschlüsselung in Einstellungen → System → Backups einschalten und den Schlüssel sicher verwahren."
+      },
+      "agent_unprotected": {
+        "title": "Backup-Kopie unverschlüsselt",
+        "evidence": "{n} von {total} Zielen ohne Verschlüsselung.",
+        "risk": "Wer das Ziel erreicht, liest alle Zugangsdaten und Anmeldetoken der Anlage.",
+        "recommendation": "Für dieses Ziel in den Backup-Einstellungen die Verschlüsselung einschalten."
+      }
+    },
+    "BAK-03": {
+      "ok": "Letztes automatisches Backup vor {days} Tagen, {copies} Kopien werden aufbewahrt.",
+      "stale": {
+        "title": "Letztes automatisches Backup zu alt",
+        "evidence": "Abgeschlossen am {date}, vor {days} Tagen.",
+        "risk": "Nach einem Defekt oder Angriff fehlt ein aktueller Stand.",
+        "recommendation": "Zeitplan und Speicherziel in Einstellungen → System → Backups prüfen."
+      },
+      "never": {
+        "title": "Noch kein automatisches Backup abgeschlossen",
+        "evidence": "Kein abgeschlossenes automatisches Backup verzeichnet.",
+        "risk": "Nach einem Defekt oder Angriff lässt sich die Anlage nicht wiederherstellen.",
+        "recommendation": "Automatische Backups in Einstellungen → System → Backups einrichten."
+      },
+      "no_schedule": {
+        "title": "Kein Zeitplan für automatische Backups",
+        "evidence": "Automatische Backups sind nicht geplant.",
+        "risk": "Backups entstehen nur von Hand und veralten.",
+        "recommendation": "Zeitplan in Einstellungen → System → Backups einrichten."
+      },
+      "failed": {
+        "title": "Letztes automatisches Backup nicht abgeschlossen",
+        "evidence": "Letzter Versuch am {attempted}, letzter Abschluss am {date}.",
+        "risk": "Backups schlagen unbemerkt fehl.",
+        "recommendation": "Ursache in Einstellungen → System → Backups prüfen."
+      },
+      "few_copies": {
+        "title": "Zu wenige Backup-Kopien",
+        "evidence": "Aufbewahrung: {copies}.",
+        "risk": "Ein beschädigtes Backup überschreibt das letzte brauchbare.",
+        "recommendation": "Mindestens 3 Kopien aufbewahren."
+      }
+    },
+    "NET-01": {
+      "ok": "{n} offene Ports am Host, alle zugeordnet.",
+      "unknown": {
+        "title": "Offene Ports am Host ohne Zuordnung",
+        "evidence": "{n} von {total} offenen Ports gehören zu keinem bekannten Dienst und keiner App.",
+        "risk": "Unbekannte Dienste sind aus dem Heimnetz erreichbar.",
+        "recommendation": "Herkunft klären (oft Apps im Host-Netz) und nicht benötigte Dienste abschalten."
+      },
+      "control": {
+        "title": "Steuer-Port am Host offen",
+        "evidence": "Der Port nimmt im Heimnetz Verbindungen an. Das Protokoll kennt keine Anmeldung.",
+        "risk": "Jedes Gerät im Heimnetz kann Steuerbefehle senden.",
+        "recommendation": "Port nur für die Geräte freigeben, die ihn brauchen, oder in der App abschalten."
+      },
+      "dynamic": {
+        "title": "Wechselnde Ports am Host offen",
+        "evidence": "Ports ab {limit} vergibt das System bei jedem Start neu. Eine Zuordnung ist nicht möglich.",
+        "risk": "Meist gehören sie zu Apps im Host-Netz, etwa für Audio-Streams.",
+        "recommendation": "Zur Kenntnis. Nicht benötigte Apps im Host-Netz stoppen."
+      }
+    },
+    "NET-02": {
+      "ok": "{n} Weboberflächen am Host geprüft, keine ohne Anmeldung.",
+      "open": {
+        "title": "Weboberfläche am Host ohne Anmeldung",
+        "evidence": "Die Seite antwortet im Heimnetz ohne Anmeldung.",
+        "risk": "Jedes Gerät im Heimnetz kann den Dienst bedienen.",
+        "recommendation": "Dienst mit Anmeldung versehen oder den Port schließen."
+      },
+      "unclear": {
+        "title": "Weboberfläche am Host, Anmeldung nicht erkennbar",
+        "evidence": "Die Seite baut sich erst im Browser auf. Ob sie eine Anmeldung verlangt, ist von außen nicht zu sehen.",
+        "risk": "Ohne Anmeldung könnte jedes Gerät im Heimnetz den Dienst bedienen.",
+        "recommendation": "Seite im Browser öffnen und prüfen, ob sie ein Kennwort verlangt."
+      }
+    },
+    "NET-03": {
+      "ok": "Kein unverschlüsselter Zugriff von außen erkennbar.",
+      "http_external": {
+        "title": "Externe Adresse ohne Verschlüsselung",
+        "evidence": "Die externe URL beginnt mit http://.",
+        "risk": "Anmeldedaten gehen im Klartext über das Internet.",
+        "recommendation": "Fernzugriff über Home Assistant Cloud oder einen Reverse-Proxy mit TLS führen."
+      },
+      "forward_plain": {
+        "title": "Home Assistant unverschlüsselt aus dem Internet erreichbar",
+        "evidence": "Der Router leitet auf Port {port} des HA-Hosts weiter. Home Assistant nutzt dort kein TLS.",
+        "risk": "Anmeldedaten gehen im Klartext über das Internet. Die Anmeldeseite ist für jeden erreichbar.",
+        "recommendation": "Portfreigabe am Router löschen. Fernzugriff über Home Assistant Cloud oder VPN führen."
+      }
+    },
+    "NET-04": {
+      "ok": "Nur {n} weitere Geräte im Netz des HA-Hosts.",
+      "flat": {
+        "title": "Alle Geräte in einem Netz",
+        "evidence": "Im Netz {subnet} liegen Home Assistant und {n} weitere Geräte. Gäste im selben WLAN: {shared}.",
+        "risk": "Ein übernommenes Gerät erreicht alle anderen, auch Home Assistant.",
+        "recommendation": "Gäste ins Gastnetz legen. IoT-Geräte in ein eigenes Netz, wenn der Router das kann."
+      }
+    },
+    "LAN-01": {
+      "ok": "{n} Geräte gefunden, alle sind Home Assistant bekannt.",
+      "unknown": {
+        "title": "Unbekannte Geräte im Heimnetz",
+        "evidence": "Der Scan fand {n} Geräte im Heimnetz, {unknown} davon kennt Home Assistant nicht. Die Liste steht im Inventar.",
+        "risk": "Unbekannte Geräte sind meist Telefone oder Rechner.",
+        "recommendation": "Liste im Inventar durchsehen und Unbekanntes zuordnen."
+      }
+    },
+    "LAN-02": {
+      "ok": "{n} Weboberflächen im Heimnetz geprüft, keine ohne Anmeldung.",
+      "sensitive": {
+        "title": "Steuerung oder Kamera ohne Anmeldung",
+        "evidence": "Die Seite antwortet im Heimnetz ohne Anmeldung.",
+        "risk": "Jedes Gerät im Heimnetz kann das Gerät bedienen oder Bilder abrufen.",
+        "recommendation": "Am Gerät eine Anmeldung einschalten. Geht das nicht, das Gerät in ein eigenes Netz legen."
+      },
+      "open": {
+        "title": "Weboberflächen ohne Anmeldung",
+        "evidence": "Die Seite antwortet im Heimnetz ohne Anmeldung.",
+        "risk": "Einstellungen des Geräts sind für alle im Heimnetz offen.",
+        "recommendation": "Am Gerät ein Kennwort setzen."
+      },
+      "unclear": {
+        "title": "Weboberflächen, Anmeldung nicht erkennbar",
+        "evidence": "Die Seite baut sich erst im Browser auf. Ob sie eine Anmeldung verlangt, ist von außen nicht zu sehen.",
+        "risk": "Ohne Anmeldung könnte jedes Gerät im Heimnetz den Dienst bedienen.",
+        "recommendation": "Seite im Browser öffnen und prüfen, ob sie ein Kennwort verlangt."
+      }
+    },
+    "LAN-03": {
+      "ok": "{n} Geräte geprüft, keine offenen Steuer-Ports.",
+      "insecure": {
+        "title": "Telnet oder FTP offen",
+        "evidence": "Der Port nimmt Verbindungen an.",
+        "risk": "Beide Protokolle übertragen Kennwörter im Klartext.",
+        "recommendation": "Telnet und FTP am Gerät abschalten."
+      },
+      "control": {
+        "title": "Steuer-Port ohne Anmeldung offen",
+        "evidence": "Der Port nimmt Verbindungen an. Das Protokoll kennt keine Anmeldung.",
+        "risk": "Jedes Gerät im Heimnetz kann Steuerbefehle senden, etwa an Heizung oder Haustechnik.",
+        "recommendation": "Zugriff am Gerät auf den HA-Host begrenzen oder das Gerät in ein eigenes Netz legen."
+      },
+      "mqtt": {
+        "title": "MQTT-Broker im Heimnetz ohne Anmeldung",
+        "evidence": "Der Broker nimmt eine Verbindung ohne Benutzer und Kennwort an.",
+        "risk": "Zustände lassen sich mitlesen, Geräte schalten.",
+        "recommendation": "Am Broker Benutzer anlegen und anonyme Verbindungen abschalten."
+      },
+      "remote_desktop": {
+        "title": "Fernsteuerung von Rechnern offen",
+        "evidence": "Der Port nimmt Verbindungen an.",
+        "risk": "Mit schwachem Kennwort ist der ganze Rechner erreichbar.",
+        "recommendation": "Fernsteuerung abschalten, wenn sie nicht gebraucht wird."
+      },
+      "fieldbus": {
+        "title": "Modbus-Port offen",
+        "evidence": "Der Port nimmt Verbindungen an. Modbus kennt keine Anmeldung.",
+        "risk": "Wer das Protokoll kennt, kann Messwerte lesen und je nach Gerät auch schalten.",
+        "recommendation": "Modbus am Gerät abschalten, wenn es nicht gebraucht wird. Sonst das Gerät in ein eigenes Netz legen."
+      }
+    },
+    "RTR-01": {
+      "ok": "{model} meldet über UPnP keine aktiven Portfreigaben.",
+      "ha_exposed": {
+        "title": "Home Assistant ist aus dem Internet erreichbar",
+        "evidence": "Der Router leitet einen Port direkt an Home Assistant weiter.",
+        "risk": "Die Anmeldeseite ist für jeden im Internet erreichbar.",
+        "recommendation": "Portfreigabe am Router löschen. Fernzugriff über Home Assistant Cloud oder VPN führen."
+      },
+      "sensitive": {
+        "title": "Portfreigaben auf heikle Dienste",
+        "evidence": "Der Router leitet Ports aus dem Internet ins Heimnetz weiter.",
+        "risk": "Die Dienste sind für jeden im Internet erreichbar.",
+        "recommendation": "Freigaben am Router löschen, die nicht gebraucht werden. Für den Rest ein VPN nutzen."
+      },
+      "forward": {
+        "title": "Portfreigaben am Router",
+        "evidence": "Der Router leitet Ports aus dem Internet ins Heimnetz weiter.",
+        "risk": "Jede Freigabe ist ein Weg von außen ins Heimnetz.",
+        "recommendation": "Liste am Router durchsehen und Unbenötigtes löschen."
+      }
+    },
+    "RTR-02": {
+      "ok": "{model}: keine aktiven Portfreigaben ({n} Einträge gelesen).",
+      "ha_exposed": {
+        "title": "Home Assistant ist aus dem Internet erreichbar",
+        "evidence": "Der Router leitet einen Port direkt an Home Assistant weiter.",
+        "risk": "Die Anmeldeseite ist für jeden im Internet erreichbar.",
+        "recommendation": "Portfreigabe am Router löschen. Fernzugriff über Home Assistant Cloud oder VPN führen."
+      },
+      "sensitive": {
+        "title": "Portfreigaben auf heikle Dienste",
+        "evidence": "Der Router leitet Ports aus dem Internet ins Heimnetz weiter.",
+        "risk": "Die Dienste sind für jeden im Internet erreichbar.",
+        "recommendation": "Freigaben am Router löschen, die nicht gebraucht werden. Für den Rest ein VPN nutzen."
+      },
+      "forward": {
+        "title": "Portfreigaben am Router",
+        "evidence": "Der Router leitet Ports aus dem Internet ins Heimnetz weiter.",
+        "risk": "Jede Freigabe ist ein Weg von außen ins Heimnetz.",
+        "recommendation": "Liste am Router durchsehen und Unbenötigtes löschen."
+      }
+    },
+    "LAN-04": {
+      "ok": "{n} Gerätemodelle gegen {entries} Einträge geprüft, kein Treffer.",
+      "affected": {
+        "title": "{title}",
+        "evidence": "{id}. Die Firmware ist älter als {fixed}.",
+        "risk": "Die Lücke ist öffentlich bekannt.",
+        "recommendation": "Firmware des Geräts aktualisieren."
+      },
+      "possible": {
+        "title": "Möglich: {title}",
+        "evidence": "{id}. Der Firmware-Stand ist Home Assistant nicht bekannt oder der Hersteller nennt keine korrigierte Version.",
+        "risk": "Die Lücke ist öffentlich bekannt. Ob das Gerät betroffen ist, zeigt nur der Firmware-Stand am Gerät.",
+        "recommendation": "Firmware des Geräts aktualisieren."
+      },
+      "more": {
+        "title": "Weitere Treffer in der Lücken-Tabelle",
+        "evidence": "Nur die schwersten Treffer sind einzeln aufgeführt.",
+        "risk": "Auch diese Geräte können betroffen sein.",
+        "recommendation": "Firmware aller Geräte der genannten Hersteller aktualisieren."
+      }
+    },
+    "LAN-05": {
+      "ok": "{n} Weboberflächen geprüft, kein Gerätetyp mit bekanntem Werkspasswort.",
+      "hint": {
+        "title": "Geräte mit bekanntem Werkspasswort prüfen",
+        "evidence": "Gerätetypen: {kinds}.",
+        "risk": "Ist das Werkspasswort noch gesetzt, kann jeder im Heimnetz das Gerät übernehmen.",
+        "recommendation": "Am Gerät prüfen, ob ein eigenes Kennwort gesetzt ist."
+      }
+    },
+    "RTR-03": {
+      "ok": "Router-Firmware ist aktuell ({n} Geräte).",
+      "outdated": {
+        "title": "Router-Firmware veraltet",
+        "evidence": "Es gibt eine neuere Version des Herstellers.",
+        "risk": "Der Router ist das Tor zum Internet. Bekannte Lücken bleiben offen.",
+        "recommendation": "Update am Router einspielen und automatische Updates einschalten."
+      }
+    },
+    "GEN-02": {
+      "ok": "{n} Integrationen geprüft, keine mit bekannter Cloud-Pflicht.",
+      "cloud": {
+        "title": "Integrationen mit Hersteller-Cloud",
+        "evidence": "Diese Geräte werden über Server des Herstellers gesteuert.",
+        "risk": "Wer das Hersteller-Konto übernimmt, steuert die Geräte. Fällt die Cloud aus, fallen die Geräte aus.",
+        "recommendation": "Hersteller-Konten mit eigenem Kennwort und zweitem Faktor sichern."
+      },
+      "incidents": {
+        "title": "Bekannte Vorfälle bei genutzten Herstellern",
+        "evidence": "Zu diesen Herstellern sind Sicherheitsvorfälle belegt.",
+        "risk": "Zur Einordnung, kein Mangel dieser Anlage.",
+        "recommendation": "Kennwort des Hersteller-Kontos ändern, wenn es älter ist als der Vorfall."
+      }
+    },
+    "CFG-06": {
+      "ok": "{n} eigene Integrationen, alle aktuell.",
+      "critical": {
+        "title": "Als gefährlich gemeldete Integration installiert",
+        "evidence": "Der Store führt die Integration als kritisch.",
+        "risk": "Die Integration wurde wegen eines Sicherheitsproblems zurückgezogen.",
+        "recommendation": "Integration entfernen."
+      },
+      "outdated": {
+        "title": "Updates für eigene Integrationen offen",
+        "evidence": "Es gibt eine neuere Version.",
+        "risk": "Korrekturen des Autors fehlen. Eigene Integrationen laufen mit allen Rechten von Home Assistant.",
+        "recommendation": "Integrationen im Store aktualisieren."
+      },
+      "stale": {
+        "title": "Eigene Integrationen ohne Pflege",
+        "evidence": "Seit mindestens {months} Monaten gab es keine Änderung.",
+        "risk": "Fehler werden nicht mehr behoben.",
+        "recommendation": "Prüfen, ob es einen gepflegten Ersatz gibt. Sonst entfernen, wenn nicht gebraucht."
+      },
+      "unmanaged": {
+        "title": "Eigene Integrationen ohne Store",
+        "evidence": "Von Hand installiert, der Stand ist nicht prüfbar.",
+        "risk": "Updates müssen von Hand geholt werden.",
+        "recommendation": "Stand beim Autor prüfen oder über den Store installieren."
+      }
+    },
+    "CFG-07": {
+      "ok": "{n} Integrationen geprüft, keine mit abgeschalteter Verschlüsselung.",
+      "esphome_plain": {
+        "title": "ESPHome-Geräte ohne Verschlüsselung",
+        "evidence": "Für {n} von {total} Geräten ist kein Schlüssel hinterlegt.",
+        "risk": "Jedes Gerät im Heimnetz kann mitlesen und die Geräte schalten.",
+        "recommendation": "In der ESPHome-Konfiguration api: encryption: einschalten und das Gerät neu flashen."
+      },
+      "no_verify": {
+        "title": "Zertifikatsprüfung abgeschaltet",
+        "evidence": "Die Integration prüft das Zertifikat der Gegenstelle nicht.",
+        "risk": "Die Verbindung lässt sich im Heimnetz umleiten.",
+        "recommendation": "Wo möglich die Zertifikatsprüfung einschalten."
+      }
+    },
+    "ACC-05": {
+      "ok": "Langlebige Zugriffstoken: {n}, keines länger als {days} Tage ungenutzt.",
+      "unused": {
+        "title": "Langlebige Zugriffstoken ohne Nutzung",
+        "evidence": "{n} von {total} Token seit mindestens {days} Tagen nicht benutzt.",
+        "risk": "Ein vergessenes Token gilt zehn Jahre und gibt vollen Zugriff im Namen des Kontos.",
+        "recommendation": "Nicht mehr gebrauchte Token im Profil des jeweiligen Kontos löschen."
+      },
+      "many": {
+        "title": "Viele langlebige Zugriffstoken",
+        "evidence": "{n} Token vorhanden, üblich sind bis zu {limit}.",
+        "risk": "Je mehr Token im Umlauf sind, desto eher liegt eines an einem unsicheren Ort.",
+        "recommendation": "Liste durchgehen und je Dienst nur ein Token behalten."
+      }
+    },
+    "ACC-06": {
+      "ok": "{total} Konten, alle aktiv und mit Anmeldung. Nur im Heimnetz nutzbar: {local}.",
+      "inactive": {
+        "title": "Deaktivierte Konten",
+        "evidence": "Diese Konten sind abgeschaltet, aber noch vorhanden.",
+        "risk": "Zur Einordnung. Ein wieder eingeschaltetes Konto hat sein altes Passwort.",
+        "recommendation": "Konten löschen, die nicht mehr gebraucht werden."
+      },
+      "no_login": {
+        "title": "Aktive Konten ohne Anmeldung",
+        "evidence": "Für diese Konten ist kein Passwort hinterlegt.",
+        "risk": "Zur Einordnung. Solche Konten bleiben oft von Tests oder alten Integrationen übrig.",
+        "recommendation": "Konten löschen, die nicht mehr gebraucht werden."
+      }
+    },
+    "ACC-07": {
+      "ok": "Die Ersteinrichtung ist abgeschlossen, ein Besitzer-Konto ist vorhanden.",
+      "no_owner": {
+        "title": "Ersteinrichtung nicht abgeschlossen",
+        "evidence": "Es gibt kein Besitzer-Konto.",
+        "risk": "Wer die Anlage im Netz als Erster erreicht, legt das Besitzer-Konto an und übernimmt sie.",
+        "recommendation": "Die Einrichtung sofort abschließen und ein Besitzer-Konto anlegen."
+      }
+    },
+    "CLD-02": {
+      "ok": "Keine eigene Adresse für den Zugriff aus dem Internet eingetragen.",
+      "own_url": {
+        "title": "Eigene externe Adresse eingetragen",
+        "evidence": "Externe Adresse mit {scheme}, nicht über Home Assistant Cloud.",
+        "risk": "Die Adresse braucht eine Portfreigabe, einen Proxy oder einen Tunnel. Jeder dieser Wege macht die Anmeldeseite von außen erreichbar.",
+        "recommendation": "Prüfen, welcher Weg von außen offen ist. Portfreigaben auf Home Assistant entfernen und ein VPN oder Home Assistant Cloud nutzen."
+      }
+    },
+    "CLD-04": {
+      "ok": "Kein KI-Dienst im Internet eingerichtet.",
+      "service": {
+        "title": "KI-Dienst im Internet eingerichtet",
+        "evidence": "Eingerichtet: {services}. Für Assist ist keine Entität freigegeben.",
+        "risk": "Eingaben und mitgeschickte Daten gehen an den Anbieter.",
+        "recommendation": "Bewusst entscheiden, welche Daten der Dienst erhält."
+      },
+      "with_entities": {
+        "title": "KI-Dienst im Internet mit freigegebenen Entitäten",
+        "evidence": "Eingerichtet: {services}. Für Assist freigegeben: {n} Entitäten, davon sensibel: {sensitive}.",
+        "risk": "Namen und Zustände der freigegebenen Entitäten können an den Anbieter gehen. Darf der Dienst steuern, kann er sie schalten.",
+        "recommendation": "Freigaben für Assist auf das Nötige kürzen, Schlösser und Alarmanlagen ausnehmen."
+      }
+    },
+    "CLD-05": {
+      "ok": "Es werden keine Nutzungs- oder Diagnosedaten geteilt.",
+      "shared": {
+        "title": "Nutzungsdaten werden geteilt",
+        "evidence": "Eingeschaltet: {kinds}.",
+        "risk": "Zur Einordnung, keine Sicherheitslücke. Die Daten gehen an das Home-Assistant-Projekt.",
+        "recommendation": "Bewusst entscheiden."
+      }
+    },
+    "CLD-06": {
+      "ok": "Kopplung mit anderer Instanz verschlüsselt und mit Zertifikatsprüfung ({n}×).",
+      "insecure": {
+        "title": "Kopplung mit anderer Instanz ungesichert",
+        "evidence": "Verschlüsselung: {tls}. Zertifikatsprüfung: {verify}.",
+        "risk": "Das Zugriffstoken der anderen Instanz lässt sich unterwegs mitlesen.",
+        "recommendation": "In der Kopplung Verschlüsselung und Zertifikatsprüfung einschalten."
+      }
+    },
+    "CFG-02": {
+      "ok": "Verweise auf secrets.yaml: {n}.",
+      "missing": {
+        "title": "secrets.yaml fehlt",
+        "evidence": "{n} Zeilen verweisen auf secrets.yaml, die Datei gibt es nicht.",
+        "risk": "Konfigurationsfehler: die betroffenen Einträge werden nicht geladen.",
+        "recommendation": "Datei anlegen oder die Verweise entfernen."
+      },
+      "unused": {
+        "title": "secrets.yaml wird nicht genutzt",
+        "evidence": "{n} Zugangsdaten stehen im Klartext, kein Eintrag verweist auf secrets.yaml.",
+        "risk": "Wer eine Konfigurationsdatei weitergibt, gibt die Zugangsdaten mit.",
+        "recommendation": "Zugangsdaten nach secrets.yaml auslagern und mit !secret einbinden."
+      }
+    },
+    "CFG-04": {
+      "ok": "Weiterleitung über Proxy ist aus oder auf einzelne Adressen begrenzt.",
+      "any_proxy": {
+        "title": "Jede Adresse gilt als vertrauenswürdiger Proxy",
+        "evidence": "trusted_proxies enthält ein Netz, das alle Adressen umfasst ({source}).",
+        "risk": "Jeder Absender kann eine beliebige Herkunftsadresse vortäuschen. Sperren nach Fehlversuchen und vertrauenswürdige Netze greifen dann nicht.",
+        "recommendation": "trusted_proxies auf die Adresse des eigenen Proxys begrenzen."
+      },
+      "no_proxies": {
+        "title": "Proxy-Weiterleitung ohne vertrauenswürdige Proxys",
+        "evidence": "use_x_forwarded_for ist an, trusted_proxies ist leer ({source}).",
+        "risk": "Die Einstellung ist unvollständig. Home Assistant weist solche Anfragen ab oder wertet die Herkunft falsch aus.",
+        "recommendation": "trusted_proxies auf die Adresse des eigenen Proxys setzen oder use_x_forwarded_for abschalten."
+      },
+      "wide_proxy": {
+        "title": "Ganze Netze gelten als vertrauenswürdiger Proxy",
+        "evidence": "{wide} von {n} Einträgen in trusted_proxies umfassen mehr als 256 Adressen ({source}).",
+        "risk": "Jedes Gerät in diesen Netzen kann eine fremde Herkunftsadresse vortäuschen.",
+        "recommendation": "trusted_proxies auf die Adresse des eigenen Proxys begrenzen."
+      }
+    },
+    "CFG-05": {
+      "ok": "CORS ist auf einzelne Seiten begrenzt, der Frame-Schutz ist an.",
+      "cors_any": {
+        "title": "Jede Webseite darf die API ansprechen",
+        "evidence": "cors_allowed_origins enthält * ({source}).",
+        "risk": "Eine fremde Webseite im Browser eines Bewohners kann mit einem erbeuteten Token auf die Anlage zugreifen.",
+        "recommendation": "Nur die Adressen eintragen, die den Zugriff brauchen."
+      },
+      "no_frame_protection": {
+        "title": "Frame-Schutz abgeschaltet",
+        "evidence": "use_x_frame_options ist aus ({source}).",
+        "risk": "Eine fremde Webseite kann die Oberfläche unsichtbar einbetten und Klicks umlenken.",
+        "recommendation": "use_x_frame_options wieder einschalten."
+      }
+    },
+    "CFG-08": {
+      "ok": "Keine offenen Reparaturen. Ausgeblendet: {dismissed}.",
+      "security": {
+        "title": "Offene Reparaturen mit Sicherheitsbezug",
+        "evidence": "Home Assistant meldet diese Punkte selbst.",
+        "risk": "Die gemeldete Schwäche bleibt bestehen, bis die Reparatur erledigt ist.",
+        "recommendation": "Die Reparaturen in Home Assistant öffnen und abarbeiten."
+      },
+      "open": {
+        "title": "Offene Reparaturen",
+        "evidence": "Home Assistant meldet diese Punkte selbst.",
+        "risk": "Zur Einordnung. Darunter können abgelaufene Anmeldungen und veraltete Einstellungen sein.",
+        "recommendation": "Die Reparaturen in Home Assistant öffnen und abarbeiten oder bewusst ausblenden."
+      }
+    },
+    "BAK-02": {
+      "ok": "{n} Backup-Ziele, davon {away} bei einem Speicherdienst außer Haus.",
+      "local_only": {
+        "title": "Backups liegen nur auf dem Gerät selbst",
+        "evidence": "Ziele: {agents}.",
+        "risk": "Fällt der Datenträger aus oder wird das Gerät gestohlen, sind auch die Backups weg.",
+        "recommendation": "Ein zweites Ziel außerhalb des Geräts einrichten."
+      },
+      "no_offsite": {
+        "title": "Kein Backup-Ziel außer Haus erkannt",
+        "evidence": "Ziele: {agents}. Keines davon ist ein bekannter Speicherdienst.",
+        "risk": "Feuer, Wasser, Diebstahl oder Überspannung treffen Anlage und Backup zugleich, wenn alle Ziele im selben Haus stehen.",
+        "recommendation": "Steht jedes Ziel im selben Haus, ein weiteres außer Haus ergänzen."
+      }
+    },
+    "BAK-04": {
+      "ok": "Backups enthalten Konten, Zugriffstoken und Zugangsdaten der Integrationen. Datenbank enthalten: {database}. Wie ein Passwort aufbewahren."
+    },
+    "GEN-01": {
+      "ok": "{integrations} Integrationen eingerichtet, {custom} eigene installiert. {devices} Geräte{apps}.",
+      "many_custom": {
+        "title": "Viele eigene Integrationen",
+        "evidence": "{integrations} Integrationen eingerichtet, {custom} eigene installiert. {devices} Geräte{apps}.",
+        "risk": "Eigene Integrationen laufen mit allen Rechten von Home Assistant und werden nicht vom Projekt geprüft.",
+        "recommendation": "Integrationen entfernen, die nicht mehr gebraucht werden."
+      }
+    }
+  },
+  "services": {
+    "ssh": "SSH",
+    "dns": "DNS",
+    "http": "Web",
+    "https": "Web (TLS)",
+    "samba": "Samba",
+    "mqtt": "MQTT",
+    "mqtt_ws": "MQTT (WebSocket)",
+    "mqtt_tls": "MQTT (TLS)",
+    "mqtt_wss": "MQTT (WebSocket, TLS)",
+    "observer": "Supervisor-Observer",
+    "llmnr": "Namensauflösung",
+    "core": "Home Assistant",
+    "dev_ssh": "Entwickler-SSH",
+    "matter_ws": "Matter-Server",
+    "tcp": "unbekannt",
+    "ftp": "FTP",
+    "telnet": "Telnet",
+    "vnc": "VNC",
+    "rpcbind": "RPC-Dienst des Systems",
+    "wsd": "Netzwerkerkennung (Samba)",
+    "go2rtc": "Kamera-Streams (Home Assistant)"
+  },
+  "ports": {
+    "ftp": "FTP",
+    "telnet": "Telnet",
+    "modbus": "Modbus",
+    "habitron": "Habitron",
+    "ebus": "eBUS",
+    "vnc": "VNC",
+    "rdp": "RDP"
+  },
+  "web": {
+    "title": "Security Check",
+    "intro": "Prüft Konfiguration, Apps und auf Wunsch das Heimnetz. Alle Daten bleiben auf diesem Gerät. Geändert wird nur, was einzeln bestätigt wurde.",
+    "dev_mode": "Entwicklungsmodus ohne Supervisor: geprüft werden nur die Konfigurationsdateien.",
+    "context": "Angaben zur Anlage",
+    "q_third_parties": "Sind andere Haushalte betroffen, zum Beispiel durch gemeinsame Heizung oder Haustür?",
+    "q_indoor_cameras": "Gibt es Kameras oder Mikrofone in Wohnräumen?",
+    "q_remote_access": "Wird Zugriff von unterwegs gebraucht?",
+    "q_shared_network": "Nutzen Gäste dasselbe WLAN?",
+    "q_audience": "Für wen ist der Bericht?",
+    "scope": "Umfang",
+    "scope_base": "Konfiguration, Apps und Ports am HA-Host werden immer geprüft.",
+    "consent_lan": "Heimnetz prüfen",
+    "consent_lan_text": "Sucht Geräte im eigenen Netz und prüft, welche Dienste sie anbieten. Dazu werden Verbindungen aufgebaut und Startseiten abgerufen. Keine Anmeldeversuche, nichts außerhalb des eigenen Netzes. Bitte nur im eigenen Netz ausführen.",
+    "consent_router": "Router nach Portfreigaben fragen",
+    "consent_router_text": "Fragt den Router über UPnP, welche Ports aus dem Internet weitergeleitet werden. Ohne Anmeldung, nur lesend.",
+    "anonymize": "Namen im Bericht kürzen",
+    "start": "Prüfung starten",
+    "running": "Prüfung läuft",
+    "step_config": "Konfiguration lesen",
+    "step_supervisor": "Supervisor abfragen",
+    "step_host_ports": "Ports am HA-Host prüfen",
+    "step_lan_sweep": "Geräte im Heimnetz suchen",
+    "step_lan_probe": "Dienste im Heimnetz prüfen",
+    "step_router": "Router abfragen",
+    "step_rules": "Bericht erstellen",
+    "reports": "Berichte",
+    "reports_none": "Noch kein Bericht vorhanden.",
+    "reports_kept": "Die letzten {n} Berichte bleiben gespeichert.",
+    "open": "Öffnen",
+    "download": "Herunterladen",
+    "delete": "Löschen",
+    "back": "Zurück",
+    "print": "Drucken oder als PDF sichern",
+    "tr064": "Router mit Zugangsdaten abfragen",
+    "tr064_text": "Liest die vollständige Liste der Portfreigaben und die Namen der Geräte über TR-064 aus dem Router {host} (Fritz!Box). Verwendet werden die Zugangsdaten aus den Einstellungen.",
+    "tr064_user": "Benutzername",
+    "tr064_secret": "Kennwort",
+    "tr064_start": "Abfragen und Bericht ergänzen",
+    "tr064_done": "Bericht um die Router-Abfrage ergänzt.",
+    "tr064_no_router": "Die Adresse des Routers ist nicht bekannt.",
+    "err_auth_failed": "Der Router hat die Anmeldung abgelehnt. Nötig sind Benutzername und Kennwort der Fritz!Box, nicht die von Home Assistant. Nach Fehlversuchen lässt die Fritz!Box die nächste Anmeldung erst nach einer Wartezeit zu.",
+    "err_unreachable": "Der Router ist nicht erreichbar.",
+    "err_no_description": "Der Router bietet kein TR-064 an.",
+    "err_no_wan_service": "Der Router nennt keinen Dienst für Portfreigaben.",
+    "err_busy": "Der Router ist beschäftigt. Bitte später erneut versuchen.",
+    "err_generic": "Die Abfrage ist fehlgeschlagen (Grund: {reason}).",
+    "err_scan": "Die Prüfung ist fehlgeschlagen ({detail}).",
+    "err_busy_scan": "Es läuft bereits eine Prüfung.",
+    "err_form": "Die Eingabe war ungültig. Bitte die Seite neu laden.",
+    "err_not_found": "Bericht nicht gefunden.",
+    "step_online": "Online-Abfragen",
+    "update_off": "Regel-Updates sind ausgeschaltet.",
+    "update_never": "Regel-Update: noch nicht geprüft.",
+    "update_installed": "Regel-Update: neue Fassung installiert.",
+    "update_not_newer": "Regel-Update: kein neueres Regelwerk vorhanden.",
+    "update_not_due": "Regel-Update: heute schon geprüft.",
+    "update_no_key": "Regel-Update: in dieser Version ist kein Prüfschlüssel hinterlegt.",
+    "update_download_failed": "Regel-Update: Abruf fehlgeschlagen, das vorhandene Regelwerk bleibt.",
+    "update_bad_archive": "Regel-Update abgelehnt: Archiv fehlerhaft.",
+    "update_bad_signature": "Regel-Update abgelehnt: Signatur ungültig.",
+    "update_bad_manifest": "Regel-Update abgelehnt: Inhaltsverzeichnis fehlerhaft.",
+    "update_bad_hash": "Regel-Update abgelehnt: Datei verändert.",
+    "update_needs_newer_app": "Regel-Update braucht eine neuere Version der App.",
+    "update_bad_content": "Regel-Update abgelehnt: Inhalt fehlerhaft.",
+    "update_bad_version": "Regel-Update abgelehnt: Versionsangabe fehlerhaft.",
+    "online_on": "Online-Abfragen sind eingeschaltet.",
+    "online_off": "Online-Abfragen sind ausgeschaltet.",
+    "fix_section": "Beheben ({n})",
+    "fix_section_text": "Diese Befunde kann die App selbst beheben oder Schritt für Schritt begleiten. Jede Änderung wird einzeln gezeigt und erst nach Bestätigung ausgeführt.",
+    "fix_button_auto": "Beheben",
+    "fix_button_guide": "Anleitung",
+    "fix_title": "Befund beheben",
+    "fix_what": "Was geändert wird",
+    "fix_setting": "Einstellung",
+    "fix_before": "Vorher",
+    "fix_after": "Nachher",
+    "fix_effects": "Folgen",
+    "fix_understood": "Ich habe die Änderung und ihre Folgen gelesen.",
+    "fix_apply": "Jetzt ändern",
+    "fix_recheck": "Erneut prüfen",
+    "fix_recheck_text": "Liest die Konfiguration neu und sieht nach, ob der Befund weg ist.",
+    "fix_recheck_scan": "Ob der Befund weg ist, zeigt ein neuer Lauf.",
+    "fix_log": "Änderungen",
+    "fix_log_text": "Alles, was die App an dieser Anlage geändert hat. Passwörter und Schlüssel stehen hier nie.",
+    "fix_log_empty": "Bisher wurde nichts geändert.",
+    "fix_report": "Bericht",
+    "fix_undo": "Rückgängig",
+    "fix_no_undo": "Lässt sich hier nicht zurücknehmen.",
+    "fix_confirm": "Bestätigen",
+    "fix_confirm_text": "Home Assistant probiert die neue Einstellung fünf Minuten lang aus. Ohne Bestätigung nimmt es sie zurück und startet noch einmal neu.",
+    "fix_pending": "Eine Änderung wartet auf Bestätigung.",
+    "fix_state_applied": "geändert",
+    "fix_state_pending_confirm": "wartet auf Bestätigung",
+    "fix_state_undone": "zurückgenommen",
+    "fix_state_reverted": "von Home Assistant zurückgenommen",
+    "fix_applied": "Geändert und geprüft.",
+    "fix_restarting": "Home Assistant startet jetzt neu. Danach diese Seite wieder öffnen und die Änderung bestätigen.",
+    "fix_confirmed": "Bestätigt. Die Einstellung gilt jetzt dauerhaft.",
+    "fix_reverted": "Home Assistant hat die Änderung zurückgenommen, weil sie nicht rechtzeitig bestätigt wurde.",
+    "fix_undone": "Zurückgenommen.",
+    "fix_undone_hosts": "Die frühere Adressliste gilt wieder. Das Passwort bleibt gesetzt.",
+    "fix_recheck_ok": "Der Befund ist weg.",
+    "fix_recheck_open": "Der Befund besteht noch.",
+    "err_fix_failed": "Die Änderung ist fehlgeschlagen. Es wurde nichts verändert oder der Stand ist unklar: bitte in Home Assistant nachsehen.",
+    "err_fix_confirm": "Bitte zuerst bestätigen, dass die Folgen gelesen wurden.",
+    "err_fix_bad_input": "Die Eingabe ist ungültig.",
+    "err_fix_nothing_chosen": "Kein Konto ausgewählt.",
+    "err_fix_bad_hosts": "Erlaubt sind bis zu 8 Adressen oder Netze aus dem Heimnetz, keines größer als 256 Adressen.",
+    "err_fix_password_mismatch": "Die beiden Passwörter stimmen nicht überein.",
+    "err_fix_password_short": "Das Passwort ist zu kurz.",
+    "err_fix_already_fixed": "Die Einstellung ist inzwischen in Ordnung.",
+    "err_fix_not_verified": "Geschrieben, aber die Kontrolle zeigt noch den alten Stand. Bitte in Home Assistant nachsehen.",
+    "err_fix_not_restarted": "Home Assistant läuft noch mit der alten Einstellung. Bitte den Neustart abwarten.",
+    "err_fix_http_pending": "In Home Assistant wartet eine andere Änderung der Netzwerk-Einstellungen auf Bestätigung.",
+    "err_fix_core_unreachable": "Home Assistant ist gerade nicht erreichbar.",
+    "err_fix_supervisor_unreachable": "Der Supervisor ist gerade nicht erreichbar.",
+    "err_fix_core_refused": "Home Assistant hat die Änderung abgelehnt. Es wurde nichts verändert.",
+    "err_fix_supervisor_refused": "Der Supervisor hat die Änderung abgelehnt.",
+    "err_fix_undo_gone": "Das Ziel der Änderung gibt es nicht mehr.",
+    "err_fix_ssh_no_keys": "Ohne hinterlegten Schlüssel bleibt das Passwort, sonst wäre der Zugang gesperrt.",
+    "err_fix_no_backup_key": "Zuerst in Home Assistant einen Verschlüsselungsschlüssel für Backups festlegen.",
+    "err_fix_no_undo": "Diese Änderung lässt sich hier nicht zurücknehmen.",
+    "err_fix_no_confirm": "Diese Änderung braucht keine Bestätigung.",
+    "menu": "Menü",
+    "nav_overview": "Übersicht",
+    "nav_report": "Bericht",
+    "nav_archive": "Archiv",
+    "nav_changes": "Änderungen",
+    "nav_settings": "Einstellungen",
+    "nav_rules": "Regelwerk",
+    "footer": "Security Check {version} · Alle Daten bleiben auf diesem Gerät.",
+    "last_run": "Letzte Prüfung",
+    "open_report": "Bericht öffnen",
+    "new_run": "Neue Prüfung",
+    "answers_count": "{n} von {total} Fragen beantwortet",
+    "change_settings": "Einstellungen ändern",
+    "settings_lead": "Angaben und Umfang gelten für jede Prüfung, bis sie hier geändert werden.",
+    "settings_save": "Speichern",
+    "settings_saved": "Gespeichert.",
+    "anonymize_text": "Namen von Konten, Geräten und Apps erscheinen nur als Kürzel. Für Berichte, die weitergegeben werden.",
+    "app_options": "Optionen der App",
+    "app_options_text": "Diese Optionen stehen in der Konfiguration der App in Home Assistant.",
+    "opt_rules_update": "Regelwerk aktualisieren",
+    "opt_online_checks": "Online-Abfragen",
+    "opt_language": "Berichtssprache",
+    "on": "an",
+    "off": "aus",
+    "archive_lead": "Gespeicherte Berichte, der neueste zuerst.",
+    "report_from": "Bericht vom {created}",
+    "fix_steps": "Schritte",
+    "rules_lead": "Schwellen, Portlisten und Tabellen, nach denen die App prüft.",
+    "rules_used": "Verwendetes Regelwerk",
+    "rules_version": "Stand",
+    "rules_created": "Erstellt",
+    "rules_source": "Herkunft",
+    "rules_source_image": "mit der App geliefert",
+    "rules_source_update": "per Update geladen",
+    "rules_content": "Inhalt",
+    "rules_content_line": "{checks} Prüfungen, {devices} Geräte-Lücken, {ha} Meldungen zu Home Assistant, {routers} Router-Stände, {vendors} Hersteller, {defaults} Hinweise auf Werkspasswörter",
+    "rules_origin": "Woher neue Regeln kommen",
+    "rules_origin_app": "Neue Prüfungen kommen mit einer neuen Version der App.",
+    "rules_origin_bundle": "Schwellen, Portlisten und Tabellen kann die App zusätzlich als signiertes Regelwerk nachladen, höchstens einmal am Tag. Sie prüft Signatur, Prüfsummen und Inhalt und nimmt nur neuere Stände an. Gesendet wird nur der Abruf der Datei.",
+    "rules_origin_url": "Bezugsquelle",
+    "rules_last_check": "Letzte Suche",
+    "rules_check_now": "Jetzt nach einem neuen Regelwerk suchen",
+    "rules_origin_off": "Das Nachladen ist ausgeschaltet. Einschalten lässt es sich mit der Option „Regelwerk aktualisieren“ in der Konfiguration der App.",
+    "tr064_need_login": "Dafür fehlen die Zugangsdaten des Routers.",
+    "tr064_to_settings": "Zugangsdaten eintragen",
+    "tr064_change": "Zugangsdaten ändern",
+    "router_login": "Router-Zugang",
+    "router_login_text": "Benutzername und Kennwort der Fritz!Box für die vollständige Liste der Portfreigaben und die Namen der Geräte (TR-064). Verlangt die Fritz!Box bei der Anmeldung nur ein Kennwort, bleibt der Benutzername leer. Die Zugangsdaten werden verschlüsselt auf diesem Gerät gespeichert und nur an den Router gesendet. Mit dem Haken „Router nach Portfreigaben fragen“ läuft die Abfrage bei jeder Prüfung mit.",
+    "router_login_on": "Zugangsdaten sind gespeichert.",
+    "router_login_off": "Keine Zugangsdaten gespeichert.",
+    "router_login_keep": "unverändert",
+    "router_login_save": "Zugangsdaten speichern",
+    "router_login_clear": "Zugangsdaten löschen",
+    "router_saved": "Zugangsdaten für den Router gespeichert.",
+    "router_cleared": "Zugangsdaten für den Router gelöscht.",
+    "err_router_empty": "Bitte ein Kennwort eingeben.",
+    "err_no_login": "Es sind keine Zugangsdaten für den Router gespeichert.",
+    "err_no_router": "Die Adresse des Routers ist nicht bekannt.",
+    "err_bad_xml": "Der Router hat eine Antwort geschickt, die sich nicht lesen lässt.",
+    "err_bad_response": "Der Router hat unerwartet geantwortet.",
+    "err_auth_unsupported": "Der Router verlangt ein Anmeldeverfahren, das die App nicht kennt.",
+    "err_upnp": "Der Router hat die Abfrage abgelehnt (UPnP-Fehler {code}).",
+    "err_upnp_606": "Der Router lässt diese Abfrage für den Benutzer nicht zu (UPnP-Fehler 606). Dem Benutzer fehlt vermutlich das Recht, die Einstellungen der Fritz!Box zu lesen.",
+    "err_old_report": "Dieser Bericht stammt aus einer älteren Version und lässt sich nicht mehr anzeigen. Die Daten stehen weiter als JSON zum Herunterladen bereit.",
+    "router_login_test": "Speichern und testen",
+    "router_test_ok": "Der Zugriff klappt. Gemeldete Portfreigaben: {count}.",
+    "router_test_version": "Firmware {version}",
+    "err_http": "Der Router hat die Abfrage mit einem Fehler beantwortet (HTTP {code}).",
+    "err_detail": "Technische Angabe: {detail}"
+  },
+  "fixes": {
+    "reasons": {
+      "failed": "Der aktuelle Stand ließ sich nicht lesen. Bitte später noch einmal versuchen.",
+      "only_in_app": "Beheben geht nur in der App auf Home Assistant, nicht im Entwicklungsmodus.",
+      "already_fixed": "Die Einstellung ist inzwischen in Ordnung. Ein neuer Lauf zeigt den aktuellen Stand.",
+      "core_unreachable": "Home Assistant ist gerade nicht erreichbar.",
+      "core_auth": "Die App darf Home Assistant nicht ansprechen. Bitte die App neu starten.",
+      "core_refused": "Home Assistant hat die Abfrage abgelehnt.",
+      "supervisor_refused": "Der Supervisor hat die Abfrage abgelehnt.",
+      "http_not_supported": "Diese Version von Home Assistant verwaltet die Einstellung nur in configuration.yaml. Dort unter http: den Eintrag login_attempts_threshold: 5 ergänzen und neu starten.",
+      "http_pending": "In Home Assistant wartet schon eine Änderung der Netzwerk-Einstellungen auf Bestätigung. Erst diese abschließen.",
+      "http_not_stable": "Home Assistant läuft gerade nicht mit seinen bestätigten Netzwerk-Einstellungen. Bitte dort zuerst nachsehen.",
+      "no_backup_key": "Für Backups ist kein Verschlüsselungsschlüssel festgelegt. Den legt nur der Besitzer selbst fest, weil er ihn zum Wiederherstellen braucht.",
+      "no_candidates": "Außer dem Besitzer und dem eigenen Konto gibt es keinen weiteren Administrator.",
+      "ssh_no_keys": "In der SSH-App ist kein Schlüssel hinterlegt. Ohne Schlüssel bleibt das Passwort, sonst wäre der Zugang gesperrt. Zuerst einen Schlüssel eintragen."
+    },
+    "FIX-ACC-03": {
+      "what": "Nach einigen falschen Anmeldungen sperrt Home Assistant die Adresse des Absenders.",
+      "row_threshold": "Fehlversuche bis zur Sperre",
+      "row_ban": "Sperre von Adressen",
+      "input_threshold": "Fehlversuche bis zur Sperre (3 bis 20)",
+      "as_entered": "wie eingegeben",
+      "warn_restart": "Home Assistant startet sofort neu. Automationen und Verbindungen sind für ein bis zwei Minuten unterbrochen.",
+      "warn_confirm": "Nach dem Neustart die App wieder öffnen und die Änderung innerhalb von fünf Minuten bestätigen. Sonst nimmt Home Assistant sie zurück und startet noch einmal neu.",
+      "warn_lockout": "Wer sich selbst aussperrt, löscht seine Adresse aus der Datei ip_bans.yaml und startet neu."
+    },
+    "FIX-BAK-01": {
+      "what": "Automatische Backups werden an allen Zielen verschlüsselt abgelegt.",
+      "plain": "unverschlüsselt",
+      "encrypted": "verschlüsselt",
+      "warn_new_only": "Gilt für neue Backups. Vorhandene bleiben, wie sie sind.",
+      "warn_key": "Zum Wiederherstellen wird der Verschlüsselungsschlüssel gebraucht. Er steht in den Backup-Einstellungen von Home Assistant und gehört an einen sicheren Ort außerhalb der Anlage."
+    },
+    "FIX-ACC-02": {
+      "what": "Die ausgewählten Konten werden zu normalen Benutzern.",
+      "admin": "Administrator",
+      "user": "Benutzer",
+      "warn_rights": "Diese Konten sehen danach keine Einstellungen mehr und können keine Apps, Integrationen oder Konten verwalten.",
+      "warn_excluded": "Der Besitzer und das Konto, das diese Seite gerade nutzt, stehen nicht zur Auswahl."
+    },
+    "FIX-ADD-01": {
+      "what": "Die Anmeldung mit Passwort wird in der SSH-App abgeschaltet. Der Zugang geht danach nur noch mit Schlüssel.",
+      "with_password": "Passwort und Schlüssel",
+      "keys_only": "nur Schlüssel ({n} hinterlegt)",
+      "warn_restart": "Die SSH-App wird neu gestartet, offene Sitzungen brechen ab.",
+      "warn_no_undo": "Das alte Passwort wird gelöscht und nicht aufbewahrt. Zurück geht es nur durch ein neues Passwort in den Optionen der App."
+    },
+    "FIX-ADD-03": {
+      "what": "Die Samba-App lässt nur noch die eingetragenen Adressen zu. Fehlt ein Passwort, wird eines gesetzt.",
+      "row_password": "Passwort",
+      "row_hosts": "Erlaubte Adressen",
+      "missing": "fehlt",
+      "set": "gesetzt",
+      "as_entered": "wie eingegeben",
+      "hosts_state": "{n} Einträge, davon {wide} ganze Netzbereiche",
+      "input_password": "Neues Passwort (mindestens {n} Zeichen)",
+      "input_password2": "Passwort wiederholen",
+      "input_hosts": "Erlaubte Adressen oder Netze, mit Komma getrennt",
+      "warn_restart": "Die Samba-App wird neu gestartet, offene Verbindungen brechen ab.",
+      "warn_clients": "Rechner außerhalb der eingetragenen Adressen erreichen die Freigaben danach nicht mehr.",
+      "warn_password": "Das Passwort wird nur an den Supervisor übergeben. Die App speichert es nicht und zeigt es nie an."
+    },
+    "FIX-ACC-01": {
+      "title": "Zweiten Faktor einrichten",
+      "steps": [
+        "Jede Person meldet sich mit dem eigenen Konto an. Einen zweiten Faktor kann nur das Konto selbst einrichten.",
+        "Im eigenen Profil den Abschnitt zur Multi-Faktor-Authentifizierung öffnen und die Einrichtung mit einer Authenticator-App starten.",
+        "Den angezeigten Code mit der App scannen und die sechsstellige Zahl zur Bestätigung eingeben.",
+        "Den Schritt für jedes betroffene Konto wiederholen. Konten, die niemand mehr nutzt, besser löschen."
+      ],
+      "link": {
+        "href": "/profile/security",
+        "label": "Eigenes Profil öffnen"
+      }
+    },
+    "FIX-ACC-05": {
+      "title": "Ungenutzte Zugriffstoken löschen",
+      "steps": [
+        "Ein Token kann nur das Konto löschen, dem es gehört. Mit diesem Konto anmelden.",
+        "Im eigenen Profil die Liste der langlebigen Zugriffstoken öffnen.",
+        "Die im Befund genannten Token löschen. Vorher überlegen, welcher Dienst das Token benutzt hat.",
+        "Den Schritt für jedes betroffene Konto wiederholen."
+      ],
+      "link": {
+        "href": "/profile/security",
+        "label": "Eigenes Profil öffnen"
+      }
+    },
+    "FIX-CFG-01": {
+      "title": "Zugangsdaten auslagern",
+      "keys": [
+        "plain",
+        "commented"
+      ],
+      "steps": [
+        "Für jede im Befund genannte Zeile einen Namen wählen und den Wert unter diesem Namen in secrets.yaml eintragen.",
+        "In der Quelldatei den Wert durch !secret und den Namen ersetzen.",
+        "Auskommentierte Zeilen mit Zugangsdaten ganz löschen.",
+        "Die Konfiguration in Home Assistant prüfen lassen und neu starten.",
+        "Zugangsdaten, die schon in Backups oder weitergegebenen Dateien standen, beim Anbieter neu erzeugen."
+      ]
+    }
+  }
+}

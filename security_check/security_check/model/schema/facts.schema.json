@@ -1,0 +1,688 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "facts.schema.json",
+  "title": "Security Check facts",
+  "description": "Derived values only. No passwords, tokens, keys, coordinates or serial numbers.",
+  "type": "object",
+  "required": [
+    "schema_version", "scan_id", "scanner", "mode", "sources", "anonymized", "instance", "accounts", "tokens",
+    "auth_providers", "http", "cloud", "urls", "assistants", "backup", "onboarding", "analytics", "repairs", "integrations", "custom_components",
+    "component_store", "devices", "esphome", "yaml", "yaml_findings", "zigbee", "system", "addons", "mounts", "network", "host_ports", "lan",
+    "router", "supervisor_status", "questionnaire", "storage_status", "not_available"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "scan_id": {"type": "string"},
+    "scanner": {
+      "type": "object",
+      "required": ["version", "rules_version", "rules_source", "rules_created"],
+      "additionalProperties": false,
+      "properties": {
+        "version": {"type": "string"},
+        "rules_version": {"type": "string"},
+        "rules_source": {"enum": ["image", "update"]},
+        "rules_created": {"type": ["string", "null"]}
+      }
+    },
+    "mode": {"enum": ["offline", "addon"]},
+    "sources": {
+      "type": "array",
+      "items": {"enum": ["storage", "yaml", "files", "supervisor", "host_net", "lan", "router", "online"]}
+    },
+    "anonymized": {"type": "boolean"},
+    "instance": {
+      "type": "object",
+      "required": ["core_version", "config_entries", "integrations"],
+      "additionalProperties": false,
+      "properties": {
+        "core_version": {"type": ["string", "null"]},
+        "config_entries": {"type": "integer"},
+        "integrations": {"type": "integer"}
+      }
+    },
+    "accounts": {
+      "type": ["array", "null"],
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "is_owner", "is_active", "is_admin", "local_only", "providers", "mfa"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "pattern": "^u_[0-9a-f]{6}$"},
+          "name": {"type": "string"},
+          "is_owner": {"type": "boolean"},
+          "is_active": {"type": "boolean"},
+          "is_admin": {"type": "boolean"},
+          "local_only": {"type": "boolean"},
+          "providers": {"type": "array", "items": {"type": "string"}},
+          "mfa": {"type": "boolean"}
+        }
+      }
+    },
+    "tokens": {
+      "type": ["object", "null"],
+      "required": ["normal", "long_lived", "system", "long_lived_details"],
+      "additionalProperties": false,
+      "properties": {
+        "normal": {"type": "integer"},
+        "long_lived": {"type": "integer"},
+        "system": {"type": "integer"},
+        "long_lived_details": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["user", "client_name", "created_at", "last_used_at"],
+            "additionalProperties": false,
+            "properties": {
+              "user": {"type": "string"},
+              "client_name": {"type": "string"},
+              "created_at": {"type": ["string", "null"]},
+              "last_used_at": {"type": ["string", "null"]}
+            }
+          }
+        }
+      }
+    },
+    "auth_providers": {
+      "type": "object",
+      "required": ["used", "configured", "mfa_modules_configured"],
+      "additionalProperties": false,
+      "properties": {
+        "used": {"type": ["array", "null"], "items": {"type": "string"}},
+        "configured": {
+          "type": ["array", "null"],
+          "items": {
+            "type": "object",
+            "required": ["type"],
+            "additionalProperties": false,
+            "properties": {
+              "type": {"type": "string"},
+              "networks": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["network", "public", "wide"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "network": {"type": "string"},
+                    "public": {"type": "boolean"},
+                    "wide": {"type": "boolean"}
+                  }
+                }
+              },
+              "allow_bypass_login": {"type": "boolean"},
+              "trusted_users": {"type": "boolean"}
+            }
+          }
+        },
+        "mfa_modules_configured": {"type": ["array", "null"], "items": {"type": "string"}}
+      }
+    },
+    "http": {
+      "type": "object",
+      "required": [
+        "source", "login_attempts_threshold", "ip_ban_enabled", "server_port", "cors_any_origin",
+        "use_x_frame_options", "use_x_forwarded_for", "trusted_proxies_count", "trusted_proxies_any",
+        "trusted_proxies_wide", "pending_change"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "source": {"enum": [".storage/http", "configuration.yaml", "default"]},
+        "login_attempts_threshold": {"type": ["integer", "null"]},
+        "ip_ban_enabled": {"type": "boolean"},
+        "ssl_profile": {"type": ["string", "null"]},
+        "server_port": {"type": "integer"},
+        "cors_any_origin": {"type": "boolean"},
+        "cors_allowed_origins_count": {"type": "integer"},
+        "use_x_frame_options": {"type": "boolean"},
+        "use_x_forwarded_for": {"type": "boolean"},
+        "trusted_proxies_count": {"type": "integer"},
+        "trusted_proxies_any": {"type": "boolean"},
+        "trusted_proxies_wide": {"type": "integer"},
+        "pending_change": {"type": "boolean"}
+      }
+    },
+    "cloud": {
+      "type": ["object", "null"],
+      "required": [
+        "logged_in", "remote_enabled", "remote_allow_remote_enable", "google_enabled", "alexa_enabled",
+        "google_pin_set", "cloudhooks_count"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "logged_in": {"type": "boolean"},
+        "remote_enabled": {"type": "boolean"},
+        "remote_allow_remote_enable": {"type": "boolean"},
+        "google_enabled": {"type": "boolean"},
+        "alexa_enabled": {"type": "boolean"},
+        "google_pin_set": {"type": "boolean"},
+        "cloudhooks_count": {"type": "integer"}
+      }
+    },
+    "urls": {
+      "type": ["object", "null"],
+      "required": ["external_url", "internal_url", "external_host"],
+      "additionalProperties": false,
+      "properties": {
+        "external_host": {"enum": ["none", "private", "public", "name"]},
+        "external_url": {"$ref": "#/$defs/url_kind"},
+        "internal_url": {"$ref": "#/$defs/url_kind"}
+      }
+    },
+    "assistants": {
+      "type": ["object", "null"],
+      "additionalProperties": {
+        "type": "object",
+        "required": ["exposed", "expose_new", "sensitive"],
+        "additionalProperties": false,
+        "properties": {
+          "exposed": {"type": "integer"},
+          "expose_new": {"type": ["boolean", "null"]},
+          "sensitive": {"type": "object", "additionalProperties": {"type": "integer"}}
+        }
+      }
+    },
+    "backup": {
+      "type": ["object", "null"],
+      "required": [
+        "automatic", "password_set", "agents", "schedule_recurrence", "schedule_days", "retention_copies",
+        "last_completed", "last_attempted", "age_days", "backups_count"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "automatic": {"type": "boolean"},
+        "password_set": {"type": "boolean"},
+        "agents": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "protected"],
+            "additionalProperties": false,
+            "properties": {"id": {"type": "string"}, "protected": {"type": "boolean"}}
+          }
+        },
+        "include_database": {"type": "boolean"},
+        "schedule_recurrence": {"type": ["string", "null"]},
+        "schedule_days": {"type": "array", "items": {"type": "string"}},
+        "retention_copies": {"type": ["integer", "null"]},
+        "retention_days": {"type": ["integer", "null"]},
+        "last_completed": {"type": ["string", "null"]},
+        "last_attempted": {"type": ["string", "null"]},
+        "age_days": {"type": ["integer", "null"]},
+        "backups_count": {"type": "integer"}
+      }
+    },
+    "onboarding": {
+      "type": ["object", "null"],
+      "required": ["done"],
+      "additionalProperties": false,
+      "properties": {"done": {"type": "array", "items": {"type": "string"}}}
+    },
+    "analytics": {
+      "type": ["object", "null"],
+      "required": ["base", "diagnostics", "usage", "statistics", "snapshots"],
+      "additionalProperties": false,
+      "properties": {
+        "base": {"type": "boolean"},
+        "diagnostics": {"type": "boolean"},
+        "usage": {"type": "boolean"},
+        "statistics": {"type": "boolean"},
+        "snapshots": {"type": "boolean"}
+      }
+    },
+    "ha_hosts": {"type": "object", "additionalProperties": {"type": "object", "required": ["domains", "entities"], "additionalProperties": false, "properties": {"domains": {"type": "array", "items": {"type": "string"}}, "entities": {"type": "array", "items": {"type": "string"}}}}},
+    "repairs": {
+      "type": ["object", "null"],
+      "required": ["open", "open_total", "dismissed"],
+      "additionalProperties": false,
+      "properties": {
+        "open": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["domain", "key", "severity", "count"],
+            "additionalProperties": false,
+            "properties": {
+              "domain": {"type": "string"},
+              "key": {"type": "string"},
+              "severity": {"enum": ["error", "warning", "critical", null]},
+              "count": {"type": "integer"}
+            }
+          }
+        },
+        "open_total": {"type": "integer"},
+        "dismissed": {"type": "integer"}
+      }
+    },
+    "integrations": {
+      "type": ["array", "null"],
+      "items": {
+        "type": "object",
+        "required": ["domain", "entries", "has_credentials", "verify_ssl_off", "secure_off", "hosts"],
+        "additionalProperties": false,
+        "properties": {
+          "domain": {"type": "string"},
+          "entries": {"type": "integer"},
+          "has_credentials": {"type": "boolean"},
+          "verify_ssl_off": {"type": "boolean"},
+          "secure_off": {"type": "boolean"},
+          "hosts": {"type": "array", "items": {"enum": ["private", "public", "name"]}}
+        }
+      }
+    },
+    "custom_components": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["domain", "version", "documentation", "repository", "latest_version", "last_updated", "critical", "online"],
+        "additionalProperties": false,
+        "properties": {
+          "domain": {"type": "string"},
+          "version": {"type": "string"},
+          "documentation": {"type": "string"},
+          "repository": {"type": ["string", "null"]},
+          "latest_version": {"type": ["string", "null"]},
+          "last_updated": {"type": ["string", "null"]},
+          "critical": {"type": "boolean"},
+          "online": {
+            "type": ["object", "null"],
+            "required": ["repository", "latest_version", "published"],
+            "additionalProperties": false,
+            "properties": {
+              "repository": {"type": "string"},
+              "latest_version": {"type": ["string", "null"]},
+              "published": {"type": ["string", "null"]}
+            }
+          }
+        }
+      }
+    },
+    "devices": {
+      "type": ["object", "null"],
+      "required": ["total", "by_manufacturer", "other_manufacturers", "models", "models_truncated"],
+      "additionalProperties": false,
+      "properties": {
+        "total": {"type": "integer"},
+        "by_manufacturer": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["manufacturer", "count"],
+            "additionalProperties": false,
+            "properties": {"manufacturer": {"type": "string"}, "count": {"type": "integer"}}
+          }
+        },
+        "other_manufacturers": {"type": "integer"},
+        "models": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["manufacturer", "model", "model_id", "sw_version", "hw_version", "count"],
+            "additionalProperties": false,
+            "properties": {
+              "manufacturer": {"type": "string"},
+              "model": {"type": ["string", "null"]},
+              "model_id": {"type": ["string", "null"]},
+              "sw_version": {"type": ["string", "null"]},
+              "hw_version": {"type": ["string", "null"]},
+              "count": {"type": "integer"}
+            }
+          }
+        },
+        "models_truncated": {"type": "boolean"}
+      }
+    },
+    "component_store": {
+      "type": ["object", "null"],
+      "required": ["name", "installed"],
+      "additionalProperties": false,
+      "properties": {"name": {"enum": ["hacs", "marketplace"]}, "installed": {"type": "integer"}}
+    },
+    "esphome": {
+      "type": ["object", "null"],
+      "required": ["entries", "encrypted"],
+      "additionalProperties": false,
+      "properties": {"entries": {"type": "integer"}, "encrypted": {"type": "integer"}}
+    },
+    "online": {
+      "type": "object",
+      "required": ["asked", "answered", "errors"],
+      "additionalProperties": false,
+      "properties": {"asked": {"type": "integer"}, "answered": {"type": "integer"}, "errors": {"type": "integer"}}
+    },
+    "yaml": {
+      "type": "object",
+      "required": ["available", "parsed", "error", "files_scanned", "secrets_yaml_exists", "secret_refs"],
+      "additionalProperties": false,
+      "properties": {
+        "available": {"type": "boolean"},
+        "parsed": {"type": "boolean"},
+        "error": {"type": ["string", "null"]},
+        "files_scanned": {"type": "integer"},
+        "secrets_yaml_exists": {"type": "boolean"},
+        "secret_refs": {"type": "integer"}
+      }
+    },
+    "yaml_findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["file", "line", "key", "kind", "length"],
+        "additionalProperties": false,
+        "properties": {
+          "file": {"type": "string"},
+          "line": {"type": "integer"},
+          "key": {"type": "string"},
+          "kind": {"enum": ["plain", "token_value", "commented", "phone", "email"]},
+          "length": {"type": "integer"}
+        }
+      }
+    },
+    "zigbee": {
+      "type": "object",
+      "required": ["zha_present", "unsecured_rejoins", "key_in_clear"],
+      "additionalProperties": false,
+      "properties": {
+        "zha_present": {"type": "boolean"},
+        "unsecured_rejoins": {"type": ["boolean", "null"]},
+        "key_in_clear": {"type": ["boolean", "null"]}
+      }
+    },
+    "system": {
+      "type": ["object", "null"],
+      "required": ["core", "os", "supervisor", "resolution"],
+      "additionalProperties": false,
+      "properties": {
+        "core": {
+          "type": "object",
+          "required": ["version", "version_latest", "update_available", "releases_behind", "ssl", "port"],
+          "additionalProperties": false,
+          "properties": {
+            "version": {"type": ["string", "null"]},
+            "version_latest": {"type": ["string", "null"]},
+            "update_available": {"type": "boolean"},
+            "releases_behind": {"type": ["integer", "null"]},
+            "ssl": {"type": "boolean"},
+            "port": {"type": "integer"}
+          }
+        },
+        "os": {
+          "type": ["object", "null"],
+          "required": ["version", "version_latest", "update_available", "board"],
+          "additionalProperties": false,
+          "properties": {
+            "version": {"type": ["string", "null"]},
+            "version_latest": {"type": ["string", "null"]},
+            "update_available": {"type": "boolean"},
+            "board": {"type": ["string", "null"]}
+          }
+        },
+        "supervisor": {
+          "type": "object",
+          "required": ["version", "update_available", "channel", "supported", "healthy", "auto_update"],
+          "additionalProperties": false,
+          "properties": {
+            "version": {"type": ["string", "null"]},
+            "update_available": {"type": "boolean"},
+            "channel": {"type": ["string", "null"]},
+            "supported": {"type": "boolean"},
+            "healthy": {"type": "boolean"},
+            "auto_update": {"type": "boolean"}
+          }
+        },
+        "resolution": {
+          "type": ["object", "null"],
+          "required": ["unsupported", "unhealthy", "issues"],
+          "additionalProperties": false,
+          "properties": {
+            "unsupported": {"type": "array", "items": {"type": "string"}},
+            "unhealthy": {"type": "array", "items": {"type": "string"}},
+            "issues": {"type": "integer"}
+          }
+        }
+      }
+    },
+    "addons": {
+      "type": ["array", "null"],
+      "items": {
+        "type": "object",
+        "required": [
+          "slug", "name", "kind", "is_self", "version", "version_latest", "update_available", "auto_update", "state",
+          "rating", "protected", "host_network", "full_access", "docker_api", "apparmor", "privileged", "hassio_role",
+          "ingress", "ingress_port", "ports", "options_summary"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "slug": {"type": "string"},
+          "name": {"type": "string"},
+          "kind": {"enum": ["ssh", "ssh_community", "samba", "mosquitto", null]},
+          "is_self": {"type": "boolean"},
+          "version": {"type": "string"},
+          "version_latest": {"type": "string"},
+          "update_available": {"type": "boolean"},
+          "auto_update": {"type": "boolean"},
+          "state": {"type": "string"},
+          "rating": {"type": ["integer", "null"]},
+          "protected": {"type": "boolean"},
+          "host_network": {"type": "boolean"},
+          "full_access": {"type": "boolean"},
+          "docker_api": {"type": "boolean"},
+          "apparmor": {"type": "string"},
+          "privileged": {"type": "array", "items": {"type": "string"}},
+          "hassio_role": {"type": "string"},
+          "ingress": {"type": "boolean"},
+          "ingress_port": {"type": ["integer", "null"]},
+          "ports": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["container", "proto", "host"],
+              "additionalProperties": false,
+              "properties": {
+                "container": {"type": "integer"},
+                "proto": {"type": "string"},
+                "host": {"type": ["integer", "null"]}
+              }
+            }
+          },
+          "options_summary": {
+            "description": "Flags and counts only, never option values.",
+            "type": ["object", "null"],
+            "additionalProperties": {
+              "type": ["boolean", "integer", "array", "null"],
+              "items": {"type": "string", "maxLength": 20}
+            }
+          }
+        }
+      }
+    },
+    "mounts": {
+      "type": ["array", "null"],
+      "items": {
+        "type": "object",
+        "required": ["name", "type", "usage", "read_only", "state", "smb_version", "is_default_backup"],
+        "additionalProperties": false,
+        "properties": {
+          "name": {"type": "string", "pattern": "^mount_[0-9]+$"},
+          "type": {"type": "string"},
+          "usage": {"type": "string"},
+          "read_only": {"type": "boolean"},
+          "state": {"type": "string"},
+          "smb_version": {"type": ["string", "null"]},
+          "is_default_backup": {"type": "boolean"}
+        }
+      }
+    },
+    "network": {
+      "type": ["object", "null"],
+      "required": ["interface", "type", "address", "prefix", "subnet", "gateway"],
+      "additionalProperties": false,
+      "properties": {
+        "interface": {"type": "string"},
+        "type": {"type": "string"},
+        "address": {"type": "string"},
+        "prefix": {"type": "integer"},
+        "subnet": {"type": "string"},
+        "gateway": {"type": ["string", "null"]}
+      }
+    },
+    "host_ports": {
+      "type": ["object", "null"],
+      "required": ["target", "scanned", "truncated", "open"],
+      "additionalProperties": false,
+      "properties": {
+        "target": {"type": "string"},
+        "scanned": {"type": "integer"},
+        "truncated": {"type": "boolean"},
+        "open": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["port", "kind", "http", "mqtt_anonymous", "label", "addon", "addon_name", "ingress"],
+            "additionalProperties": false,
+            "properties": {
+              "port": {"type": "integer"},
+              "kind": {"type": "string"},
+              "http": {"$ref": "#/$defs/http_probe"},
+              "mqtt_anonymous": {"type": ["boolean", "null"]},
+              "label": {"type": ["string", "null"]},
+              "addon": {"type": ["string", "null"]},
+              "addon_name": {"type": ["string", "null"]},
+              "ingress": {"type": "boolean"}
+            }
+          }
+        }
+      }
+    },
+    "lan": {
+      "type": ["object", "null"],
+      "required": ["subnet", "scanned_hosts", "hosts"],
+      "additionalProperties": false,
+      "properties": {
+        "subnet": {"type": "string"},
+        "scanned_hosts": {"type": "integer"},
+        "hosts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["ip", "mac_oui", "name", "known", "is_gateway", "ports"],
+            "additionalProperties": false,
+            "properties": {
+              "ip": {"type": "string"},
+              "mac_oui": {"type": ["string", "null"], "pattern": "^[0-9a-f]{2}:[0-9a-f]{2}:[0-9a-f]{2}$"},
+              "name": {"type": ["string", "null"]},
+              "known": {"type": "boolean"},
+              "is_gateway": {"type": "boolean"},
+              "domains": {"type": "array", "items": {"type": "string"}},
+              "entities": {"type": "array", "items": {"type": "string"}},
+              "ports": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["port", "kind", "http", "mqtt_anonymous"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "port": {"type": "integer"},
+                    "kind": {"type": "string"},
+                    "http": {"$ref": "#/$defs/http_probe"},
+                    "mqtt_anonymous": {"type": ["boolean", "null"]}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "router": {
+      "type": ["object", "null"],
+      "required": ["igd", "tr064"],
+      "additionalProperties": false,
+      "properties": {
+        "igd": {
+          "type": ["object", "null"],
+          "required": ["found", "model", "mappings", "error"],
+          "additionalProperties": false,
+          "properties": {
+            "found": {"type": "boolean"},
+            "model": {"type": ["string", "null"]},
+            "mappings": {"type": ["array", "null"], "items": {"$ref": "#/$defs/port_mapping"}},
+            "error": {"type": ["string", "null"]}
+          }
+        },
+        "tr064": {
+          "type": ["object", "null"],
+          "required": ["model", "software_version", "mappings"],
+          "additionalProperties": false,
+          "properties": {
+            "model": {"type": ["string", "null"]},
+            "software_version": {"type": ["string", "null"]},
+            "mappings": {"type": "array", "items": {"$ref": "#/$defs/port_mapping"}},
+            "hosts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["ip", "name"],
+                "additionalProperties": false,
+                "properties": {"ip": {"type": "string"}, "name": {"type": "string"}}
+              }
+            }
+          }
+        }
+      }
+    },
+    "supervisor_status": {"type": "object", "additionalProperties": {"enum": ["ok", "error"]}},
+    "questionnaire": {"$ref": "#/$defs/questionnaire"},
+    "storage_status": {"type": "object", "additionalProperties": {"enum": ["ok", "missing", "error"]}},
+    "not_available": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["collector", "reason"],
+        "additionalProperties": false,
+        "properties": {"collector": {"type": "string"}, "reason": {"type": "string"}}
+      }
+    }
+  },
+  "$defs": {
+    "answer": {"enum": ["yes", "no", "unknown"]},
+    "url_kind": {"enum": ["none", "nabu_casa", "http", "https", "other"]},
+    "http_probe": {
+      "type": ["object", "null"],
+      "required": ["status", "auth", "title", "server"],
+      "additionalProperties": false,
+      "properties": {
+        "status": {"type": "integer"},
+        "auth": {"enum": ["none", "unclear", "basic", "login", "forbidden", "redirect", "unknown"]},
+        "title": {"type": ["string", "null"]},
+        "server": {"type": ["string", "null"]}
+      }
+    },
+    "port_mapping": {
+      "type": "object",
+      "required": ["external_port", "protocol", "internal_client", "internal_port", "enabled", "description", "remote_host"],
+      "additionalProperties": false,
+      "properties": {
+        "external_port": {"type": ["integer", "null"]},
+        "protocol": {"type": "string"},
+        "internal_client": {"type": "string"},
+        "internal_port": {"type": ["integer", "null"]},
+        "enabled": {"type": "boolean"},
+        "description": {"type": "string"},
+        "remote_host": {"type": ["string", "null"]}
+      }
+    },
+    "questionnaire": {
+      "type": "object",
+      "required": ["third_parties", "indoor_cameras", "remote_access", "shared_network", "audience"],
+      "additionalProperties": false,
+      "properties": {
+        "third_parties": {"$ref": "#/$defs/answer"},
+        "indoor_cameras": {"$ref": "#/$defs/answer"},
+        "remote_access": {"$ref": "#/$defs/answer"},
+        "shared_network": {"$ref": "#/$defs/answer"},
+        "audience": {"enum": ["owner", "installer"]}
+      }
+    }
+  }
+}

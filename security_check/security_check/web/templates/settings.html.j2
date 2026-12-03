@@ -1,0 +1,69 @@
+{% extends "base.html.j2" %}
+{% block content %}
+<div class="page-h"><svg class="ico"><use href="#i-set"/></svg><h1>{{ t("web.nav_settings") }}</h1></div>
+<p class="page-lead">{{ t("web.settings_lead") }}</p>
+{% if offline %}<div class="note">{{ t("web.dev_mode") }}</div>{% endif %}
+<form method="post" action="settings">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div class="pcard form">
+    <h2>{{ t("web.context") }}</h2>
+    {% for key in ("third_parties", "indoor_cameras", "remote_access", "shared_network") %}
+    <label class="row"><span>{{ t("web.q_" ~ key) }}</span>
+      <select name="{{ key }}">
+        {% for value in ("unknown", "yes", "no") %}
+        <option value="{{ value }}"{{ " selected" if settings.answers[key] == value }}>{{ t("ui." ~ value) }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    {% endfor %}
+    <label class="row"><span>{{ t("web.q_audience") }}</span>
+      <select name="audience">
+        {% for value in ("owner", "installer") %}
+        <option value="{{ value }}"{{ " selected" if settings.answers.audience == value }}>{{ t("ui.audience_" ~ value) }}</option>
+        {% endfor %}
+      </select>
+    </label>
+  </div>
+
+  <div class="pcard form">
+    <h2>{{ t("web.scope") }}</h2>
+    <p>{{ t("web.scope_base") }}</p>
+    <label class="check"><input type="checkbox" name="consent_lan" value="1"{{ " checked" if settings.scope.lan }}{{ " disabled" if offline }}>
+      <span><b>{{ t("web.consent_lan") }}</b><br><span class="muted">{{ t("web.consent_lan_text") }}</span></span></label>
+    <label class="check"><input type="checkbox" name="consent_router" value="1"{{ " checked" if settings.scope.router }}{{ " disabled" if offline }}>
+      <span><b>{{ t("web.consent_router") }}</b><br><span class="muted">{{ t("web.consent_router_text") }}</span></span></label>
+    <label class="check"><input type="checkbox" name="anonymize" value="1"{{ " checked" if settings.scope.anonymize }}>
+      <span><b>{{ t("web.anonymize") }}</b><br><span class="muted">{{ t("web.anonymize_text") }}</span></span></label>
+  </div>
+  <p class="buttons"><button type="submit" class="primary">{{ t("web.settings_save") }}</button></p>
+</form>
+
+<form method="post" action="settings/router" autocomplete="off" id="router">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div class="pcard form">
+    <h2>{{ t("web.router_login") }}</h2>
+    <p>{{ t("web.router_login_text") }}</p>
+    <p><b>{{ t("web.router_login_on") if router_login else t("web.router_login_off") }}</b></p>
+    {% if router_test and router_test.ok %}
+    <div class="note ok">{{ t("web.router_test_ok", count=router_test.count) }}{% if router_test.model %}<br><span class="muted">{{ router_test.model }}{% if router_test.version %}, {{ t("web.router_test_version", version=router_test.version) }}{% endif %}</span>{% endif %}</div>
+    {% elif router_test %}
+    <div class="note err">{{ router_test.message }}{% if router_test.detail %}<br><span class="muted">{{ t("web.err_detail", detail=router_test.detail) }}</span>{% endif %}</div>
+    {% endif %}
+    <label class="row"><span>{{ t("web.tr064_user") }}</span><input type="text" name="user" maxlength="128" autocomplete="off" value="{{ router_user }}"></label>
+    <label class="row"><span>{{ t("web.tr064_secret") }}</span><input type="password" name="secret" maxlength="256" autocomplete="new-password"{% if router_login %} placeholder="{{ t("web.router_login_keep") }}"{% endif %}></label>
+    <p class="buttons"><button type="submit" name="action" value="save" class="primary">{{ t("web.router_login_save") }}</button>
+      <button type="submit" name="action" value="test">{{ t("web.router_login_test") }}</button>
+      {% if router_login %}<button type="submit" name="action" value="clear">{{ t("web.router_login_clear") }}</button>{% endif %}</p>
+  </div>
+</form>
+
+<div class="pcard">
+  <h2>{{ t("web.app_options") }}</h2>
+  <dl class="kv">
+    <dt>{{ t("web.opt_rules_update") }}</dt><dd>{{ t("web.on") if options.rules_update else t("web.off") }}</dd>
+    <dt>{{ t("web.opt_online_checks") }}</dt><dd>{{ t("web.on") if options.online_checks else t("web.off") }}</dd>
+    <dt>{{ t("web.opt_language") }}</dt><dd>{{ lang }}</dd>
+  </dl>
+  <p class="muted">{{ t("web.app_options_text") }}</p>
+</div>
+{% endblock %}

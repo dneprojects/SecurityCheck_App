@@ -1,0 +1,44 @@
+---
+# https://developers.home-assistant.io/docs/apps/configuration
+name: "Habitron Security Check"
+description: "Prüft Home Assistant, Apps und auf Wunsch das Heimnetz. Alles bleibt lokal, geändert wird nur nach Bestätigung."
+version: "0.6.6"
+slug: "security_check"
+url: "https://github.com/dneprojects/SecurityCheck_App"
+arch:
+  - aarch64
+startup: application
+init: false
+# Reads versions, add-on settings and network data from the Supervisor.
+# "manager" is needed to read the options of other add-ons (Samba, SSH).
+# The fix mode changes options of the Samba and SSH apps after a confirmation; also covered by "manager".
+hassio_api: true
+hassio_role: manager
+# Fix mode only: settings of Home Assistant are changed through its own API, never in its files.
+homeassistant_api: true
+# Port tests must see the host as the home network sees it.
+host_network: true
+ingress: true
+# 0 = the Supervisor assigns a free port; the server binds to the internal bridge only.
+ingress_port: 0
+panel_title: Security Check
+panel_icon: mdi:shield-check
+panel_admin: true
+map:
+  # Home Assistant configuration, read-only, at /homeassistant
+  - type: homeassistant_config
+    read_only: true
+  # Own data (reports) at /config
+  - type: addon_config
+    read_only: false
+# The key of the encrypted router login stays out of backups; a backup then holds no readable password.
+backup_exclude:
+  - router.key
+options:
+  report_language: de
+  rules_update: false
+  online_checks: false
+schema:
+  report_language: list(de|en)
+  rules_update: bool
+  online_checks: bool
