@@ -389,10 +389,18 @@ def test_ui_fix_backup_encryption_with_log_and_undo(config, tmp_path, rules):
             async with TestClient(TestServer(app)) as client:
                 report_id, doc = await _scan(client)
                 item = _finding(doc, "BAK-01", "agent_unprotected")
+                # the button sits in the card of the finding, inside the app only
                 view = await (await client.get(f"/view/{report_id}")).text()
-                assert f'href="../fix/{report_id}/{item["id"]}">Beheben</a>' in view
+                assert "/fix/" not in view
+                cards = await (await client.get(f"/report/{report_id}?embed=1")).text()
+                assert f'href="../fix/{report_id}/{item["id"]}" target="_parent">Beheben</a>' in cards
                 mfa = _finding(doc, "ACC-01", "no_mfa")
-                assert f'href="../fix/{report_id}/{mfa["id"]}">Anleitung</a>' in view
+                assert f'href="../fix/{report_id}/{mfa["id"]}" target="_parent">Anleitung</a>' in cards
+                assert cards.count('class="btn"') == sum(1 for f in doc["findings"] if fixes.find(f) or fixes.guide(f, Texts("de"), client.app[APP]["rules"]))
+                assert 'class="btn"' not in await (await client.get(f"/download/{report_id}/html")).text()
+                back = await (await client.get(f"/fix/{report_id}/{mfa["id"]}")).text()
+                assert f'href="../../view/{report_id}?go={mfa["id"]}"' in back
+                assert f'#go-{mfa["id"]}"' in await (await client.get(f"/view/{report_id}?go={mfa["id"]}")).text()
 
                 page = await (await client.get(f"/fix/{report_id}/{item['id']}")).text()
                 assert "synology_dsm" in page and "unverschlüsselt" in page and "Jetzt ändern" in page

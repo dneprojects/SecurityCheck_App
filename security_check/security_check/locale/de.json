@@ -1366,8 +1366,6 @@
     "update_bad_version": "Regel-Update abgelehnt: Versionsangabe fehlerhaft.",
     "online_on": "Online-Abfragen sind eingeschaltet.",
     "online_off": "Online-Abfragen sind ausgeschaltet.",
-    "fix_section": "Beheben ({n})",
-    "fix_section_text": "Diese Befunde kann die App selbst beheben oder Schritt für Schritt begleiten. Jede Änderung wird einzeln gezeigt und erst nach Bestätigung ausgeführt.",
     "fix_button_auto": "Beheben",
     "fix_button_guide": "Anleitung",
     "fix_title": "Befund beheben",

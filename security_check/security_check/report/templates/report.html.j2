@@ -82,7 +82,7 @@
 {% if open_findings %}
 <details class="sec"><summary><h2>{{ t("ui.findings") }} ({{ open_findings|length }})</h2></summary><div class="secbody">
 {% for f in open_findings %}
-<details class="card finding {{ f.severity }}{{ " is-fixed" if f.fixed }}" data-sev="{{ f.severity }}" data-side="{{ f.side }}">
+<details class="card finding {{ f.severity }}{{ " is-fixed" if f.fixed }}" data-sev="{{ f.severity }}" data-side="{{ f.side }}" data-id="{{ f.id }}">
   <summary><h3><span class="badge sev-{{ f.severity }}">{{ t("severity." ~ f.severity) }}</span> {{ f.title }}<span class="cid">{{ f.check_id }}</span>{% if f.side %}<span class="tag">{{ t("ui.tag_" ~ f.side) }}</span>{% endif %}{% if f.fixed %} <span class="badge fixed">{{ t("ui.fixed_on", date=day(f.fixed.at)) }}</span>{% endif %}</h3></summary>
   <div class="body">
   <dl class="facts">
@@ -91,6 +91,8 @@
     <dt>{{ t("ui.risk") }}</dt><dd>{{ f.risk }}</dd>
     <dt>{{ t("ui.recommendation") }}</dt><dd class="do">{{ f.recommendation }}</dd>
   </dl>
+  {% set act = actions.get(f.id) if actions else none %}
+  {% if act %}<p class="act"><a class="btn" href="{{ act.href }}" target="_parent">{{ act.label }}</a></p>{% endif %}
   </div>
 </details>
 {% endfor %}
@@ -100,13 +102,15 @@
 {% if notes %}
 <details class="sec"><summary><h2>{{ t("ui.notes") }} ({{ notes|length }})</h2></summary><div class="secbody">
 {% for f in notes %}
-<details class="card finding" data-sev="{{ f.severity }}" data-side="{{ f.side }}">
+<details class="card finding" data-sev="{{ f.severity }}" data-side="{{ f.side }}" data-id="{{ f.id }}">
   <summary><h3>{{ f.title }}<span class="cid">{{ f.check_id }}</span>{% if f.side %}<span class="tag">{{ t("ui.tag_" ~ f.side) }}</span>{% endif %}</h3></summary>
   <div class="body">
   <dl class="facts">
     <dt>{{ t("ui.evidence") }}</dt><dd>{{ f.evidence }}</dd>
     <dt>{{ t("ui.recommendation") }}</dt><dd>{{ f.recommendation }}</dd>
   </dl>
+  {% set act = actions.get(f.id) if actions else none %}
+  {% if act %}<p class="act"><a class="btn" href="{{ act.href }}" target="_parent">{{ act.label }}</a></p>{% endif %}
   </div>
 </details>
 {% endfor %}
@@ -389,10 +393,12 @@
       try { (window.frameElement ? window.parent : window).scrollBy(0, moved); } catch (e) {}
     }
   }, true);
-  // a chip opens the first card of its severity and brings it into view
+  // a chip opens the first card of its severity and brings it into view; a finding id opens that card
   function go(key) {
     var m = /^([a-z]+)(?:-([a-z]+))?$/.exec(key);
-    var card = m && document.querySelector('details.finding[data-sev="' + m[1] + '"]' + (m[2] ? '[data-side="' + m[2] + '"]' : ''));
+    var card = /^F-\d{4}$/.test(key)
+      ? document.querySelector('details.finding[data-id="' + key + '"]')
+      : m && document.querySelector('details.finding[data-sev="' + m[1] + '"]' + (m[2] ? '[data-side="' + m[2] + '"]' : ''));
     if (!card) { return; }
     var sec = card.closest('details.sec');
     if (sec) { sec.open = true; }

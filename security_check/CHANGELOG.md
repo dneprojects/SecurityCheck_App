@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.7
+
+- Befund-Karten haben den Knopf „Beheben“ oder „Anleitung“. Die Liste über dem Bericht entfällt.
+- „Zurück“ auf der Seite eines Befunds führt zu dessen Karte.
+
 ## 0.6.6
 
 - Heimnetz: Port 9999 gilt nur noch als eBUS und Port 7777 nur noch als Habitron, wenn das Gerät sich so zeigt oder Home Assistant es so führt.

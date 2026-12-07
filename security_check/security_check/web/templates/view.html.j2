@@ -6,23 +6,6 @@
   <a class="button" href="../download/{{ report_id }}/html">{{ t("web.download") }} HTML</a>
   <a class="button" href="../download/{{ report_id }}/json">{{ t("web.download") }} JSON</a>
 </div>
-{% if fixables %}
-<details class="fold">
-  <summary>{{ t("web.fix_section", n=fixables|length) }}</summary>
-  <div class="body">
-    <p class="muted">{{ t("web.fix_section_text") }}</p>
-    <div class="rows">
-      {% for row in fixables %}
-      <div>
-        <span><span class="badge sev-{{ row.finding.severity }}">{{ t("severity." ~ row.finding.severity) }}</span></span>
-        <span class="grow">{{ row.finding.title }}{% if row.finding.fixed %} <span class="badge fixed">{{ t("ui.fixed") }}</span>{% endif %}</span>
-        <span class="act"><a class="button" href="../fix/{{ report_id }}/{{ row.finding.id }}">{{ t("web.fix_button_" ~ row.kind) }}</a></span>
-      </div>
-      {% endfor %}
-    </div>
-  </div>
-</details>
-{% endif %}
 {% if router_host %}
 <details class="fold"{{ " open" if router_error }}>
   <summary>{{ t("web.tr064") }}{% if has_tr064 %} ✓{% endif %}</summary>

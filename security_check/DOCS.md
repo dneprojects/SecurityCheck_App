@@ -8,7 +8,7 @@ Prüft eine Home-Assistant-Anlage auf typische Sicherheitslücken und erstellt e
 2. Unter **Einstellungen** die vier Fragen zur Anlage beantworten und den Umfang wählen. „unbekannt" ist erlaubt und wird vorsichtig bewertet. Die Angaben bleiben gespeichert.
 3. In der **Übersicht** auf **Prüfung starten** drücken. Dort steht vorher, was geprüft wird.
 4. Den Bericht ansehen, drucken oder als HTML und JSON herunterladen.
-5. Bei Bedarf über dem Bericht **Beheben** aufklappen und Befunde einzeln abarbeiten.
+5. Bei Bedarf in der Karte eines Befunds auf **Beheben** oder **Anleitung** drücken.
 
 Das Menü an der Seite:
 
@@ -63,7 +63,7 @@ Backups, Diagnosedaten und der Umfang der Anlage zählen nur im Gesamtwert. Jede
 
 ## Beheben
 
-Unter dem Bericht listet **Beheben** die Befunde, die sich in der App ändern oder mit einer Anleitung abarbeiten lassen. Jeder Befund hat eine eigene Seite mit Vorher und Nachher und den Folgen. Geändert wird erst nach dem Haken und **Jetzt ändern**. Einen Knopf für alles gibt es nicht.
+Befunde, die sich in der App ändern oder mit einer Anleitung abarbeiten lassen, haben in ihrer Karte den Knopf **Beheben** oder **Anleitung**. Jeder Befund hat eine eigene Seite mit Vorher und Nachher und den Folgen. Geändert wird erst nach dem Haken und **Jetzt ändern**. Einen Knopf für alles gibt es nicht.
 
 Die App ändert selbst:
 

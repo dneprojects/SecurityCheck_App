@@ -140,6 +140,9 @@ details.sec > .secbody > details > .body { padding: 10px 14px 12px; border-top: 
 details.finding { padding: 0; }
 details.finding > summary { align-items: baseline; }
 details.finding > summary h3 { margin: 0; flex: 1 1 auto; min-width: 0; }
+.act { margin: 12px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+a.btn { display: inline-flex; align-items: center; min-height: 32px; padding: 0 14px; border: 1px solid var(--accent); border-radius: 6px; background: var(--accent); color: #fff; font-weight: 600; text-decoration: none; }
+a.btn:hover { filter: brightness(.92); }
 footer { color: var(--muted); font-size: 13px; margin-top: 32px; }
 .muted { color: var(--muted); }
 
@@ -160,4 +163,5 @@ footer { color: var(--muted); font-size: 13px; margin-top: 32px; }
   .badge { color: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .sev-high, .sev-medium { color: #000; }
   .light { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .act { display: none; }
 }

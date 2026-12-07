@@ -167,8 +167,8 @@ class Store:
             self.path(report_id, kind).unlink(missing_ok=True)
         (self.dir / f"{report_id}.html").unlink(missing_ok=True)  # page stored by an older version
 
-    def html(self, report_id: str, texts: Texts) -> str:
-        return render_html(self.report(report_id), self.facts(report_id), texts)
+    def html(self, report_id: str, texts: Texts, actions: dict[str, dict[str, str]] | None = None) -> str:
+        return render_html(self.report(report_id), self.facts(report_id), texts, actions)
 
     def facts(self, report_id: str) -> dict[str, Any]:
         try:
@@ -250,7 +250,7 @@ async def refresh_rules(app: web.Application, *, force: bool = False) -> None:
         sc["rules"] = await asyncio.to_thread(load_rules, sc["data_dir"])
 
 
-_GO = re.compile(r"(critical|high|medium|low|info)(-(outside|inside))?")  # chip of the overview: where the report opens
+_GO = re.compile(r"(critical|high|medium|low|info)(-(outside|inside))?|F-\d{4}")  # where the report opens: chip of the overview or one finding
 
 
 def _router_message(texts: Texts, reason: str | None) -> str | None:
@@ -549,16 +549,19 @@ async def view(request: web.Request) -> web.Response:
         router_error=_router_message(sc["texts"], reason),
         router_detail=detail,
         go=request.query.get("go", "") if _GO.fullmatch(request.query.get("go", "")) else "",
-        fixables=_fixables(sc, sc["store"].report(report_id)),
     )
 
 
-async def _report_html(sc: dict[str, Any], report_id: str) -> str:
-    """The page of a stored report, built now. A report this version cannot draw gets a short note instead."""
+async def _report_html(sc: dict[str, Any], report_id: str, *, buttons: bool = False) -> str:
+    """The page of a stored report, built now. A report this version cannot draw gets a short note instead.
+
+    buttons: every finding the fix mode can help with gets a button to its page.
+    """
     if not sc["store"].exists(report_id):
         raise web.HTTPNotFound
     try:
-        return await asyncio.to_thread(sc["store"].html, report_id, sc["texts"])
+        actions = _actions(sc, report_id) if buttons else None
+        return await asyncio.to_thread(sc["store"].html, report_id, sc["texts"], actions)
     except web.HTTPException:
         raise
     except Exception:
@@ -568,8 +571,9 @@ async def _report_html(sc: dict[str, Any], report_id: str) -> str:
 
 
 async def report(request: web.Request) -> web.Response:
-    html = await _report_html(request.app[APP], request.match_info["report_id"])
-    if request.query.get("embed") == "1":
+    embed = request.query.get("embed") == "1"
+    html = await _report_html(request.app[APP], request.match_info["report_id"], buttons=embed)
+    if embed:
         html = html.replace("</head>", _EMBED_CSS + "</head>", 1)
     return web.Response(text=html, content_type="text/html")
 
@@ -633,17 +637,16 @@ def _pending(sc: dict[str, Any]) -> int:
     return sum(1 for entry in sc["fixlog"].entries() if entry.get("state") == "pending_confirm")
 
 
-def _fixables(sc: dict[str, Any], report_doc: dict[str, Any]) -> list[dict[str, Any]]:
-    """Findings of a report the fix mode can help with: 'auto' or 'guide'."""
-    rows = []
-    for item in report_doc["findings"]:
+def _actions(sc: dict[str, Any], report_id: str) -> dict[str, dict[str, str]]:
+    """Button for every finding the fix mode can help with: its own change or a step list."""
+    actions = {}
+    for item in sc["store"].report(report_id)["findings"]:
         if item["status"] != "finding":
             continue
         kind = "auto" if fixes.find(item) else "guide" if fixes.guide(item, sc["texts"], sc["rules"]) else None
         if kind:
-            rows.append({"finding": item, "kind": kind})
-    order = ("critical", "high", "medium", "low", "info")
-    return sorted(rows, key=lambda row: (order.index(row["finding"]["severity"]), row["finding"]["id"]))
+            actions[item["id"]] = {"href": f"../fix/{report_id}/{item['id']}", "label": sc["texts"].t(f"web.fix_button_{kind}")}
+    return actions
 
 
 def _finding(request: web.Request) -> tuple[str, dict[str, Any], dict[str, Any]]:

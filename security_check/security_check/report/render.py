@@ -70,7 +70,10 @@ def _merge_measures(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return list(merged.values())
 
 
-def render_html(report: dict[str, Any], facts: dict[str, Any], texts: Texts) -> str:
+def render_html(
+    report: dict[str, Any], facts: dict[str, Any], texts: Texts, actions: dict[str, dict[str, str]] | None = None
+) -> str:
+    """The report as one page. actions: finding id -> href and label of a button in its card (inside the app only)."""
     env = Environment(
         loader=PackageLoader("security_check", "report/templates"),
         autoescape=select_autoescape(default=True, default_for_string=True),
@@ -144,6 +147,7 @@ def render_html(report: dict[str, Any], facts: dict[str, Any], texts: Texts) -> 
         method_lines=method_lines,
         mappings=mappings,
         names=names,
+        actions=actions or {},
         fixed_count=sum(1 for f in open_all if f.get("fixed")),
         day=lambda iso: f"{iso[8:10]}.{iso[5:7]}.{iso[0:4]}",
         service=lambda key: texts.t(f"services.{key}") if texts.get(f"services.{key}") else key,

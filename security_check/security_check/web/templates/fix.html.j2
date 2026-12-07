@@ -1,7 +1,7 @@
 {% extends "base.html.j2" %}
 {% block content %}
 <div class="page-h"><svg class="ico"><use href="#i-fix"/></svg><h1>{{ t("web.fix_title") if fix else guide.title }}</h1></div>
-<div class="buttons"><a class="button" href="../../view/{{ report_id }}">{{ t("web.back") }}</a></div>
+<div class="buttons"><a class="button" href="../../view/{{ report_id }}?go={{ finding.id }}">{{ t("web.back") }}</a></div>
 <article class="card finding {{ finding.severity }}">
   <h3><span class="badge sev-{{ finding.severity }}">{{ t("severity." ~ finding.severity) }}</span> {{ finding.title }}<span class="cid">{{ finding.check_id }}</span>{% if finding.fixed %} <span class="badge fixed">{{ t("ui.fixed") }}</span>{% endif %}</h3>
   <dl class="facts">
