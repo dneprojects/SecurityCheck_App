@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.11
+
+- Anleitung „Entwickler-SSH abschalten“ beschreibt das Abschalten über den Zugang selbst. Der USB-Stick bleibt als Weg ohne Schlüssel.
+
 ## 0.6.10
 
 - Anleitung „Entwickler-SSH abschalten“ nennt den Weg ohne Neustart mit „ha os import“.

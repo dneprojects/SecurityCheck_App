@@ -1741,11 +1741,11 @@
     "FIX-ADD-02": {
       "title": "Entwickler-SSH abschalten",
       "steps": [
-        "Einen USB-Stick mit einer Partition namens CONFIG vorbereiten (FAT, ext4 oder NTFS). Im obersten Ordner darf keine Datei authorized_keys liegen.",
-        "Den Stick an das Gerät mit Home Assistant stecken.",
-        "In der Konsole von Home Assistant den Befehl „ha os import“ ausführen, zum Beispiel im Terminal der SSH-App. Ohne Konsole stattdessen das Gerät neu starten.",
-        "Der Import entfernt die hinterlegten Schlüssel und schaltet den Zugang auf Port 22222 ab.",
-        "Den Stick abziehen."
+        "Abschalten kann den Zugang, wer den Schlüssel dazu hat. Das ist in der Regel, wer die Anlage eingerichtet hat.",
+        "Von einem Rechner mit diesem Schlüssel anmelden: ssh root@ADRESSE -p 22222. ADRESSE ist die IP-Adresse von Home Assistant.",
+        "In der Sitzung die Schlüsseldatei löschen: rm -f /root/.ssh/authorized_keys",
+        "Den Dienst stoppen: systemctl stop dropbear. Die Verbindung bricht dabei ab.",
+        "Ohne Schlüssel: einen USB-Stick mit einer Partition namens CONFIG anstecken, auf der keine Datei authorized_keys liegt, und das Gerät neu starten."
       ]
     },
     "FIX-ADD-05": {
