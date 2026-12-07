@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from ..model.finding import Finding, shift
+from ..model.finding import Finding
 from . import Ctx, Entry, rule
 from .addons import _host_links, _port_label
 
@@ -108,12 +108,11 @@ def flat_network(ctx: Ctx) -> list[Finding]:
     others = [h for h in lan["hosts"] if not h["is_gateway"]]
     if len(others) < ctx.th["flat_network_hosts"]:
         return [ctx.ok("NET-04", n=len(others))]
-    steps = int(ctx.answer("shared_network") == "yes") + int(network["prefix"] < 24)
     return [
         ctx.finding(
             "NET-04",
             "flat",
-            shift("medium", steps),
+            "medium" if ctx.answer("shared_network") == "yes" else "low",  # guests in the same WLAN
             n=len(others),
             subnet=network["subnet"],
             shared=ctx.texts.t("ui." + ctx.answer("shared_network")),

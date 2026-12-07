@@ -110,7 +110,7 @@ def test_lan_and_router_rules(config, rules):
     assert _keys(findings, "LAN-03") == {
         "insecure": "high", "control": "high", "fieldbus": "medium", "mqtt": "high", "remote_desktop": "medium",
     }
-    assert _keys(findings, "NET-04") == {"flat": "medium"}
+    assert _keys(findings, "NET-04") == {"flat": "low"}
     assert _keys(findings, "NET-03") == {"forward_plain": "critical"}
     assert _keys(findings, "RTR-01") == {"ha_exposed": "critical", "sensitive": "high", "forward": "medium"}
     exposed = next(f for f in findings if f.check_id == "RTR-01" and f.key == "ha_exposed")
@@ -130,7 +130,7 @@ def test_context_raises_severity(config, rules):
     assert _keys(findings, "LAN-02")["sensitive"] == "critical"
     assert _keys(findings, "LAN-03")["control"] == "critical"
     assert _keys(findings, "LAN-03")["fieldbus"] == "high"
-    assert _keys(findings, "NET-04") == {"flat": "critical"}
+    assert _keys(findings, "NET-04") == {"flat": "medium"}  # guests in the WLAN; the size of the network does not count
 
 
 def test_quiet_network_and_router_states(config, rules):

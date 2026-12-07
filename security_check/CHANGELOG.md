@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.9
+
+- „Alle Geräte in einem Netz“ zählt mit Gästen im selben WLAN als mittel, sonst als niedrig.
+
 ## 0.6.8
 
 - Geräte in Befunden aus dem Heimnetz lassen sich in der Anleitung als unproblematisch anhaken. Angehakte Einträge zählen nicht und stehen im Bericht unter „Zählt nicht“.
