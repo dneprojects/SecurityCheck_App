@@ -2,7 +2,7 @@
 # https://developers.home-assistant.io/docs/apps/configuration
 name: "Habitron Security Check"
 description: "Prüft Home Assistant, Apps und auf Wunsch das Heimnetz. Alles bleibt lokal, geändert wird nur nach Bestätigung."
-version: "0.6.9"
+version: "0.6.10"
 slug: "security_check"
 url: "https://github.com/dneprojects/SecurityCheck_App"
 arch:

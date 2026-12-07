@@ -1742,8 +1742,9 @@
       "title": "Entwickler-SSH abschalten",
       "steps": [
         "Einen USB-Stick mit einer Partition namens CONFIG vorbereiten (FAT, ext4 oder NTFS). Im obersten Ordner darf keine Datei authorized_keys liegen.",
-        "Den Stick an das Gerät mit Home Assistant stecken und das Gerät neu starten.",
-        "Beim Start entfernt das Betriebssystem die hinterlegten Schlüssel und schaltet den Zugang auf Port 22222 ab.",
+        "Den Stick an das Gerät mit Home Assistant stecken.",
+        "In der Konsole von Home Assistant den Befehl „ha os import“ ausführen, zum Beispiel im Terminal der SSH-App. Ohne Konsole stattdessen das Gerät neu starten.",
+        "Der Import entfernt die hinterlegten Schlüssel und schaltet den Zugang auf Port 22222 ab.",
         "Den Stick abziehen."
       ]
     },

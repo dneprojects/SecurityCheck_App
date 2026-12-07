@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.10
+
+- Anleitung „Entwickler-SSH abschalten“ nennt den Weg ohne Neustart mit „ha os import“.
+
 ## 0.6.9
 
 - „Alle Geräte in einem Netz“ zählt mit Gästen im selben WLAN als mittel, sonst als niedrig.
