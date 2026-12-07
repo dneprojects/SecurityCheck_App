@@ -30,7 +30,7 @@ from ..i18n import Texts
 from ..redact import RedactFilter, redact
 from ..report.render import render_html
 from .. import updater
-from ..rules import load_rules
+from ..rules import entry_tokens, load_rules
 from ..rules import run as run_rules
 from ..scan import ScanOptions, add_tr064, evaluate, run_scan
 from .vault import RouterLogin
@@ -84,6 +84,7 @@ details.sec .card.finding { border-left-width: 5px; }
 .badge { color: #fff; } .sev-high, .sev-medium { color: #26272a; }
 }</style>"""
 SCOPE_KEYS = ("lan", "router", "anonymize")
+MARKABLE = ("LAN-02", "LAN-03", "LAN-05")  # findings whose devices the user can mark as harmless
 
 
 def _created(report_id: str) -> str:
@@ -114,6 +115,32 @@ class Settings:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         doc = {"answers": answers, "scope": {key: bool(scope.get(key)) for key in SCOPE_KEYS}}
         self.path.write_text(json.dumps(doc, ensure_ascii=False, indent=2), encoding="utf-8", newline="\n")
+
+
+class Accepted:
+    """accepted.json in the data folder: entries of findings the user marked as harmless."""
+
+    def __init__(self, data_dir: Path) -> None:
+        self.path = data_dir / "accepted.json"
+
+    def entries(self) -> list[dict[str, str]]:
+        try:
+            doc = json.loads(self.path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return []
+        rows = doc.get("entries") if isinstance(doc, dict) else None
+        return [row for row in rows or [] if isinstance(row, dict) and isinstance(row.get("id"), str)]
+
+    def tokens(self) -> list[str]:
+        return sorted({row["id"] for row in self.entries()})
+
+    def change(self, add: dict[str, str], remove: set[str], now: datetime) -> None:
+        """add: token -> label of its entry."""
+        rows = [row for row in self.entries() if row["id"] not in remove and row["id"] not in add]
+        rows += [{"id": token, "label": label, "since": now.isoformat(timespec="seconds")} for token, label in add.items()]
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        text = json.dumps({"entries": sorted(rows, key=lambda row: row["id"])}, ensure_ascii=False, indent=2)
+        self.path.write_text(text, encoding="utf-8", newline="\n")
 
 
 class Store:
@@ -490,6 +517,7 @@ async def start_scan(request: web.Request) -> web.Response:
         lan=in_addon and settings["scope"]["lan"],
         router=in_addon and settings["scope"]["router"],
         online=bool(sc["read_options"]().get("online_checks")),
+        accepted=await asyncio.to_thread(sc["accepted"].tokens),
     )
     if options.router:
         options.router_login = await asyncio.to_thread(sc["router_login"].load)
@@ -619,6 +647,12 @@ async def router_step(request: web.Request) -> web.Response:
         raise web.HTTPSeeOther(back) from None
     sc["router_errors"] = {}
     add_tr064(facts, data)
+    await _evaluate_again(sc, report_id, facts)
+    raise web.HTTPSeeOther(f"{back}?msg=tr064_done")
+
+
+async def _evaluate_again(sc: dict[str, Any], report_id: str, facts: dict[str, Any]) -> dict[str, Any]:
+    """Judge changed facts of a stored report anew and store both."""
     now = datetime.fromisoformat(facts["scan_id"])
     marks = {(f["check_id"], f["key"], f["title"]): f["fixed"] for f in sc["store"].report(report_id)["findings"] if f.get("fixed")}
     _, report_doc, _ = await asyncio.to_thread(evaluate, facts, sc["rules"], sc["texts"], now)
@@ -626,7 +660,7 @@ async def router_step(request: web.Request) -> web.Response:
         if (item["check_id"], item["key"], item["title"]) in marks:
             item["fixed"] = marks[(item["check_id"], item["key"], item["title"])]
     await asyncio.to_thread(sc["store"].save, report_id, report_doc, facts)
-    raise web.HTTPSeeOther(f"{back}?msg=tr064_done")
+    return report_doc
 
 
 # ---------------------------------------------------------------- fix mode
@@ -713,7 +747,40 @@ async def fix_page(request: web.Request) -> web.Response:
         plan=plan,
         reason=reason,
         guide=guide,
+        # a report of an older version lists the devices without the marks
+        needs_scan=item["check_id"] in MARKABLE and "entries" not in item,
     )
+
+
+async def accept(request: web.Request) -> web.Response:
+    """Mark entries of a finding as harmless or take the mark away. The report is judged anew at once."""
+    sc = request.app[APP]
+    report_id, _, item = _finding(request)
+    entries = item.get("entries") or []
+    if not entries:
+        raise web.HTTPNotFound
+    form = await request.post()
+    ticked = {str(value) for value in form.getall("entry", [])}
+    add: dict[str, str] = {}
+    remove: set[str] = set()
+    for entry in entries:  # only what the stored finding lists
+        for token in entry_tokens(str(entry["id"])):
+            if entry["id"] in ticked:
+                add[token] = str(entry["label"])
+            else:
+                remove.add(token)
+    remove -= set(add)
+    await asyncio.to_thread(sc["accepted"].change, add, remove, datetime.now().astimezone())
+    facts = sc["store"].facts(report_id)
+    facts["accepted"] = sorted((set(facts.get("accepted") or []) - remove) | set(add))
+    report_doc = await _evaluate_again(sc, report_id, facts)
+    same = next(
+        (f for f in report_doc["findings"] if f["status"] == "finding" and (f["check_id"], f["key"]) == (item["check_id"], item["key"])),
+        None,
+    )
+    if same is None:
+        raise web.HTTPSeeOther(f"../../view/{report_id}?msg=accept_saved")
+    raise web.HTTPSeeOther(f"../../fix/{report_id}/{same['id']}?msg=accept_saved")
 
 
 async def fix_apply(request: web.Request) -> web.Response:
@@ -851,6 +918,7 @@ def create_app(
         "data_dir": data_dir,
         "store": Store(data_dir / "reports"),
         "settings": Settings(data_dir),
+        "accepted": Accepted(data_dir),
         "state": ScanState(),
         "rules": load_rules(data_dir),
         "read_options": options_reader,
@@ -891,6 +959,7 @@ def create_app(
             web.get("/fix/{report_id}/{finding_id}", fix_page),
             web.post("/fix/{report_id}/{finding_id}", fix_apply),
             web.post("/recheck/{report_id}/{finding_id}", fix_recheck),
+            web.post("/accept/{report_id}/{finding_id}", accept),
             web.get("/fixes", fix_log),
             web.post("/undo/{entry_id}", fix_undo),
             web.post("/confirm/{entry_id}", fix_confirm),

@@ -11,7 +11,7 @@ from typing import Any
 
 from ..i18n import Texts
 from ..const import SEVERITIES
-from ..model.finding import Finding
+from ..model.finding import Finding, worst
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -74,6 +74,23 @@ def device_kind(info: dict[str, list[str]] | None) -> str | None:
     if "camera" in entities:
         return "camera"
     return "media" if entities & _MEDIA_ENTITIES else None
+
+
+@dataclass
+class Entry:
+    """One device in a finding. The user can mark it as harmless."""
+
+    ip: str
+    ports: list[int]
+    label: str
+    severity: str
+    link: dict[str, str] | None = None
+
+
+def entry_tokens(entry_id: str) -> list[str]:
+    """One token per port: check.variant:address:port. An entry is marked when all of its tokens are."""
+    head, _, ports = entry_id.rpartition(":")
+    return [f"{head}:{port}" for port in ports.split("/") if port]
 
 
 @dataclass
@@ -148,6 +165,41 @@ class Ctx:
             affected=affected or [],
             links=pages,
         )
+
+    def is_accepted(self, check_id: str, key: str, entry: Entry) -> bool:
+        marked = set(self.facts.get("accepted") or [])
+        return all(token in marked for token in entry_tokens(self._entry_id(check_id, key, entry)))
+
+    @staticmethod
+    def _entry_id(check_id: str, key: str, entry: Entry) -> str:
+        return f"{check_id}.{key}:{entry.ip}:{'/'.join(str(port) for port in entry.ports)}"
+
+    def listed(self, check_id: str, key: str, entries: list[Entry], **params: Any) -> Finding:
+        """Finding over single devices. Marked entries do not count; with all of them marked it is a note."""
+        marks = [self.is_accepted(check_id, key, entry) for entry in entries]
+        active = [entry for entry, marked in zip(entries, marks) if not marked]
+        finding = self.finding(
+            check_id,
+            key,
+            worst([entry.severity for entry in active]),
+            affected=[entry.label for entry in active],
+            links=[entry.link for entry in active],
+            n=len(active),
+            **params,
+        )
+        finding.accepted = [entry.label for entry, marked in zip(entries, marks) if marked]
+        finding.entries = [
+            {
+                "id": self._entry_id(check_id, key, entry),
+                "label": entry.label,
+                "accepted": marked,
+                **({"href": entry.link["href"]} if entry.link else {}),
+            }
+            for entry, marked in zip(entries, marks)
+        ]
+        if not active:
+            finding.evidence = self.texts.t("ui.all_accepted")
+        return finding
 
     def table_finding(self, check_id: str, key: str, severity: str, **fields: Any) -> Finding:
         """Finding whose texts come from a table entry instead of the text file."""

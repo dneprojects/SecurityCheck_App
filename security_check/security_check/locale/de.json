@@ -176,7 +176,10 @@
     "light_grey_text": "Kein Befund, aber nicht alles geprüft",
     "kind_media": "Unterhaltungsgerät",
     "kind_building": "Haustechnik",
-    "kind_camera": "Kamera"
+    "kind_camera": "Kamera",
+    "accepted": "Zählt nicht",
+    "all_accepted": "Alle Einträge sind als unproblematisch markiert.",
+    "accepted_note": "Als unproblematisch markiert und nicht gezählt: {n}."
   },
   "severity": {
     "critical": "Kritisch",
@@ -1490,7 +1493,12 @@
     "err_http": "Der Router hat die Abfrage mit einem Fehler beantwortet (HTTP {code}).",
     "err_detail": "Technische Angabe: {detail}",
     "open_router": "Router öffnen",
-    "open_device": "Öffnen: {name}"
+    "open_device": "Öffnen: {name}",
+    "accept_title": "Als unproblematisch markieren",
+    "accept_text": "Angehakte Einträge zählen nicht mehr. Der Bericht führt sie unter „Zählt nicht“ weiter auf. Ohne Haken zählen sie wieder.",
+    "accept_save": "Speichern",
+    "accept_saved": "Gespeichert. Der Bericht ist neu bewertet.",
+    "accept_needs_scan": "Einzelne Geräte lassen sich nach einer neuen Prüfung als unproblematisch markieren."
   },
   "fixes": {
     "reasons": {
@@ -2030,6 +2038,14 @@
         {
           "kind": "router"
         }
+      ]
+    },
+    "FIX-LAN-03": {
+      "title": "Offenen Dienst am Gerät schließen",
+      "steps": [
+        "Am Gerät nachsehen, ob der genannte Dienst gebraucht wird.",
+        "Wird er nicht gebraucht, den Dienst in den Einstellungen des Geräts abschalten.",
+        "Wird er gebraucht, den Zugriff am Gerät auf einzelne Adressen begrenzen oder das Gerät in ein eigenes Netz legen."
       ]
     }
   }

@@ -7,6 +7,7 @@
   <dl class="facts">
     <dt>{{ t("ui.evidence") }}</dt><dd>{{ finding.evidence }}</dd>
     {% if finding.affected %}<dt>{{ t("ui.affected") }}</dt><dd>{{ finding.affected|join(", ") }}</dd>{% endif %}
+    {% if finding.accepted %}<dt>{{ t("ui.accepted") }}</dt><dd>{{ finding.accepted|join(", ") }}</dd>{% endif %}
     <dt>{{ t("ui.recommendation") }}</dt><dd class="do">{{ finding.recommendation }}</dd>
   </dl>
 </article>
@@ -60,6 +61,31 @@
   <p class="buttons">{% for link in guide.links %}<a class="button" href="{{ link.href }}" target="{{ link.target }}" rel="noopener noreferrer">{{ link.label }}</a>{% endfor %}</p>
   {% endif %}
 </div>
+{% if finding.entries %}
+<form method="post" action="../../accept/{{ report_id }}/{{ finding.id }}">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div class="pcard form">
+    <h2>{{ t("web.accept_title") }}</h2>
+    <p>{{ t("web.accept_text") }}</p>
+    <div class="tablewrap">
+    <table>
+      <tbody>
+      {% for entry in finding.entries %}
+      <tr>
+        <td><input type="checkbox" name="entry" value="{{ entry.id }}" id="e-{{ loop.index }}"{{ " checked" if entry.accepted }}></td>
+        <td><label for="e-{{ loop.index }}">{{ entry.label }}</label></td>
+        <td>{% if entry.href and (entry.href.startswith("http://") or entry.href.startswith("https://")) %}<a class="button" href="{{ entry.href }}" target="_blank" rel="noopener noreferrer">{{ t("web.open") }}</a>{% endif %}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    <p class="buttons"><button type="submit" class="primary">{{ t("web.accept_save") }}</button></p>
+  </div>
+</form>
+{% elif needs_scan %}
+<p class="muted">{{ t("web.accept_needs_scan") }}</p>
+{% endif %}
 {% if guide.recheck %}
 <form method="post" action="../../recheck/{{ report_id }}/{{ finding.id }}">
   <input type="hidden" name="csrf" value="{{ csrf }}">

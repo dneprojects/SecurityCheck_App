@@ -23,6 +23,8 @@ class Finding:
     ha_path: str | None = None
     references: list[str] = field(default_factory=list)
     links: list[dict[str, str]] = field(default_factory=list)  # label, href: pages of the affected devices
+    accepted: list[str] = field(default_factory=list)  # entries the user marked as harmless; they do not count
+    entries: list[dict[str, Any]] = field(default_factory=list)  # id, label, accepted, href: what the user can mark
     # filled by the runner from the catalog
     id: str = ""
     group: str = ""

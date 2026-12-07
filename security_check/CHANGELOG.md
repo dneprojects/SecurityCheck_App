@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.8
+
+- Geräte in Befunden aus dem Heimnetz lassen sich in der Anleitung als unproblematisch anhaken. Angehakte Einträge zählen nicht und stehen im Bericht unter „Zählt nicht“.
+- In diesen Anleitungen hat jedes Gerät eine eigene Zeile mit dem Knopf „Öffnen“.
+- Neue Anleitung für offene Dienste an Geräten im Heimnetz.
+
 ## 0.6.7
 
 - Befund-Karten haben den Knopf „Beheben“ oder „Anleitung“. Die Liste über dem Bericht entfällt.

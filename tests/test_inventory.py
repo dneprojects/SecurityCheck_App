@@ -322,6 +322,10 @@ def test_factory_password_hints(config, table_rules):
     findings = [f for f in run(facts, table_rules, Texts("de"), NOW) if f.check_id == "LAN-05"]
     assert [(f.key, f.severity) for f in findings] == [("hint", "info")]
     assert findings[0].affected == ["192.168.1.31 (Werkskonto bekannt)", "192.168.1.33 (Werkskonto bekannt)"]  # once per device
+    facts["accepted"] = ["LAN-05.hint:192.168.1.31:80"]
+    marked = next(f for f in run(facts, table_rules, Texts("de"), NOW) if f.check_id == "LAN-05")
+    assert marked.affected == ["192.168.1.33 (Werkskonto bekannt)"] and marked.accepted == ["192.168.1.31 (Werkskonto bekannt)"]
+    del facts["accepted"]
     assert default_password_hint(TABLES["defaults"][1], "My NAS", "nginx/1.2") is True
     assert default_password_hint(TABLES["defaults"][1], "My NAS", None) is False  # both patterns must match
     facts["lan"]["hosts"] = [h for h in facts["lan"]["hosts"] if h["ip"] not in ("192.168.1.31", "192.168.1.33")]

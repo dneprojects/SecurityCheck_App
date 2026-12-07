@@ -91,6 +91,14 @@ Für die meisten übrigen Befunde gibt es eine Anleitung mit den Schritten und K
 
 Die Knöpfe zu Router und Geräten fehlen, wenn die Namen im Bericht gekürzt sind. Die Menüs des Routers sind für die Fritz!Box beschrieben. Betrifft ein Befund nur Dateien oder Einstellungen von Home Assistant, sieht **Erneut prüfen** sofort nach, ob er weg ist. Sonst zeigt es die nächste Prüfung.
 
+Befunde aus dem Heimnetz listen einzelne Geräte auf: Weboberflächen ohne Anmeldung, offene Dienste und Geräte mit bekanntem Werkspasswort. In der Anleitung hat jedes Gerät eine Zeile mit einem Haken. Damit lässt sich ein Eintrag als unproblematisch markieren, zum Beispiel eine Website, die jeder sehen darf.
+
+- Angehakte Einträge zählen nicht mehr für Punktzahl und Ampel. Der Bericht wird nach **Speichern** sofort neu bewertet.
+- Der Bericht führt sie unter „Zählt nicht“ weiter auf. Sind alle Einträge eines Befunds angehakt, steht er nur noch bei den Hinweisen.
+- Ohne Haken zählt ein Eintrag wieder.
+- Ein Haken gilt für die Adresse und die Ports, an denen er gesetzt wurde, und bleibt für weitere Prüfungen bestehen. Antwortet das Gerät auf einem weiteren Port oder unter einer anderen Adresse, zählt es wieder.
+- Berichte aus Versionen vor 0.6.8 bieten die Haken nach einer neuen Prüfung.
+
 Die Seite **Änderungen** zeigt, was die App geändert hat, und bietet die Rücknahme an. Passwörter und Schlüssel stehen dort nie. Im Bericht tragen erledigte Befunde den Vermerk „behoben am“. Die Punktzahl ändert sich erst mit einer neuen Prüfung.
 
 Die App schreibt nie in Dateien von Home Assistant. Sie nutzt die Schnittstellen von Home Assistant und Supervisor, so wie die Oberfläche selbst.
@@ -101,6 +109,7 @@ Die App schreibt nie in Dateien von Home Assistant. Sie nutzt die Schnittstellen
 - Die beiden Online-Optionen sind aus. Was sie senden, steht unter Einstellungen.
 - Kennwörter, Token und Schlüssel werden nicht in den Bericht übernommen. Festgehalten wird nur, ob ein Kennwort gesetzt ist.
 - Die App speichert ein einziges Kennwort: das des Routers, und nur, wenn es unter Einstellungen eingetragen wurde. Es liegt verschlüsselt vor und steht nie in Berichten oder im Protokoll.
+- Die Haken für unproblematische Geräte liegen im Datenordner der App in `accepted.json`.
 - Berichte liegen als JSON im Datenordner der App unter `reports`. Die Ansicht und der HTML-Download werden daraus bei jedem Aufruf neu aufgebaut. Sie beschreiben den Aufbau der Anlage und sollten nicht öffentlich geteilt werden.
 
 ## Rechte der App

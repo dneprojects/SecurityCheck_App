@@ -7,7 +7,7 @@ from typing import Any
 
 from ..model.finding import Finding, shift
 from ..tables import default_password_hint, device_matches, fixed_versions, judge_device, older, parse_device_version
-from . import Ctx, rule
+from . import Ctx, Entry, rule
 
 
 def _device_label(device: dict[str, Any]) -> str:
@@ -76,8 +76,7 @@ def default_password_hints(ctx: Ctx) -> list[Finding]:
     entries = ctx.rules["tables"]["defaults"]
     if not entries:
         return [ctx.not_checked("LAN-05", "table_empty")]
-    hits: dict[str, list[str]] = {}
-    links: list[dict[str, str] | None] = []
+    hits: dict[str, list[Entry]] = {}
     pages = 0
     for host in ctx.facts["lan"]["hosts"]:
         seen: set[str] = set()
@@ -89,12 +88,20 @@ def default_password_hints(ctx: Ctx) -> list[Finding]:
             for entry in entries:
                 if entry["device_de"] not in seen and default_password_hint(entry, http["title"], http["server"]):
                     seen.add(entry["device_de"])
-                    hits.setdefault(entry["device_de"], []).append(ctx.label(host["ip"], None, entry["note_de"]))
-                    links.append(ctx.link(host["ip"], port["port"]))
+                    hits.setdefault(entry["device_de"], []).append(
+                        Entry(
+                            host["ip"],
+                            [port["port"]],
+                            ctx.label(host["ip"], None, entry["note_de"]),
+                            "info",
+                            ctx.link(host["ip"], port["port"]),
+                        )
+                    )
     if not hits:
         return [ctx.ok("LAN-05", n=pages)]
-    affected = [label for labels in hits.values() for label in labels]
-    return [ctx.finding("LAN-05", "hint", "info", affected=affected, links=links, n=len(affected), kinds=", ".join(sorted(hits)))]
+    open_kinds = sorted(kind for kind, items in hits.items() if not all(ctx.is_accepted("LAN-05", "hint", e) for e in items))
+    entries = [item for items in hits.values() for item in items]
+    return [ctx.listed("LAN-05", "hint", entries, kinds=", ".join(open_kinds or sorted(hits)))]
 
 
 def _router_candidates(ctx: Ctx) -> list[dict[str, Any]]:

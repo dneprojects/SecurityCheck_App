@@ -115,6 +115,21 @@
             "properties": {"label": {"type": "string"}, "href": {"type": "string", "pattern": "^https?://"}}
           }
         },
+        "accepted": {"type": "array", "items": {"type": "string"}},
+        "entries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "label", "accepted"],
+            "additionalProperties": false,
+            "properties": {
+              "id": {"type": "string"},
+              "label": {"type": "string"},
+              "accepted": {"type": "boolean"},
+              "href": {"type": "string", "pattern": "^https?://"}
+            }
+          }
+        },
         "group": {"type": "string"},
         "side": {"enum": ["", "outside", "inside"]},
         "effort": {"enum": ["sofort", "woche", "quartal"]},

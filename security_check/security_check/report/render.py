@@ -149,6 +149,7 @@ def render_html(
         names=names,
         actions=actions or {},
         fixed_count=sum(1 for f in open_all if f.get("fixed")),
+        accepted_count=sum(len(f.get("accepted") or []) for f in open_all),
         day=lambda iso: f"{iso[8:10]}.{iso[5:7]}.{iso[0:4]}",
         service=lambda key: texts.t(f"services.{key}") if texts.get(f"services.{key}") else key,
     )

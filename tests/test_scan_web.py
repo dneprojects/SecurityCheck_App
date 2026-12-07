@@ -31,6 +31,7 @@ from security_check.collectors.supervisor import SupervisorClient
 from security_check.i18n import Texts
 from security_check.rules import run
 from security_check.scan import ScanOptions, add_tr064, evaluate, run_scan
+from security_check.scoring import deduction
 from security_check.web.app import APP, Store, create_app
 
 NEIGHBOUR = "127.0.0.2"
@@ -632,14 +633,16 @@ def test_guides_name_the_router_and_the_devices(config, rules):
     assert router["title"] == "Portfreigaben am Router löschen" and router["recheck"] is False
     assert router["links"] == [{"href": "http://192.168.1.1", "label": "Router öffnen", "target": "_blank"}]
     device = guide("LAN-02", "sensitive")
-    assert device["links"] == [{"href": "http://192.168.1.30", "label": "Öffnen: 192.168.1.30:80", "target": "_blank"}]
+    assert device["links"] == []  # every device has its own line with the link
+    old = {key: value for key, value in next(f for f in findings if f["check_id"] == "LAN-02").items() if key != "entries"}
+    assert fixes.guide(old, texts, rules, facts)["links"] == [{"href": "http://192.168.1.30", "label": "Öffnen: 192.168.1.30:80", "target": "_blank"}]
     # pages of Home Assistant open in its own window; checks on files can be repeated at once
     yaml = guide("CFG-03")
     assert yaml["links"] == [{"href": "/config/tools/yaml", "label": "Konfiguration prüfen", "target": "_top"}] and yaml["recheck"] is True
     # without the facts of the report a guide names no router
     assert fixes.guide(next(f for f in findings if f["check_id"] == "RTR-01"), texts, rules)["links"] == []
     # a link from a changed report file is used only as a web address
-    forged = {**next(f for f in findings if f["check_id"] == "LAN-02"), "links": [{"label": "x", "href": "javascript:alert(1)"}]}
+    forged = {**old, "links": [{"label": "x", "href": "javascript:alert(1)"}]}
     assert fixes.guide(forged, texts, rules, facts)["links"] == []
 
 
@@ -667,8 +670,131 @@ def test_every_guide_fits_the_catalog(rules):
         key = next(k for k, v in variants[check_id].items() if isinstance(v, dict) and k in node.get("keys", [k]))
         item = {"check_id": check_id, "status": "finding", "key": key, "links": []}
         assert fixes.guide(item, texts, rules)["title"] == target["title"]
-    assert guides == 33
+    assert guides == 34
     # variants a guide leaves out get no button
     assert fixes.guide({"check_id": "ADD-05", "status": "finding", "key": "host_network"}, texts, rules) is None
     assert fixes.guide({"check_id": "NET-03", "status": "finding", "key": "http_external"}, texts, rules) is None
     assert fixes.guide({"check_id": "NET-03", "status": "finding", "key": "forward_plain"}, texts, rules)["steps"][1].startswith("An der Fritz!Box")
+
+
+def _lan(findings, check_id, key):
+    return next(f for f in findings if f.check_id == check_id and f.key == key)
+
+
+def test_marked_devices_do_not_count(config, rules):
+    texts = Texts("de")
+    facts = _network_facts(config, rules)
+    base_findings, base, _ = evaluate(facts, rules, texts, NOW)
+    plain = _lan(base_findings, "LAN-02", "open")
+    assert plain.accepted == [] and [e["id"] for e in plain.entries] == ["LAN-02.open:192.168.1.31:80", "LAN-02.open:192.168.1.33:80/443"]
+    assert plain.entries[0] == {"id": "LAN-02.open:192.168.1.31:80", "label": "192.168.1.31:80 (Drucker)", "accepted": False, "href": "http://192.168.1.31"}
+
+    # a mark covers the ports it was set for: a page on a further port counts again
+    facts["accepted"] = ["LAN-02.open:192.168.1.31:80", "LAN-02.open:192.168.1.31:443", "LAN-02.open:192.168.1.33:80"]
+    jsonschema.validate(facts, _schema("facts.schema.json"))
+    findings, report, _ = evaluate(facts, rules, texts, NOW)
+    jsonschema.validate(report, _schema("report.schema.json"))
+    plain = _lan(findings, "LAN-02", "open")
+    assert plain.severity == "medium" and plain.affected == ["192.168.1.33:80/443 (Drucker)"]
+    assert plain.accepted == ["192.168.1.31:80 (Drucker)"] and [e["accepted"] for e in plain.entries] == [True, False]
+    assert [link["href"] for link in plain.links] == ["http://192.168.1.33"]
+    assert report["summary"]["score"] == base["summary"]["score"]  # one device is left, the finding stays
+    assert [f.id for f in findings] == [f.id for f in base_findings]
+
+    # all devices marked: a note that names them, no points lost
+    facts["accepted"].append("LAN-02.open:192.168.1.33:443")
+    findings, report, html = evaluate(facts, rules, texts, NOW)
+    plain = _lan(findings, "LAN-02", "open")
+    assert (plain.severity, plain.weight, plain.affected) == ("info", 0, []) and len(plain.accepted) == 2
+    assert plain.evidence == "Alle Einträge sind als unproblematisch markiert."
+    assert report["summary"]["counts"]["medium"] == base["summary"]["counts"]["medium"] - 1
+    assert report["summary"]["findings"] == base["summary"]["findings"] - 1
+    lost = lambda items: deduction([f for f in items if f.status == "finding"], rules["score_budgets"])  # noqa: E731
+    assert lost([f for f in findings if f.check_id == "LAN-02"]) == lost([f for f in base_findings if f.check_id == "LAN-02"]) - 3
+    assert "<dt>Zählt nicht</dt><dd>192.168.1.31:80 (Drucker), 192.168.1.33:80/443 (Drucker)</dd>" in html
+    assert "Als unproblematisch markiert und nicht gezählt: 2." in html
+
+    # a mark belongs to its variant and to its check
+    facts["accepted"] = ["LAN-02.open:192.168.1.30:80", "LAN-03.insecure:192.168.1.30:9999"]
+    findings = run(facts, rules, texts, NOW)
+    assert _lan(findings, "LAN-02", "sensitive").accepted == [] and _lan(findings, "LAN-03", "control").accepted == []
+
+    # the rating follows the devices that are left
+    tv = {"domains": ["samsungtv"], "entities": ["media_player"]}
+    facts["lan"]["hosts"].append(_lan_host("192.168.1.50", [(23, {})], **tv))
+    assert _lan(run(facts, rules, texts, NOW), "LAN-03", "insecure").severity == "high"
+    facts["accepted"] = ["LAN-03.insecure:192.168.1.20:23", "LAN-03.mqtt:192.168.1.32:1883"]
+    findings = run(facts, rules, texts, NOW)
+    telnet = _lan(findings, "LAN-03", "insecure")
+    assert telnet.severity == "low" and telnet.accepted == ["192.168.1.20:23 · nas (Telnet)"] and len(telnet.affected) == 1
+    assert _lan(findings, "LAN-03", "mqtt").severity == "info" and "href" not in telnet.entries[0]
+
+
+def test_ui_marks_devices_as_harmless(config, rules, tmp_path):
+    seen: list[list[str]] = []
+
+    async def go():
+        app = create_app(config, tmp_path / "data", dev=True, options_hook=lambda options: seen.append(list(options.accepted)))
+        sc = app[APP]
+        facts = _network_facts(config, rules)
+        _, doc, _ = evaluate(facts, sc["rules"], sc["texts"], NOW)
+        report_id = "20261207-101500"
+        sc["store"].save(report_id, doc, facts)
+        plain = next(f for f in doc["findings"] if f["check_id"] == "LAN-02" and f["key"] == "open")
+        url = f"/fix/{report_id}/{plain['id']}"
+        async with TestClient(TestServer(app)) as client:
+            async def stored():
+                data = json.loads(await (await client.get(f"/download/{report_id}/json")).text())
+                return data, next(f for f in data["findings"] if f["check_id"] == "LAN-02" and f["key"] == "open")
+
+            page = await (await client.get(url)).text()
+            assert "Als unproblematisch markieren" in page and page.count('name="entry"') == 2 and " checked" not in page
+            assert 'href="http://192.168.1.31" target="_blank"' in page and "Öffnen: " not in page
+
+            first, second = (entry["id"] for entry in plain["entries"])
+            form = {"csrf": _csrf(page), "entry": [first, "LAN-02.sensitive:192.168.1.30:80", "x"]}
+            saved = await client.post(f"/accept/{report_id}/{plain['id']}", data=form, allow_redirects=False)
+            assert saved.headers["Location"] == f"../../fix/{report_id}/{plain['id']}?msg=accept_saved"
+            data, item = await stored()
+            assert item["accepted"] == ["192.168.1.31:80 (Drucker)"] and item["severity"] == "medium"
+            marks = json.loads((tmp_path / "data" / "accepted.json").read_text(encoding="utf-8"))["entries"]
+            assert [(row["id"], row["label"]) for row in marks] == [("LAN-02.open:192.168.1.31:80", "192.168.1.31:80 (Drucker)")]
+            page = await (await client.get(url)).text()
+            assert page.count(" checked") == 1 and "<dt>Zählt nicht</dt>" in page and "Gespeichert" not in page
+            assert "Gespeichert" in await (await client.get(url + "?msg=accept_saved")).text()
+
+            await client.post(f"/accept/{report_id}/{plain['id']}", data={"csrf": _csrf(page), "entry": [first, second]}, allow_redirects=False)
+            data, item = await stored()
+            assert item["severity"] == "info" and item["affected"] == []
+            assert data["summary"]["counts"]["medium"] == doc["summary"]["counts"]["medium"] - 1
+            report_page = await (await client.get(f"/report/{report_id}?embed=1")).text()
+            assert "<dt>Zählt nicht</dt>" in report_page and f'href="../fix/{report_id}/{plain["id"]}"' in report_page
+
+            # the next run starts with the marks
+            await client.post("/scan", data={"csrf": _csrf(page)}, allow_redirects=False)
+            await _wait_done(client)
+            assert seen == [["LAN-02.open:192.168.1.31:80", "LAN-02.open:192.168.1.33:443", "LAN-02.open:192.168.1.33:80"]]
+
+            # without the ticks the devices count again
+            back = await client.post(f"/accept/{report_id}/{plain['id']}", data={"csrf": _csrf(page)}, allow_redirects=False)
+            assert back.status == 303
+            data, item = await stored()
+            assert item["severity"] == "medium" and item["accepted"] == [] and data["summary"] == doc["summary"]
+            assert json.loads((tmp_path / "data" / "accepted.json").read_text(encoding="utf-8"))["entries"] == []
+
+            # services without a page can be marked too; a report of an older version asks for a new run
+            control = next(f for f in doc["findings"] if f["check_id"] == "LAN-03" and f["key"] == "control")
+            page = await (await client.get(f"/fix/{report_id}/{control['id']}")).text()
+            assert "Offenen Dienst am Gerät schließen" in page and page.count('name="entry"') == 3
+            for item in data["findings"]:
+                item.pop("entries", None)
+                item.pop("accepted", None)
+            (tmp_path / "data" / "reports" / f"{report_id}.json").write_text(json.dumps(data), encoding="utf-8")
+            page = await (await client.get(url)).text()
+            assert 'name="entry"' not in page and "nach einer neuen Prüfung" in page and "Öffnen: 192.168.1.31:80" in page
+            token = _csrf(await (await client.get("/")).text())
+            assert (await client.post(f"/accept/{report_id}/{plain['id']}", data={"csrf": token})).status == 404
+            other = next(f for f in data["findings"] if f["check_id"] == "RTR-01")
+            assert "nach einer neuen Prüfung" not in await (await client.get(f"/fix/{report_id}/{other['id']}")).text()
+
+    asyncio.run(go())

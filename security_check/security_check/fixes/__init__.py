@@ -129,6 +129,8 @@ def _links(node: dict[str, Any], finding: dict[str, Any], texts: Texts, facts: d
     result: list[dict[str, str]] = []
     for entry in node.get("links") or []:
         if entry.get("kind") == "devices":
+            if finding.get("entries"):
+                continue  # every device has its own line with the link
             for link in finding.get("links") or []:
                 if str(link.get("href", "")).startswith(("http://", "https://")):
                     label = texts.t("web.open_device", name=link.get("label", ""))

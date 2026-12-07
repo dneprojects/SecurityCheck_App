@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from ..model.finding import Finding, shift, worst
-from . import Ctx, rule
+from ..model.finding import Finding, shift
+from . import Ctx, Entry, rule
 from .addons import _host_links, _port_label
 
 
@@ -139,18 +139,14 @@ def lan_inventory(ctx: Ctx) -> list[Finding]:
 def lan_web_without_login(ctx: Ctx) -> list[Finding]:
     keywords = ctx.rules["control_title_keywords"]
     streams = ctx.rules["stream_ports"]
-    plain: list[str] = []
-    sensitive: list[str] = []
-    unclear: list[str] = []
-    rated: list[str] = []
-    links: dict[int, list[dict[str, str] | None]] = {}  # per list above
+    groups: dict[str, list[Entry]] = {"sensitive": [], "open": [], "unclear": []}
     base = "critical" if ctx.answer("third_parties") == "yes" else "high"
     pages = 0
     for host in ctx.facts["lan"]["hosts"]:
         web = [p for p in host["ports"] if p["http"]]
         pages += len(web)
         # one line per device, even if it answers on several ports
-        for auth, fallback in (("none", plain), ("unclear", unclear)):
+        for auth, fallback, severity in (("none", "open", "medium"), ("unclear", "unclear", "info")):
             hits = [p for p in web if p["http"]["auth"] == auth]
             if not hits:
                 continue
@@ -158,21 +154,17 @@ def lan_web_without_login(ctx: Ctx) -> list[Finding]:
             text = " ".join(titles).lower()
             risky = auth == "none" and (any(p["port"] in streams for p in hits) or any(k in text for k in keywords))
             label = ctx.label(host["ip"], f"{host['ip']}:{'/'.join(str(p['port']) for p in hits)}", titles[0] if titles else None)
-            target = sensitive if risky else fallback
-            target.append(label)
-            links.setdefault(id(target), []).append(ctx.link(host["ip"], hits[0]["port"]))
-            if risky:
-                rated.append(ctx.rated(base, host["ip"]))
+            groups["sensitive" if risky else fallback].append(
+                Entry(
+                    host["ip"],
+                    [p["port"] for p in hits],
+                    label,
+                    ctx.rated(base, host["ip"]) if risky else severity,
+                    ctx.link(host["ip"], hits[0]["port"]),
+                )
+            )
             break  # a device with an open page is not listed again as unclear
-    results: list[Finding] = []
-    if sensitive:
-        results.append(
-            ctx.finding("LAN-02", "sensitive", worst(rated), affected=sensitive, links=links.get(id(sensitive)), n=len(sensitive))
-        )
-    if plain:
-        results.append(ctx.finding("LAN-02", "open", "medium", affected=plain, links=links.get(id(plain)), n=len(plain)))
-    if unclear:
-        results.append(ctx.finding("LAN-02", "unclear", "info", affected=unclear, links=links.get(id(unclear)), n=len(unclear)))
+    results = [ctx.listed("LAN-02", key, entries) for key, entries in groups.items() if entries]
     return results or [ctx.ok("LAN-02", n=pages)]
 
 
@@ -192,8 +184,9 @@ def lan_control_ports(ctx: Ctx) -> list[Finding]:
         "remote_desktop": {int(p): name for p, name in ctx.rules["remote_desktop_ports"].items()},
     }
     lower = set(ctx.rules["control_ports_lower"])  # reaching these takes special knowledge, many only report values
-    hits: dict[str, list[str]] = {"insecure": [], "control": [], "fieldbus": [], "remote_desktop": [], "mqtt": []}
-    owners: dict[str, list[str]] = {key: [] for key in hits}
+    hits: dict[str, list[tuple[dict[str, Any], dict[str, Any], str | None]]] = {
+        "insecure": [], "control": [], "fieldbus": [], "remote_desktop": [], "mqtt": [],
+    }
     for host in ctx.facts["lan"]["hosts"]:
         for port in host["ports"]:
             for key, table in tables.items():
@@ -201,11 +194,9 @@ def lan_control_ports(ctx: Ctx) -> list[Finding]:
                     if table[port["port"]] in _NEEDS_PROOF and not _proven(ctx, host, port, table[port["port"]]):
                         continue
                     target = "fieldbus" if key == "control" and port["port"] in lower else key
-                    hits[target].append(_host_label(ctx, host, port, ctx.texts.t(f"ports.{table[port['port']]}")))
-                    owners[target].append(host["ip"])
+                    hits[target].append((host, port, ctx.texts.t(f"ports.{table[port['port']]}")))
             if port["mqtt_anonymous"] is True:
-                hits["mqtt"].append(_host_label(ctx, host, port))
-                owners["mqtt"].append(host["ip"])
+                hits["mqtt"].append((host, port, None))
     severities = {
         "insecure": "high",
         "control": "critical" if ctx.answer("third_parties") == "yes" else "high",
@@ -214,7 +205,14 @@ def lan_control_ports(ctx: Ctx) -> list[Finding]:
         "remote_desktop": "medium",
     }
     results = [
-        ctx.finding("LAN-03", key, worst([ctx.rated(severities[key], ip) for ip in owners[key]]), affected=items, n=len(items))
+        ctx.listed(
+            "LAN-03",
+            key,
+            [
+                Entry(host["ip"], [port["port"]], _host_label(ctx, host, port, note), ctx.rated(severities[key], host["ip"]))
+                for host, port, note in items
+            ],
+        )
         for key, items in hits.items()
         if items
     ]
