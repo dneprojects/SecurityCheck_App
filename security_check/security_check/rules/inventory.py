@@ -77,6 +77,7 @@ def default_password_hints(ctx: Ctx) -> list[Finding]:
     if not entries:
         return [ctx.not_checked("LAN-05", "table_empty")]
     hits: dict[str, list[str]] = {}
+    links: list[dict[str, str] | None] = []
     pages = 0
     for host in ctx.facts["lan"]["hosts"]:
         seen: set[str] = set()
@@ -89,10 +90,11 @@ def default_password_hints(ctx: Ctx) -> list[Finding]:
                 if entry["device_de"] not in seen and default_password_hint(entry, http["title"], http["server"]):
                     seen.add(entry["device_de"])
                     hits.setdefault(entry["device_de"], []).append(ctx.label(host["ip"], None, entry["note_de"]))
+                    links.append(ctx.link(host["ip"], port["port"]))
     if not hits:
         return [ctx.ok("LAN-05", n=pages)]
     affected = [label for labels in hits.values() for label in labels]
-    return [ctx.finding("LAN-05", "hint", "info", affected=affected, n=len(affected), kinds=", ".join(sorted(hits)))]
+    return [ctx.finding("LAN-05", "hint", "info", affected=affected, links=links, n=len(affected), kinds=", ".join(sorted(hits)))]
 
 
 def _router_candidates(ctx: Ctx) -> list[dict[str, Any]]:

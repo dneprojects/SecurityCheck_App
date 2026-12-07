@@ -93,24 +93,53 @@ def find(finding: dict[str, Any]) -> Fix | None:
     return fix
 
 
-def guide(finding: dict[str, Any], texts: Texts, rules: dict[str, Any]) -> dict[str, Any] | None:
-    """Step list for a finding the user has to fix by hand, if the texts hold one."""
-    fix_id = (finding.get("fix") or {}).get("fix_id") or ""
-    steps = texts.get(f"fixes.{fix_id}.steps")
-    if finding.get("status") != "finding" or not isinstance(steps, list):
+def guide(
+    finding: dict[str, Any], texts: Texts, rules: dict[str, Any], facts: dict[str, Any] | None = None
+) -> dict[str, Any] | None:
+    """Step list for a finding the user has to fix by hand, if the texts hold one for this variant.
+
+    facts: of the report, for the links to the router and to the affected devices.
+    """
+    if finding.get("status") != "finding":
         return None
-    keys = texts.get(f"fixes.{fix_id}.keys")  # optional: the steps fit only these variants
+    fix_id = f"FIX-{finding['check_id']}"
+    node = texts.get(f"fixes.{fix_id}")
+    if not isinstance(node, dict):
+        return None
+    keys = node.get("keys")  # optional: the steps fit only these variants
     if isinstance(keys, list) and finding.get("key") not in keys:
+        return None
+    if isinstance(node.get("same_as"), str):  # several checks share one text
+        node = texts.get(f"fixes.{node['same_as']}") or {}
+    if not isinstance(node.get("steps"), list):
         return None
     check = next((c for c in rules["checks"] if c["id"] == finding["check_id"]), None)
     return {
         "fix_id": fix_id,
-        "title": texts.t(f"fixes.{fix_id}.title"),
-        "steps": steps,
-        "link": texts.get(f"fixes.{fix_id}.link"),
+        "title": node["title"],
+        "steps": node["steps"],
+        "links": _links(node, finding, texts, facts or {}),
         # a new look at the files is enough for these checks
         "recheck": bool(check) and set(check["needs"]) <= OFFLINE_SOURCES,
     }
+
+
+def _links(node: dict[str, Any], finding: dict[str, Any], texts: Texts, facts: dict[str, Any]) -> list[dict[str, str]]:
+    """Buttons of a guide: pages of Home Assistant, the router, the affected devices."""
+    result: list[dict[str, str]] = []
+    for entry in node.get("links") or []:
+        if entry.get("kind") == "devices":
+            for link in finding.get("links") or []:
+                if str(link.get("href", "")).startswith(("http://", "https://")):
+                    label = texts.t("web.open_device", name=link.get("label", ""))
+                    result.append({"href": link["href"], "label": label, "target": "_blank"})
+        elif entry.get("kind") == "router":
+            gateway = (facts.get("network") or {}).get("gateway")
+            if gateway and not facts.get("anonymized"):
+                result.append({"href": f"http://{gateway}", "label": texts.t("web.open_router"), "target": "_blank"})
+        elif entry.get("href"):
+            result.append({"href": entry["href"], "label": entry["label"], "target": "_top"})  # page of Home Assistant
+    return result
 
 
 class FixLog:

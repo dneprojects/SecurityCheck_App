@@ -56,7 +56,9 @@
 <div class="pcard">
   <h2>{{ t("web.fix_steps") }}</h2>
   <ol>{% for step in guide.steps %}<li>{{ step }}</li>{% endfor %}</ol>
-  {% if guide.link %}<p><a class="button" href="{{ guide.link.href }}" target="_top" rel="noopener">{{ guide.link.label }}</a></p>{% endif %}
+  {% if guide.links %}
+  <p class="buttons">{% for link in guide.links %}<a class="button" href="{{ link.href }}" target="{{ link.target }}" rel="noopener noreferrer">{{ link.label }}</a>{% endfor %}</p>
+  {% endif %}
 </div>
 {% if guide.recheck %}
 <form method="post" action="../../recheck/{{ report_id }}/{{ finding.id }}">

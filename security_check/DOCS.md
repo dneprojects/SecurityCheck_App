@@ -83,7 +83,13 @@ Dazu im Einzelnen:
 - **SSH.** Geht nur, wenn in der SSH-App ein Schlüssel hinterlegt ist. Die SSH-App startet neu.
 - **Samba.** Das Passwort wird eingegeben, nicht erzeugt. Die App speichert es nicht. Erlaubt sind bis zu 8 Adressen oder Netze aus dem Heimnetz, keines größer als 256 Adressen. Die Samba-App startet neu.
 
-Mit Anleitung und **Erneut prüfen**: zweiter Faktor, ungenutzte Zugriffstoken, Zugangsdaten in YAML-Dateien. Diese Schritte kann nur das jeweilige Konto oder ein Mensch mit Blick in die Dateien tun.
+Für die meisten übrigen Befunde gibt es eine Anleitung mit den Schritten und Knöpfen, die zur passenden Stelle führen:
+
+- zur Seite in Home Assistant, zum Beispiel Benutzer, Updates, Apps, Backups oder Reparaturen,
+- zur Oberfläche des Routers,
+- zur Weboberfläche des betroffenen Geräts.
+
+Die Knöpfe zu Router und Geräten fehlen, wenn die Namen im Bericht gekürzt sind. Die Menüs des Routers sind für die Fritz!Box beschrieben. Betrifft ein Befund nur Dateien oder Einstellungen von Home Assistant, sieht **Erneut prüfen** sofort nach, ob er weg ist. Sonst zeigt es die nächste Prüfung.
 
 Die Seite **Änderungen** zeigt, was die App geändert hat, und bietet die Rücknahme an. Passwörter und Schlüssel stehen dort nie. Im Bericht tragen erledigte Befunde den Vermerk „behoben am“. Die Punktzahl ändert sich erst mit einer neuen Prüfung.
 

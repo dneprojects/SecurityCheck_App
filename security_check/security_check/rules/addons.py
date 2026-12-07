@@ -27,6 +27,12 @@ def _port_label(entry: dict[str, Any]) -> str:
     return f"{text} ({title})" if title else text
 
 
+def _host_links(ctx: Ctx, entries: list[dict[str, Any]]) -> list[dict[str, str] | None]:
+    """Pages on the Home Assistant host itself."""
+    address = (ctx.facts.get("network") or {}).get("address")
+    return [ctx.link(address, entry["port"], _port_label(entry)) for entry in entries]
+
+
 @rule("ADD-01")
 def ssh_addon(ctx: Ctx) -> list[Finding]:
     if ctx.facts["addons"] is None:
@@ -202,7 +208,11 @@ def addon_ports_without_login(ctx: Ctx) -> list[Finding]:
         ("unclear", "info", unclear),
     ):
         if group:
-            results.append(ctx.finding("ADD-07", key, severity, affected=[_port_label(p) for p in group], n=len(group)))
+            results.append(
+                ctx.finding(
+                    "ADD-07", key, severity, affected=[_port_label(p) for p in group], links=_host_links(ctx, group), n=len(group)
+                )
+            )
     return results or [ctx.ok("ADD-07", n=len(owned))]
 
 

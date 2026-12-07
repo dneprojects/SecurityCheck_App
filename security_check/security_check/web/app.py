@@ -687,7 +687,7 @@ async def fix_page(request: web.Request) -> web.Response:
     sc = request.app[APP]
     report_id, _, item = _finding(request)
     fix = fixes.find(item)
-    guide = None if fix else fixes.guide(item, sc["texts"], sc["rules"])
+    guide = None if fix else fixes.guide(item, sc["texts"], sc["rules"], sc["store"].facts(report_id))
     if fix is None and guide is None:
         raise web.HTTPNotFound
     plan = None

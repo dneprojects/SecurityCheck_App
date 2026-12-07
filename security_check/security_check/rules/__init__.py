@@ -108,6 +108,14 @@ class Ctx:
         name = self.names.get(ip)
         return f"{text or ip} · {name}" if name else (text or ip)
 
+    def link(self, ip: str | None, port: int, label: str | None = None) -> dict[str, str] | None:
+        """Page of a device or service, for the guide. None with shortened names or without an address."""
+        if not ip or self.facts.get("anonymized"):
+            return None
+        scheme = "https" if port in self.rules.get("http_ports_tls", ()) else "http"
+        host = ip if port == (443 if scheme == "https" else 80) else f"{ip}:{port}"
+        return {"label": label or self.named(ip, f"{ip}:{port}"), "href": f"{scheme}://{host}"}
+
     @property
     def th(self) -> dict[str, Any]:
         return self.rules["thresholds"]
@@ -116,9 +124,18 @@ class Ctx:
         return self.facts["questionnaire"].get(key, "unknown")
 
     def finding(
-        self, check_id: str, key: str, severity: str, *, affected: list[str] | None = None, **params: Any
+        self,
+        check_id: str,
+        key: str,
+        severity: str,
+        *,
+        affected: list[str] | None = None,
+        links: list[dict[str, str] | None] | None = None,
+        **params: Any,
     ) -> Finding:
         base = f"findings.{check_id}.{key}"
+        seen: set[str] = set()
+        pages = [link for link in links or [] if link and not (link["href"] in seen or seen.add(link["href"]))]
         return Finding(
             check_id=check_id,
             status="finding",
@@ -129,6 +146,7 @@ class Ctx:
             risk=self.texts.t(f"{base}.risk", **params),
             recommendation=self.texts.t(f"{base}.recommendation", **params),
             affected=affected or [],
+            links=pages,
         )
 
     def table_finding(self, check_id: str, key: str, severity: str, **fields: Any) -> Finding:

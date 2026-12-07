@@ -1488,7 +1488,9 @@
     "router_test_ok": "Der Zugriff klappt. Gemeldete Portfreigaben: {count}.",
     "router_test_version": "Firmware {version}",
     "err_http": "Der Router hat die Abfrage mit einem Fehler beantwortet (HTTP {code}).",
-    "err_detail": "Technische Angabe: {detail}"
+    "err_detail": "Technische Angabe: {detail}",
+    "open_router": "Router öffnen",
+    "open_device": "Öffnen: {name}"
   },
   "fixes": {
     "reasons": {
@@ -1560,10 +1562,12 @@
         "Den angezeigten Code mit der App scannen und die sechsstellige Zahl zur Bestätigung eingeben.",
         "Den Schritt für jedes betroffene Konto wiederholen. Konten, die niemand mehr nutzt, besser löschen."
       ],
-      "link": {
-        "href": "/profile/security",
-        "label": "Eigenes Profil öffnen"
-      }
+      "links": [
+        {
+          "href": "/profile/security",
+          "label": "Eigenes Profil öffnen"
+        }
+      ]
     },
     "FIX-ACC-05": {
       "title": "Ungenutzte Zugriffstoken löschen",
@@ -1573,10 +1577,12 @@
         "Die im Befund genannten Token löschen. Vorher überlegen, welcher Dienst das Token benutzt hat.",
         "Den Schritt für jedes betroffene Konto wiederholen."
       ],
-      "link": {
-        "href": "/profile/security",
-        "label": "Eigenes Profil öffnen"
-      }
+      "links": [
+        {
+          "href": "/profile/security",
+          "label": "Eigenes Profil öffnen"
+        }
+      ]
     },
     "FIX-CFG-01": {
       "title": "Zugangsdaten auslagern",
@@ -1590,6 +1596,440 @@
         "Auskommentierte Zeilen mit Zugangsdaten ganz löschen.",
         "Die Konfiguration in Home Assistant prüfen lassen und neu starten.",
         "Zugangsdaten, die schon in Backups oder weitergegebenen Dateien standen, beim Anbieter neu erzeugen."
+      ]
+    },
+    "FIX-ACC-04": {
+      "title": "Anmeldeanbieter anpassen",
+      "steps": [
+        "Die Datei configuration.yaml öffnen, zum Beispiel mit einer Editor-App.",
+        "Im Abschnitt homeassistant unter auth_providers den im Befund genannten Eintrag ändern.",
+        "trusted_networks auf einzelne feste Adressen begrenzen oder ganz entfernen. allow_bypass_login und veraltete Anbieter löschen.",
+        "Der Anbieter homeassistant muss in der Liste bleiben, sonst ist keine Anmeldung mit Kennwort mehr möglich.",
+        "Die Konfiguration prüfen lassen und Home Assistant neu starten."
+      ],
+      "links": [
+        {
+          "href": "/config/tools/yaml",
+          "label": "Konfiguration prüfen"
+        }
+      ]
+    },
+    "FIX-ACC-06": {
+      "title": "Nicht gebrauchte Konten löschen",
+      "steps": [
+        "Die Benutzerliste öffnen.",
+        "Die im Befund genannten Konten prüfen und löschen, wenn niemand sie mehr braucht.",
+        "Konten von Diensten und Geräten behalten, solange der Dienst läuft."
+      ],
+      "links": [
+        {
+          "href": "/config/users",
+          "label": "Benutzer öffnen"
+        }
+      ]
+    },
+    "FIX-ACC-07": {
+      "title": "Einrichtung abschließen",
+      "steps": [
+        "Home Assistant im Browser öffnen. Solange die Einrichtung offen ist, erscheint dort der Einrichtungsassistent.",
+        "Ein Besitzer-Konto mit eigenem Kennwort anlegen und den Assistenten bis zum Ende durchgehen."
+      ],
+      "links": [
+        {
+          "href": "/",
+          "label": "Home Assistant öffnen"
+        }
+      ]
+    },
+    "FIX-CLD-01": {
+      "title": "Fernzugriff über Home Assistant Cloud prüfen",
+      "steps": [
+        "Die Seite von Home Assistant Cloud öffnen.",
+        "Wird der Fernzugriff nicht gebraucht, ihn dort abschalten.",
+        "Wird er gebraucht, für jedes Konto einen zweiten Faktor einrichten und auch das Nabu-Casa-Konto mit einem zweiten Faktor sichern."
+      ],
+      "links": [
+        {
+          "href": "/config/cloud",
+          "label": "Home Assistant Cloud öffnen"
+        }
+      ]
+    },
+    "FIX-CLD-02": {
+      "title": "Zugang über die eigene Adresse prüfen",
+      "steps": [
+        "In den Netzwerkeinstellungen nachsehen, welche externe Adresse eingetragen ist.",
+        "Am Router prüfen, ob eine Portfreigabe auf Home Assistant zeigt, und sie löschen.",
+        "Für den Zugriff von unterwegs Home Assistant Cloud oder ein VPN nutzen."
+      ],
+      "links": [
+        {
+          "href": "/config/network",
+          "label": "Netzwerk öffnen"
+        },
+        {
+          "kind": "router"
+        }
+      ]
+    },
+    "FIX-CLD-03": {
+      "title": "Freigaben für Sprachassistenten kürzen",
+      "steps": [
+        "Die Seite der Sprachassistenten öffnen.",
+        "Je Assistent die freigegebenen Entitäten durchsehen und auf das Nötige kürzen.",
+        "Schlösser, Tore und Kameras ausnehmen oder eine PIN für sichere Geräte setzen."
+      ],
+      "links": [
+        {
+          "href": "/config/voice-assistants",
+          "label": "Sprachassistenten öffnen"
+        }
+      ]
+    },
+    "FIX-CLD-04": {
+      "title": "Freigaben für KI-Dienste kürzen",
+      "steps": [
+        "Die Seite der Sprachassistenten öffnen.",
+        "Die für Assist freigegebenen Entitäten durchsehen und auf das Nötige kürzen. Schlösser und Alarmanlagen ausnehmen.",
+        "In der Integration des Dienstes nachsehen, welche Daten er erhält."
+      ],
+      "links": [
+        {
+          "href": "/config/voice-assistants",
+          "label": "Sprachassistenten öffnen"
+        },
+        {
+          "href": "/config/integrations/dashboard",
+          "label": "Integrationen öffnen"
+        }
+      ]
+    },
+    "FIX-CLD-05": {
+      "title": "Geteilte Nutzungsdaten wählen",
+      "steps": [
+        "Die Seite mit den Analysedaten öffnen.",
+        "Auswählen, welche Angaben geteilt werden, oder das Teilen abschalten."
+      ],
+      "links": [
+        {
+          "href": "/config/analytics",
+          "label": "Analysedaten öffnen"
+        }
+      ]
+    },
+    "FIX-CLD-06": {
+      "title": "Kopplung absichern",
+      "steps": [
+        "Die Integrationen öffnen und die im Befund genannte Kopplung wählen.",
+        "In ihren Einstellungen Verschlüsselung und Zertifikatsprüfung einschalten."
+      ],
+      "links": [
+        {
+          "href": "/config/integrations/dashboard",
+          "label": "Integrationen öffnen"
+        }
+      ]
+    },
+    "FIX-ADD-02": {
+      "title": "Entwickler-SSH abschalten",
+      "steps": [
+        "Einen USB-Stick mit einer Partition namens CONFIG vorbereiten (FAT, ext4 oder NTFS). Im obersten Ordner darf keine Datei authorized_keys liegen.",
+        "Den Stick an das Gerät mit Home Assistant stecken und das Gerät neu starten.",
+        "Beim Start entfernt das Betriebssystem die hinterlegten Schlüssel und schaltet den Zugang auf Port 22222 ab.",
+        "Den Stick abziehen."
+      ]
+    },
+    "FIX-ADD-05": {
+      "title": "Rechte der Apps prüfen",
+      "keys": [
+        "low_rating",
+        "unprotected",
+        "full_access",
+        "apparmor"
+      ],
+      "steps": [
+        "Die Liste der Apps öffnen und die im Befund genannte App wählen.",
+        "Ist der Schutzmodus abgeschaltet, ihn in der App wieder einschalten.",
+        "Apps mit Vollzugriff oder niedriger Bewertung nur behalten, wenn sie gebraucht werden und aus vertrauenswürdiger Quelle stammen."
+      ],
+      "links": [
+        {
+          "href": "/config/apps",
+          "label": "Apps öffnen"
+        }
+      ]
+    },
+    "FIX-ADD-06": {
+      "title": "Updates einspielen",
+      "keys": [
+        "system",
+        "addons",
+        "known_vuln"
+      ],
+      "steps": [
+        "Vor dem Update ein Backup anlegen.",
+        "Die Seite mit den Updates öffnen und die angebotenen Updates einspielen.",
+        "Für Apps lässt sich das automatische Update je App einschalten."
+      ],
+      "links": [
+        {
+          "href": "/config/backup",
+          "label": "Backups öffnen"
+        },
+        {
+          "href": "/config/updates",
+          "label": "Updates öffnen"
+        }
+      ]
+    },
+    "FIX-ADD-07": {
+      "title": "Offenen Port einer App absichern",
+      "steps": [
+        "Die Seite über den Knopf unten öffnen und nachsehen, ob sie ohne Kennwort erreichbar ist.",
+        "Ist die Oberfläche auch über Home Assistant erreichbar, den Port in der Konfiguration der App schließen.",
+        "Wird der Port gebraucht, im Dienst eine Anmeldung einschalten."
+      ],
+      "links": [
+        {
+          "kind": "devices"
+        },
+        {
+          "href": "/config/apps",
+          "label": "Apps öffnen"
+        }
+      ]
+    },
+    "FIX-ADD-08": {
+      "title": "MQTT-Broker mit Anmeldung betreiben",
+      "steps": [
+        "Feststellen, welche App oder welches Programm den Broker auf dem genannten Port betreibt.",
+        "Die Mosquitto-App von Home Assistant verlangt immer Benutzername und Kennwort. Ein Broker ohne Anmeldung ist also ein anderer Broker.",
+        "In diesem Broker anonyme Verbindungen abschalten und für jedes Gerät einen Benutzer mit Kennwort anlegen.",
+        "Die neuen Zugangsdaten in der MQTT-Integration und in allen Geräten eintragen."
+      ],
+      "links": [
+        {
+          "href": "/config/apps",
+          "label": "Apps öffnen"
+        },
+        {
+          "href": "/config/integrations/dashboard",
+          "label": "Integrationen öffnen"
+        }
+      ]
+    },
+    "FIX-ADD-09": {
+      "title": "Netzlaufwerk prüfen",
+      "steps": [
+        "Die Seite mit den Speicherorten öffnen.",
+        "Bei SMB1: am NAS SMB2 oder SMB3 einschalten, dann das Laufwerk entfernen und neu einbinden.",
+        "Bei NFS: am NAS die Freigabe auf die Adresse von Home Assistant begrenzen.",
+        "Ist ein Laufwerk nicht verbunden, Adresse und Zugangsdaten prüfen."
+      ],
+      "links": [
+        {
+          "href": "/config/storage",
+          "label": "Speicher öffnen"
+        }
+      ]
+    },
+    "FIX-ADD-10": {
+      "title": "Hinweise des Supervisors abarbeiten",
+      "steps": [
+        "Die Reparaturen öffnen.",
+        "Jeden Eintrag öffnen und der dort genannten Abhilfe folgen."
+      ],
+      "links": [
+        {
+          "href": "/config/repairs",
+          "label": "Reparaturen öffnen"
+        }
+      ]
+    },
+    "FIX-CFG-03": {
+      "title": "Zigbee-Eintrag entfernen",
+      "steps": [
+        "Die Datei configuration.yaml öffnen, zum Beispiel mit einer Editor-App.",
+        "Im Abschnitt zha den im Befund genannten Eintrag suchen.",
+        "Den Eintrag TRUST_CENTER_POLICY entfernen. Der Eintrag zur Wiederanmeldung kann ebenfalls entfallen.",
+        "Die Konfiguration prüfen lassen und Home Assistant neu starten."
+      ],
+      "links": [
+        {
+          "href": "/config/tools/yaml",
+          "label": "Konfiguration prüfen"
+        }
+      ]
+    },
+    "FIX-CFG-04": {
+      "title": "Proxy-Einstellungen eingrenzen",
+      "steps": [
+        "Die Datei configuration.yaml öffnen, zum Beispiel mit einer Editor-App.",
+        "Im Abschnitt http unter trusted_proxies nur die Adresse des eigenen Proxys eintragen, keine ganzen Netze.",
+        "Steht kein Proxy vor Home Assistant, use_x_forwarded_for und trusted_proxies entfernen.",
+        "Die Konfiguration prüfen lassen und Home Assistant neu starten."
+      ],
+      "links": [
+        {
+          "href": "/config/tools/yaml",
+          "label": "Konfiguration prüfen"
+        }
+      ]
+    },
+    "FIX-CFG-05": {
+      "title": "CORS und Frame-Schutz einstellen",
+      "steps": [
+        "Die Datei configuration.yaml öffnen, zum Beispiel mit einer Editor-App.",
+        "Im Abschnitt http unter cors_allowed_origins nur die Adressen eintragen, die den Zugriff brauchen. Den Eintrag * entfernen.",
+        "Die Zeile use_x_frame_options: false entfernen.",
+        "Die Konfiguration prüfen lassen und Home Assistant neu starten."
+      ],
+      "links": [
+        {
+          "href": "/config/tools/yaml",
+          "label": "Konfiguration prüfen"
+        }
+      ]
+    },
+    "FIX-CFG-06": {
+      "title": "Eigene Integrationen aktualisieren",
+      "steps": [
+        "Die Seite mit den Updates öffnen und offene Updates eigener Integrationen einspielen.",
+        "Eine als gefährlich gemeldete Integration unter Integrationen entfernen.",
+        "Für Integrationen ohne Pflege einen gepflegten Ersatz suchen oder sie entfernen, wenn sie nicht gebraucht werden."
+      ],
+      "links": [
+        {
+          "href": "/config/updates",
+          "label": "Updates öffnen"
+        },
+        {
+          "href": "/config/integrations/dashboard",
+          "label": "Integrationen öffnen"
+        }
+      ]
+    },
+    "FIX-CFG-08": {
+      "title": "Reparaturen abarbeiten",
+      "steps": [
+        "Die Reparaturen öffnen.",
+        "Jeden Eintrag öffnen und der dort genannten Abhilfe folgen.",
+        "Einträge, die bewusst bleiben sollen, lassen sich dort ausblenden."
+      ],
+      "links": [
+        {
+          "href": "/config/repairs",
+          "label": "Reparaturen öffnen"
+        }
+      ]
+    },
+    "FIX-BAK-02": {
+      "title": "Zweites Backup-Ziel einrichten",
+      "steps": [
+        "Die Einstellungen der Backups öffnen.",
+        "Ein weiteres Ziel hinzufügen, das nicht auf dem Gerät selbst liegt, am besten außer Haus.",
+        "Das Ziel für die automatischen Backups auswählen."
+      ],
+      "links": [
+        {
+          "href": "/config/backup/settings",
+          "label": "Backup-Einstellungen öffnen"
+        }
+      ]
+    },
+    "FIX-BAK-03": {
+      "title": "Automatische Backups einrichten",
+      "steps": [
+        "Die Einstellungen der Backups öffnen.",
+        "Einen Zeitplan für automatische Backups wählen und mindestens 3 Kopien aufbewahren.",
+        "Ist das letzte Backup fehlgeschlagen, in der Liste der Backups die Ursache nachsehen und das Speicherziel prüfen."
+      ],
+      "links": [
+        {
+          "href": "/config/backup/settings",
+          "label": "Backup-Einstellungen öffnen"
+        },
+        {
+          "href": "/config/backup",
+          "label": "Backups öffnen"
+        }
+      ]
+    },
+    "FIX-NET-02": {
+      "title": "Weboberfläche am Host absichern",
+      "steps": [
+        "Die Seite über den Knopf unten öffnen und nachsehen, ob sie ohne Kennwort erreichbar ist.",
+        "Feststellen, welches Programm die Seite liefert.",
+        "Im Programm eine Anmeldung einschalten oder den Port schließen."
+      ],
+      "links": [
+        {
+          "kind": "devices"
+        }
+      ]
+    },
+    "FIX-NET-03": {
+      "keys": [
+        "forward_plain"
+      ],
+      "same_as": "FIX-RTR-01"
+    },
+    "FIX-LAN-02": {
+      "title": "Weboberfläche des Geräts absichern",
+      "steps": [
+        "Die Seite des Geräts über den Knopf unten öffnen und nachsehen, ob sie ohne Kennwort erreichbar ist.",
+        "In den Einstellungen des Geräts eine Anmeldung einschalten und ein eigenes Kennwort setzen.",
+        "Bietet das Gerät keine Anmeldung, es in ein eigenes Netz legen."
+      ],
+      "links": [
+        {
+          "kind": "devices"
+        }
+      ]
+    },
+    "FIX-LAN-05": {
+      "title": "Werkspasswort prüfen",
+      "steps": [
+        "Die Seite des Geräts über den Knopf unten öffnen und anmelden.",
+        "Gilt noch das Kennwort aus dem Auslieferungszustand, ein eigenes Kennwort vergeben.",
+        "Ist schon ein eigenes Kennwort gesetzt, ist nichts zu tun. Der Hinweis bleibt stehen, weil die App sich an Geräten nicht anmeldet."
+      ],
+      "links": [
+        {
+          "kind": "devices"
+        }
+      ]
+    },
+    "FIX-RTR-01": {
+      "title": "Portfreigaben am Router löschen",
+      "steps": [
+        "Die Oberfläche des Routers öffnen und anmelden.",
+        "An der Fritz!Box: „Internet“, dann „Freigaben“, Registerkarte „Portfreigaben“. Neben dem Gerät auf Bearbeiten klicken.",
+        "Jede Freigabe löschen, die nicht gebraucht wird. Eine Freigabe auf Home Assistant immer löschen.",
+        "Damit Geräte keine Freigaben mehr selbst anlegen: „Heimnetz“, dann „Netzwerk“, Registerkarte „Netzwerkverbindungen“, das Gerät bearbeiten, Registerkarte „Heimnetz“. Dort die Option „Selbstständige Portfreigaben und das Trennen und Wiederherstellen der Internetverbindung für dieses Gerät erlauben“ abschalten.",
+        "Für den Zugriff von unterwegs Home Assistant Cloud oder ein VPN nutzen."
+      ],
+      "links": [
+        {
+          "kind": "router"
+        }
+      ]
+    },
+    "FIX-RTR-02": {
+      "same_as": "FIX-RTR-01"
+    },
+    "FIX-RTR-03": {
+      "title": "Router-Firmware aktualisieren",
+      "steps": [
+        "Die Oberfläche des Routers öffnen und anmelden.",
+        "An der Fritz!Box: „System“, dann „Update“. Mit „Neues FRITZ!OS suchen“ nach einer neuen Version suchen und das Update starten.",
+        "Auf der Registerkarte „Auto-Update“ die Stufe III wählen. Dann installiert die Fritz!Box neue Versionen selbst.",
+        "Bei einem Router vom Internetanbieter fehlt das Menü „Update“. Dort spielt der Anbieter die Updates ein."
+      ],
+      "links": [
+        {
+          "kind": "router"
+        }
       ]
     }
   }

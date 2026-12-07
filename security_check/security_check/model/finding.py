@@ -22,6 +22,7 @@ class Finding:
     reason: str = ""  # for not_checked / not_applicable
     ha_path: str | None = None
     references: list[str] = field(default_factory=list)
+    links: list[dict[str, str]] = field(default_factory=list)  # label, href: pages of the affected devices
     # filled by the runner from the catalog
     id: str = ""
     group: str = ""

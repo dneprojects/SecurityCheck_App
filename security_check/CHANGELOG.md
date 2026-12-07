@@ -4,6 +4,8 @@
 
 - Befund-Karten haben den Knopf „Beheben“ oder „Anleitung“. Die Liste über dem Bericht entfällt.
 - „Zurück“ auf der Seite eines Befunds führt zu dessen Karte.
+- 30 neue Anleitungen, unter anderem für Portfreigaben und Firmware der Fritz!Box, Entwickler-SSH, MQTT, YAML-Einträge, Updates und Backups.
+- Anleitungen haben Knöpfe zur passenden Seite in Home Assistant, zum Router und zur Weboberfläche des betroffenen Geräts.
 
 ## 0.6.6
 

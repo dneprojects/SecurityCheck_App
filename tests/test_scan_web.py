@@ -593,3 +593,82 @@ def test_kind_of_device_enters_the_rating(config, rules):
     mixed = run(facts, rules, Texts("de"), NOW)
     assert _keys(mixed, "LAN-03") == {"insecure": "high"}
     assert next(f for f in mixed if f.check_id == "LAN-03").affected[1] == "192.168.1.51:23 (Telnet, Haustechnik)"
+
+
+def test_findings_carry_the_pages_of_their_devices(config, rules):
+    facts = _network_facts(config, rules)
+    findings = run(facts, rules, Texts("de"), NOW)
+    sensitive = next(f for f in findings if f.check_id == "LAN-02" and f.key == "sensitive")
+    assert sensitive.links == [{"label": "192.168.1.30:80", "href": "http://192.168.1.30"}]
+    plain = next(f for f in findings if f.check_id == "LAN-02" and f.key == "open")
+    assert [link["href"] for link in plain.links] == ["http://192.168.1.31", "http://192.168.1.33"]  # one page per device
+    unclear = next(f for f in findings if f.check_id == "LAN-02" and f.key == "unclear")
+    assert unclear.links == [{"label": "192.168.1.34:80 · switch", "href": "http://192.168.1.34"}]
+    # pages on the host itself, with the port where it is not the usual one
+    facts["sources"].append("host_net")
+    facts["host_ports"] = {"target": "192.168.1.10", "scanned": 65535, "truncated": False, "open": [
+        {"port": 8443, "kind": "http", "http": {"status": 200, "auth": "none", "title": "Tool", "server": None},
+         "mqtt_anonymous": None, "label": None, "addon": None, "addon_name": None, "ingress": False},
+    ]}
+    host = next(f for f in run(facts, rules, Texts("de"), NOW) if f.check_id == "NET-02")
+    assert host.links == [{"label": "Port 8443 (Tool)", "href": "https://192.168.1.10:8443"}]
+    # a report with shortened names carries no links
+    facts["anonymized"] = True
+    assert all(not f.links for f in run(facts, rules, Texts("de"), NOW))
+
+
+def test_guides_name_the_router_and_the_devices(config, rules):
+    from security_check import fixes
+
+    texts = Texts("de")
+    facts = _network_facts(config, rules)
+    findings = [f.to_dict() for f in run(facts, rules, texts, NOW)]
+
+    def guide(check_id, key=None):
+        item = next(f for f in findings if f["check_id"] == check_id and f["status"] == "finding" and key in (None, f["key"]))
+        return fixes.guide(item, texts, rules, facts)
+
+    router = guide("RTR-01")
+    assert router["title"] == "Portfreigaben am Router löschen" and router["recheck"] is False
+    assert router["links"] == [{"href": "http://192.168.1.1", "label": "Router öffnen", "target": "_blank"}]
+    device = guide("LAN-02", "sensitive")
+    assert device["links"] == [{"href": "http://192.168.1.30", "label": "Öffnen: 192.168.1.30:80", "target": "_blank"}]
+    # pages of Home Assistant open in its own window; checks on files can be repeated at once
+    yaml = guide("CFG-03")
+    assert yaml["links"] == [{"href": "/config/tools/yaml", "label": "Konfiguration prüfen", "target": "_top"}] and yaml["recheck"] is True
+    # without the facts of the report a guide names no router
+    assert fixes.guide(next(f for f in findings if f["check_id"] == "RTR-01"), texts, rules)["links"] == []
+    # a link from a changed report file is used only as a web address
+    forged = {**next(f for f in findings if f["check_id"] == "LAN-02"), "links": [{"label": "x", "href": "javascript:alert(1)"}]}
+    assert fixes.guide(forged, texts, rules, facts)["links"] == []
+
+
+def test_every_guide_fits_the_catalog(rules):
+    from security_check import fixes
+
+    texts = Texts("de")
+    nodes = texts.get("fixes")
+    variants = texts.get("findings")
+    checks = {check["id"] for check in rules["checks"]}
+    guides = 0
+    for fix_id, node in nodes.items():
+        if fix_id == "reasons":
+            continue
+        check_id = fix_id.removeprefix("FIX-")
+        assert check_id in checks, fix_id
+        assert set(node.get("keys", [])) <= set(variants[check_id]), fix_id
+        target = nodes[node["same_as"]] if "same_as" in node else node
+        if "steps" not in target:
+            continue  # the app changes this one itself
+        guides += 1
+        assert target["title"] and len(target["steps"]) >= 2 and "link" not in target, fix_id
+        for link in target.get("links", []):
+            assert link.get("kind") in ("devices", "router") or (link["href"].startswith("/") and link["label"]), fix_id
+        key = next(k for k, v in variants[check_id].items() if isinstance(v, dict) and k in node.get("keys", [k]))
+        item = {"check_id": check_id, "status": "finding", "key": key, "links": []}
+        assert fixes.guide(item, texts, rules)["title"] == target["title"]
+    assert guides == 33
+    # variants a guide leaves out get no button
+    assert fixes.guide({"check_id": "ADD-05", "status": "finding", "key": "host_network"}, texts, rules) is None
+    assert fixes.guide({"check_id": "NET-03", "status": "finding", "key": "http_external"}, texts, rules) is None
+    assert fixes.guide({"check_id": "NET-03", "status": "finding", "key": "forward_plain"}, texts, rules)["steps"][1].startswith("An der Fritz!Box")

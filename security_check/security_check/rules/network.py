@@ -6,7 +6,7 @@ from typing import Any
 
 from ..model.finding import Finding, shift, worst
 from . import Ctx, rule
-from .addons import _port_label
+from .addons import _host_links, _port_label
 
 
 def _open_ports(ctx: Ctx) -> list[dict[str, Any]]:
@@ -67,11 +67,20 @@ def host_web_without_login(ctx: Ctx) -> list[Finding]:
         streams = any(p["port"] in ctx.rules["stream_ports"] for p in open_pages)
         results.append(
             ctx.finding(
-                "NET-02", "open", "high" if streams else "medium", affected=[_port_label(p) for p in open_pages], n=len(open_pages)
+                "NET-02",
+                "open",
+                "high" if streams else "medium",
+                affected=[_port_label(p) for p in open_pages],
+                links=_host_links(ctx, open_pages),
+                n=len(open_pages),
             )
         )
     if unclear:
-        results.append(ctx.finding("NET-02", "unclear", "info", affected=[_port_label(p) for p in unclear], n=len(unclear)))
+        results.append(
+            ctx.finding(
+                "NET-02", "unclear", "info", affected=[_port_label(p) for p in unclear], links=_host_links(ctx, unclear), n=len(unclear)
+            )
+        )
     return results or [ctx.ok("NET-02", n=len(pages))]
 
 
@@ -134,6 +143,7 @@ def lan_web_without_login(ctx: Ctx) -> list[Finding]:
     sensitive: list[str] = []
     unclear: list[str] = []
     rated: list[str] = []
+    links: dict[int, list[dict[str, str] | None]] = {}  # per list above
     base = "critical" if ctx.answer("third_parties") == "yes" else "high"
     pages = 0
     for host in ctx.facts["lan"]["hosts"]:
@@ -148,17 +158,21 @@ def lan_web_without_login(ctx: Ctx) -> list[Finding]:
             text = " ".join(titles).lower()
             risky = auth == "none" and (any(p["port"] in streams for p in hits) or any(k in text for k in keywords))
             label = ctx.label(host["ip"], f"{host['ip']}:{'/'.join(str(p['port']) for p in hits)}", titles[0] if titles else None)
-            (sensitive if risky else fallback).append(label)
+            target = sensitive if risky else fallback
+            target.append(label)
+            links.setdefault(id(target), []).append(ctx.link(host["ip"], hits[0]["port"]))
             if risky:
                 rated.append(ctx.rated(base, host["ip"]))
             break  # a device with an open page is not listed again as unclear
     results: list[Finding] = []
     if sensitive:
-        results.append(ctx.finding("LAN-02", "sensitive", worst(rated), affected=sensitive, n=len(sensitive)))
+        results.append(
+            ctx.finding("LAN-02", "sensitive", worst(rated), affected=sensitive, links=links.get(id(sensitive)), n=len(sensitive))
+        )
     if plain:
-        results.append(ctx.finding("LAN-02", "open", "medium", affected=plain, n=len(plain)))
+        results.append(ctx.finding("LAN-02", "open", "medium", affected=plain, links=links.get(id(plain)), n=len(plain)))
     if unclear:
-        results.append(ctx.finding("LAN-02", "unclear", "info", affected=unclear, n=len(unclear)))
+        results.append(ctx.finding("LAN-02", "unclear", "info", affected=unclear, links=links.get(id(unclear)), n=len(unclear)))
     return results or [ctx.ok("LAN-02", n=pages)]
 
 
