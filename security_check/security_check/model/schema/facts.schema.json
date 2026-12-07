@@ -56,7 +56,8 @@
           "is_admin": {"type": "boolean"},
           "local_only": {"type": "boolean"},
           "providers": {"type": "array", "items": {"type": "string"}},
-          "mfa": {"type": "boolean"}
+          "mfa": {"type": "boolean"},
+          "service": {"type": ["string", "null"]}
         }
       }
     },

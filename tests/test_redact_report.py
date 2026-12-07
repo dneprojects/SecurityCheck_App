@@ -184,7 +184,7 @@ def test_catalog_and_texts_are_complete():
     rules = load_rules()
     texts = Texts("de")
     ids = [c["id"] for c in rules["checks"]]
-    assert len(ids) == len(set(ids)) == 49
+    assert len(ids) == len(set(ids)) == 51
     for check in rules["checks"]:
         assert isinstance(texts.get(f"checks.{check['id']}.name"), str), check["id"]
         assert texts.get(f"groups.{check['group']}")

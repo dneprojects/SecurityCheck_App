@@ -2,7 +2,7 @@
 
 App für Home Assistant. Sie prüft eine Anlage nach einem festen Regelwerk und erzeugt einen lokalen Bericht mit Ampel, Befunden, Maßnahmen und der Liste der nicht geprüften Punkte.
 
-- 49 Prüfungen: Konten und Anmeldung, Fernzugriff, Konfiguration, Apps, Backups, Ports am Home-Assistant-Host, Heimnetz und Router.
+- 51 Prüfungen: Konten und Anmeldung, Fernzugriff, Konfiguration, Apps, Backups, Ports am Home-Assistant-Host, Heimnetz und Router.
 - In der Werkseinstellung verlässt nichts das Haus. Keine Telemetrie, Zugangsdaten stehen nicht im Bericht.
 - Heimnetz und Router werden nur mit Zustimmung geprüft.
 - Die Prüfung liest nur. Geändert wird erst nach Bestätigung je Befund.

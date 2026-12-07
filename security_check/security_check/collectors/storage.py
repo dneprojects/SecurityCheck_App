@@ -44,8 +44,11 @@ class Storage:
         return doc.get("data") if isinstance(doc, dict) else None
 
 
-def collect_accounts(st: Storage, anonymize: bool) -> dict[str, Any]:
-    """Accounts, token counts and used auth providers from 'auth' and the MFA stores."""
+def collect_accounts(st: Storage, anonymize: bool, service_accounts: dict[str, str] | None = None) -> dict[str, Any]:
+    """Accounts, token counts and used auth providers from 'auth' and the MFA stores.
+
+    service_accounts: login name -> role, for the accounts of vendor and installer.
+    """
     out: dict[str, Any] = {"accounts": None, "tokens": None, "providers_used": None}
     auth = st.load("auth")
     if not isinstance(auth, dict):
@@ -58,9 +61,14 @@ def collect_accounts(st: Storage, anonymize: bool) -> dict[str, Any]:
             mfa_users.update(data["users"].keys())  # keys only, secrets are dropped
         del data
 
+    roles = {str(login).casefold(): role for login, role in (service_accounts or {}).items()}
     providers: dict[str, list[str]] = {}
+    logins: dict[str, list[str]] = {}
     for cred in auth.get("credentials", []):
         providers.setdefault(cred.get("user_id", ""), []).append(cred.get("auth_provider_type", ""))
+        login = cred.get("data", {}).get("username") if isinstance(cred.get("data"), dict) else None
+        if isinstance(login, str):
+            logins.setdefault(cred.get("user_id", ""), []).append(login)
 
     accounts = []
     names: dict[str, str] = {}
@@ -80,6 +88,11 @@ def collect_accounts(st: Storage, anonymize: bool) -> dict[str, Any]:
                 "local_only": bool(user.get("local_only")),
                 "providers": sorted(set(providers.get(uid, []))),
                 "mfa": uid in mfa_users,
+                # only the role is kept, never the login name
+                "service": next(
+                    (roles[n.strip().casefold()] for n in (*logins.get(uid, []), name) if n.strip().casefold() in roles),
+                    None,
+                ),
             }
         )
 

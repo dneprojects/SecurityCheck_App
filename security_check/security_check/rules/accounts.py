@@ -1,4 +1,4 @@
-"""Accounts and login: ACC-01 .. ACC-07."""
+"""Accounts and login: ACC-01 .. ACC-09."""
 
 from __future__ import annotations
 
@@ -21,6 +21,11 @@ def _password_accounts(ctx: Ctx) -> list[dict]:
     return [a for a in ctx.facts["accounts"] if a["is_active"] and a["providers"]]
 
 
+def _service(account: dict, role: str) -> bool:
+    """Account of the vendor or of the installer, by the table of the rule set."""
+    return account.get("service") == role
+
+
 @rule("ACC-01")
 def mfa_per_account(ctx: Ctx) -> list[Finding]:
     if ctx.facts.get("accounts") is None:
@@ -28,7 +33,7 @@ def mfa_per_account(ctx: Ctx) -> list[Finding]:
     results: list[Finding] = []
     if ctx.facts["auth_providers"].get("mfa_modules_configured") == []:
         results.append(ctx.finding("ACC-01", "mfa_disabled", "high"))
-    accounts = _password_accounts(ctx)
+    accounts = [a for a in _password_accounts(ctx) if not _service(a, "vendor")]  # ACC-09
     missing = [a for a in accounts if not a["mfa"]]
     remote = [a for a in missing if not a["local_only"]]
     local = [a for a in missing if a["local_only"]]
@@ -55,16 +60,20 @@ def mfa_per_account(ctx: Ctx) -> list[Finding]:
 def admin_count(ctx: Ctx) -> list[Finding]:
     if ctx.facts.get("accounts") is None:
         return [ctx.not_checked("ACC-02", "file_missing", file=".storage/auth")]
-    accounts = [a for a in ctx.facts["accounts"] if a["is_active"]]
+    active = [a for a in ctx.facts["accounts"] if a["is_active"]]
+    accounts = [a for a in active if not _service(a, "vendor")]
     admins = [a for a in accounts if a["is_admin"]]
     if len(admins) > ctx.th["admins_medium"]:
         severity = "high" if len(admins) > ctx.th["admins_high"] else "medium"
-        return [
-            ctx.finding(
-                "ACC-02", "many_admins", severity, affected=[a["name"] for a in admins], n=len(admins), total=len(accounts)
-            )
-        ]
-    return [ctx.ok("ACC-02", n=len(admins))]
+        result = ctx.finding(
+            "ACC-02", "many_admins", severity, affected=[a["name"] for a in admins], n=len(admins), total=len(accounts)
+        )
+    else:
+        result = ctx.ok("ACC-02", n=len(admins))
+    left_out = [a["name"] for a in active if _service(a, "vendor") and a["is_admin"]]
+    if left_out:
+        result.evidence = f"{result.evidence} {ctx.texts.t('ui.not_counted', names=', '.join(left_out))}"
+    return [result]
 
 
 @rule("ACC-03")
@@ -172,3 +181,50 @@ def setup_finished(ctx: Ctx) -> list[Finding]:
     if any(a["is_owner"] for a in accounts) or "user" in done:
         return [ctx.ok("ACC-07")]
     return [ctx.finding("ACC-07", "no_owner", "critical")]
+
+
+@rule("ACC-08")
+def installer_account(ctx: Ctx) -> list[Finding]:
+    accounts = ctx.facts.get("accounts")
+    if accounts is None:
+        return [ctx.not_checked("ACC-08", "file_missing", file=".storage/auth")]
+    found = [a for a in accounts if _service(a, "installer")]
+    if not found:
+        return [ctx.not_applicable("ACC-08", "no_installer_account")]
+    reachable = [a for a in found if a["is_active"] and a["providers"] and not a["local_only"]]
+    if not reachable:
+        return [ctx.ok("ACC-08")]
+    yn = {True: ctx.texts.t("ui.yes"), False: ctx.texts.t("ui.no")}
+    return [
+        ctx.finding(
+            "ACC-08",
+            "active",
+            "info",
+            affected=[a["name"] for a in reachable],
+            admin=yn[any(a["is_admin"] for a in reachable)],
+            mfa=yn[all(a["mfa"] for a in reachable)],
+        )
+    ]
+
+
+@rule("ACC-09")
+def vendor_account(ctx: Ctx) -> list[Finding]:
+    accounts = ctx.facts.get("accounts")
+    if accounts is None:
+        return [ctx.not_checked("ACC-09", "file_missing", file=".storage/auth")]
+    found = [a for a in _password_accounts(ctx) if _service(a, "vendor")]
+    if not found:
+        return [ctx.not_applicable("ACC-09", "no_vendor_account")]
+    reachable = [a for a in found if not a["mfa"] and not a["local_only"]]
+    if not reachable:
+        return [ctx.ok("ACC-09")]
+    remote = _remote_reachable(ctx)
+    return [
+        ctx.finding(
+            "ACC-09",
+            "remote",
+            "critical" if remote else "high",
+            affected=[a["name"] for a in reachable],
+            remote=ctx.texts.t("ui.yes") if remote else ctx.texts.t("ui.no"),
+        )
+    ]

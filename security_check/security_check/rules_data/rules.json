@@ -1,6 +1,6 @@
 {
-  "version": "2026.12.9",
-  "created": "2026-12-03",
+  "version": "2026.12.10",
+  "created": "2026-12-07",
   "weights": {
     "critical": 10,
     "high": 6,
@@ -108,6 +108,7 @@
   "instance_link_domains": ["remote_homeassistant"],
   "repair_security_keywords": ["ssl", "tls", "certificate", "insecure", "unencrypted", "encryption", "password", "security", "vulnerab", "unhealthy", "untrusted"],
   "backup_offsite_agents": ["cloud", "google_drive", "onedrive", "dropbox", "aws_s3", "azure_storage", "backblaze_b2", "cloudflare_r2", "idrive_e2"],
+  "service_accounts": {"habitron_admin": "vendor", "habitron_installer": "installer"},
   "checks": [
     {"id": "ACC-01", "group": "accounts", "side": "inside", "needs": ["storage"], "effort": "sofort", "fix": "guided"},
     {"id": "ACC-02", "group": "accounts", "side": "inside", "needs": ["storage"], "effort": "sofort", "fix": "auto"},
@@ -116,6 +117,8 @@
     {"id": "ACC-05", "group": "accounts", "side": "inside", "needs": ["storage"], "effort": "woche", "fix": "guided"},
     {"id": "ACC-06", "group": "accounts", "side": "inside", "needs": ["storage"], "effort": "woche", "fix": "none"},
     {"id": "ACC-07", "group": "accounts", "side": "inside", "needs": ["storage"], "effort": "sofort", "fix": "manual"},
+    {"id": "ACC-08", "group": "accounts", "side": "inside", "needs": ["storage"], "effort": "sofort", "fix": "guided"},
+    {"id": "ACC-09", "group": "accounts", "side": "inside", "needs": ["storage"], "effort": "sofort", "fix": "guided"},
 
     {"id": "CLD-01", "group": "cloud", "side": "outside", "needs": ["storage"], "effort": "sofort", "fix": "manual"},
     {"id": "CLD-02", "group": "cloud", "side": "outside", "needs": ["storage"], "effort": "sofort", "fix": "manual"},

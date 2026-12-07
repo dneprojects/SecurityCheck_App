@@ -28,6 +28,7 @@ Auf dem Handy klappt das Menü über die drei Striche in der Kopfleiste auf.
 Immer geprüft:
 
 - Konfigurationsdateien: Konten, zweiter Faktor, Anmeldesperre, Zugriffstoken, Klartext-Zugangsdaten, Proxy-Einstellungen, Backups und ihre Ziele, Cloud, externe Adresse, KI-Dienste, offene Reparaturen.
+- Konten von Hersteller und Installateur (`habitron_admin`, `habitron_installer`): ob sie sich von außerhalb des Heimnetzes anmelden dürfen. Das Konto des Herstellers zählt nicht zu den Administratoren.
 - Supervisor: Versionen und Updates, Apps und ihre Rechte, Samba, SSH, Netzlaufwerke.
 - Ports am HA-Host: alle TCP-Ports, gesehen aus dem Heimnetz.
 - Geräte und Integrationen gegen die Tabellen des Regelwerks: bekannte Lücken, Router-Firmware, Hersteller-Clouds, eigene Integrationen mit offenen Updates.

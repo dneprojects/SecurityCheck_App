@@ -78,7 +78,7 @@ def collect(
 ) -> dict[str, Any]:
     """Offline collection from a config directory (M2). Supervisor and network come later."""
     store = st_mod.Storage(config_dir)
-    auth = st_mod.collect_accounts(store, anonymize)
+    auth = st_mod.collect_accounts(store, anonymize, rules.get("service_accounts"))
     yaml_facts = collect_yaml(config_dir, rules)
     integrations = st_mod.collect_integrations(store)
     domains = {row["domain"] for row in integrations or []}

@@ -179,7 +179,8 @@
     "kind_camera": "Kamera",
     "accepted": "Zählt nicht",
     "all_accepted": "Alle Einträge sind als unproblematisch markiert.",
-    "accepted_note": "Als unproblematisch markiert und nicht gezählt: {n}."
+    "accepted_note": "Als unproblematisch markiert und nicht gezählt: {n}.",
+    "not_counted": "Nicht mitgezählt: {names}."
   },
   "severity": {
     "critical": "Kritisch",
@@ -230,7 +231,9 @@
     "router_unknown": "Router-Modell nicht bekannt oder nicht in der Tabelle",
     "router_no_version": "Firmware-Stand des Routers nicht lesbar",
     "file_unreadable": "Datei {file} nicht lesbar",
-    "no_instance_link": "Keine Kopplung mit einer anderen Instanz eingerichtet"
+    "no_instance_link": "Keine Kopplung mit einer anderen Instanz eingerichtet",
+    "no_installer_account": "Kein Installateur-Konto vorhanden",
+    "no_vendor_account": "Kein Konto des Herstellers vorhanden"
   },
   "checks": {
     "ACC-01": {
@@ -260,6 +263,14 @@
     "ACC-07": {
       "name": "Einrichtung abgeschlossen",
       "limits": "Der Zustand zur Laufzeit; gelesen wird der gespeicherte Stand."
+    },
+    "ACC-08": {
+      "name": "Installateur-Konto",
+      "limits": "Ob der Installateur das Konto noch braucht."
+    },
+    "ACC-09": {
+      "name": "Konto des Herstellers",
+      "limits": "Wie viele Personen das Passwort kennen."
     },
     "CLD-01": {
       "name": "Fernzugriff über Home Assistant Cloud",
@@ -1133,6 +1144,24 @@
         "recommendation": "Die Einrichtung sofort abschließen und ein Besitzer-Konto anlegen."
       }
     },
+    "ACC-08": {
+      "ok": "Das Installateur-Konto ist abgeschaltet oder darf sich nur im Heimnetz anmelden.",
+      "active": {
+        "title": "Installateur-Konto noch aktiv",
+        "evidence": "Das Konto ist aktiv und darf sich auch von außerhalb des Heimnetzes anmelden. Administrator: {admin}. Zweiter Faktor: {mfa}.",
+        "risk": "Zur Einordnung. Das Konto bleibt nach der Installation offen, sein Passwort kennt nicht nur der Haushalt.",
+        "recommendation": "Das Konto abschalten, solange kein Installateur gebraucht wird, oder auf das Heimnetz beschränken."
+      }
+    },
+    "ACC-09": {
+      "ok": "Das Konto des Herstellers hat einen zweiten Faktor oder darf sich nur im Heimnetz anmelden.",
+      "remote": {
+        "title": "Konto des Herstellers ohne Schutz von außen",
+        "evidence": "Das Konto hat keinen zweiten Faktor und darf sich auch von außerhalb des Heimnetzes anmelden. Fernzugriff: {remote}.",
+        "risk": "Das Konto hat alle Rechte. Ein erratenes oder abgegriffenes Passwort genügt für den Zugriff auf die Anlage.",
+        "recommendation": "Das Konto auf das Heimnetz beschränken oder einen zweiten Faktor einrichten."
+      }
+    },
     "CLD-02": {
       "ok": "Keine eigene Adresse für den Zugriff aus dem Internet eingetragen.",
       "own_url": {
@@ -1628,6 +1657,36 @@
         "Die Benutzerliste öffnen.",
         "Die im Befund genannten Konten prüfen und löschen, wenn niemand sie mehr braucht.",
         "Konten von Diensten und Geräten behalten, solange der Dienst läuft."
+      ],
+      "links": [
+        {
+          "href": "/config/users",
+          "label": "Benutzer öffnen"
+        }
+      ]
+    },
+    "FIX-ACC-08": {
+      "title": "Installateur-Konto abschalten oder beschränken",
+      "steps": [
+        "Die Benutzerliste öffnen und das im Befund genannte Konto wählen.",
+        "Wird gerade kein Installateur gebraucht: das Konto abschalten. Für den nächsten Einsatz lässt es sich an derselben Stelle wieder einschalten.",
+        "Soll das Konto aktiv bleiben: die Anmeldung auf das Heimnetz beschränken. Von außen kommt der Installateur dann nur über ein VPN zum Router.",
+        "Gilt noch das Passwort aus der Installation, ändert es der Installateur in seinem Profil."
+      ],
+      "links": [
+        {
+          "href": "/config/users",
+          "label": "Benutzer öffnen"
+        }
+      ]
+    },
+    "FIX-ACC-09": {
+      "title": "Konto des Herstellers absichern",
+      "steps": [
+        "Die Benutzerliste öffnen und das im Befund genannte Konto wählen.",
+        "Die Anmeldung auf das Heimnetz beschränken. Von außen kommt der Hersteller dann nur über ein VPN zum Router, das sich im Router jederzeit abschalten lässt.",
+        "Oder: Der Hersteller richtet in seinem Profil einen zweiten Faktor ein.",
+        "Nutzen mehrere Personen das Konto, liegen Passwort und zweiter Faktor je Anlage in einem gemeinsamen Passwort-Manager."
       ],
       "links": [
         {

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.0
+
+- Neue Prüfung „Installateur-Konto“: Hinweis, solange das Konto aktiv ist und sich von außerhalb des Heimnetzes anmelden darf.
+- Neue Prüfung „Konto des Herstellers“: Befund ohne zweiten Faktor und ohne Beschränkung auf das Heimnetz, mit eigener Anleitung.
+- „Zu viele Administratoren“ zählt das Konto des Herstellers nicht mit.
+- „Zweiter Faktor je Konto“ führt das Konto des Herstellers nicht mehr auf.
+- Regelwerk 2026.12.10.
+
 ## 0.6.11
 
 - Anleitung „Entwickler-SSH abschalten“ beschreibt das Abschalten über den Zugang selbst. Der USB-Stick bleibt als Weg ohne Schlüssel.

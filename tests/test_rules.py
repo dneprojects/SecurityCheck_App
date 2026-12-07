@@ -29,7 +29,7 @@ def test_weak_instance_reproduces_manual_findings(config, scan, rules):
     assert summary["counts"] == {"critical": 1, "high": 2, "medium": 3, "low": 2, "info": summary["counts"]["info"]}
     assert summary["score"] == 100 - 10 - 2 * 6 - 3 * 3 - 2 * 1
     assert summary["checks_not_checked"] == 23
-    assert summary["checks_total"] == 49
+    assert summary["checks_total"] == 51
 
 
 def test_each_side_has_its_own_score_and_light(rules):
