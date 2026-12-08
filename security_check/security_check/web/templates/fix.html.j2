@@ -35,11 +35,20 @@
     </div>
     {% endif %}
     {% for field in plan.inputs %}
+    {% if field.type == "select" %}
+    <label class="row"><span>{{ field.label }}</span>
+      <select name="{{ field.name }}" required>
+        {% for option in field.options %}
+        <option value="{{ option.value }}"{{ " selected" if option.value == field.value }}>{{ option.label }}</option>
+        {% endfor %}
+      </select></label>
+    {% else %}
     <label class="row"><span>{{ field.label }}</span>
       <input type="{{ field.type }}" name="{{ field.name }}" autocomplete="{{ "new-password" if field.type == "password" else "off" }}"
         {%- if field.value is defined and field.value is not none %} value="{{ field.value }}"{% endif %}
         {%- if field.min is defined %} min="{{ field.min }}" max="{{ field.max }}"{% endif %}
         {%- if field.type == "password" %} maxlength="128"{% else %} maxlength="200"{% endif %} required></label>
+    {% endif %}
     {% endfor %}
   </div>
   {% if plan.warnings %}

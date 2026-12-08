@@ -21,6 +21,18 @@ def _yn(env: Env, flag: bool) -> str:
     return env.texts.t("ui.yes") if flag else env.texts.t("ui.no")
 
 
+async def _accounts(core: CoreClient) -> list[dict[str, Any]]:
+    users = await core.call("config/auth/list")
+    if not isinstance(users, list):
+        raise FixError("core_refused", "auth")
+    return [u for u in users if isinstance(u, dict) and u.get("id") and not u.get("system_generated")]
+
+
+def _account_name(env: Env, user: dict[str, Any]) -> str:
+    name = str(user.get("name") or user.get("username") or "?")
+    return mask_name(name) if env.anonymize else name[:80]
+
+
 # ---------------------------------------------------------------- FIX-ACC-03
 
 
@@ -221,13 +233,6 @@ class AdminRights(Fix):
     fix_id = "FIX-ACC-02"
     keys = ("many_admins",)
 
-    @staticmethod
-    async def _users(core: CoreClient) -> list[dict[str, Any]]:
-        users = await core.call("config/auth/list")
-        if not isinstance(users, list):
-            raise FixError("core_refused", "auth")
-        return [u for u in users if isinstance(u, dict) and u.get("id") and not u.get("system_generated")]
-
     def _candidates(self, env: Env, users: list[dict[str, Any]]) -> list[dict[str, Any]]:
         return [
             u
@@ -238,14 +243,9 @@ class AdminRights(Fix):
             and u["id"] != env.user_id
         ]
 
-    @staticmethod
-    def _name(env: Env, user: dict[str, Any]) -> str:
-        name = str(user.get("name") or user.get("username") or "?")
-        return mask_name(name) if env.anonymize else name[:80]
-
     async def plan(self, env: Env) -> Plan:
         async with env.core() as core:
-            users = await self._users(core)
+            users = await _accounts(core)
         candidates = self._candidates(env, users)
         if not candidates:
             return blocked("no_candidates")
@@ -253,7 +253,7 @@ class AdminRights(Fix):
             choices=[
                 {
                     "id": short_id(u["id"], "u"),
-                    "label": self._name(env, u),
+                    "label": _account_name(env, u),
                     "before": self.t(env, "admin"),
                     "after": self.t(env, "user"),
                 }
@@ -267,19 +267,19 @@ class AdminRights(Fix):
         if not chosen:
             raise FixError("nothing_chosen")
         async with env.core() as core:
-            targets = [u for u in self._candidates(env, await self._users(core)) if short_id(u["id"], "u") in chosen]
+            targets = [u for u in self._candidates(env, await _accounts(core)) if short_id(u["id"], "u") in chosen]
             if len(targets) != len(chosen):
                 raise FixError("bad_input")
             for user in targets:
                 groups = [g for g in user.get("group_ids") or [] if g != ADMIN_GROUP]
                 await core.call("config/auth/update", user_id=user["id"], group_ids=groups or [USER_GROUP])
-            still = {u["id"] for u in self._candidates(env, await self._users(core))}
+            still = {u["id"] for u in self._candidates(env, await _accounts(core))}
             if still & {u["id"] for u in targets}:
                 raise FixError("not_verified")
         return Outcome(
             state="applied",
             changes=[
-                {"label": self._name(env, u), "before": self.t(env, "admin"), "after": self.t(env, "user")}
+                {"label": _account_name(env, u), "before": self.t(env, "admin"), "after": self.t(env, "user")}
                 for u in targets
             ],
             undo={"users": [short_id(u["id"], "u") for u in targets]},
@@ -289,11 +289,99 @@ class AdminRights(Fix):
     async def undo(self, env: Env, entry: dict[str, Any]) -> Outcome:
         wanted = set((entry.get("undo") or {}).get("users") or [])
         async with env.core() as core:
-            targets = [u for u in await self._users(core) if short_id(u["id"], "u") in wanted]
+            targets = [u for u in await _accounts(core) if short_id(u["id"], "u") in wanted]
             if not targets:
                 raise FixError("undo_gone")
             for user in targets:
                 await core.call("config/auth/update", user_id=user["id"], group_ids=[ADMIN_GROUP])
+        return Outcome(state="undone", message="undone")
+
+
+# ---------------------------------------------------------------- FIX-ACC-08
+
+
+class InstallerAccess(Fix):
+    """Limit the installer's account to the home network or switch it off. Never the account in use."""
+
+    fix_id = "FIX-ACC-08"
+    keys = ("active",)
+    changes = {"local": {"local_only": True}, "off": {"is_active": False}}
+    reverse = {"local": {"local_only": False}, "off": {"is_active": True}}
+
+    @staticmethod
+    def _installers(env: Env, users: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        roles = {str(login).casefold(): role for login, role in (env.rules.get("service_accounts") or {}).items()}
+
+        def match(user: dict[str, Any]) -> bool:
+            names = (user.get("username"), user.get("name"))
+            return any(isinstance(n, str) and roles.get(n.strip().casefold()) == "installer" for n in names)
+
+        return [u for u in users if match(u) and u.get("is_active", True) and not u.get("local_only")]
+
+    def _candidates(self, env: Env, users: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        return [u for u in self._installers(env, users) if u["id"] != env.user_id]
+
+    def _modes(self, targets: list[dict[str, Any]]) -> list[str]:
+        # Home Assistant never switches the owner off
+        return ["local"] if any(u.get("is_owner") for u in targets) else ["local", "off"]
+
+    async def plan(self, env: Env) -> Plan:
+        async with env.core() as core:
+            users = await _accounts(core)
+        candidates = self._candidates(env, users)
+        if not candidates:
+            return blocked("own_account" if self._installers(env, users) else "already_fixed")
+        return Plan(
+            rows=[
+                {"label": _account_name(env, u), "before": self.t(env, "open"), "after": self.t(env, "as_chosen")}
+                for u in candidates
+            ],
+            inputs=[
+                {
+                    "name": "mode",
+                    "type": "select",
+                    "label": self.t(env, "input_mode"),
+                    "value": "local",
+                    "options": [{"value": m, "label": self.t(env, f"mode_{m}")} for m in self._modes(candidates)],
+                }
+            ],
+            warnings=[self.t(env, "warn_local"), self.t(env, "warn_off"), self.t(env, "warn_password")],
+        )
+
+    async def apply(self, env: Env, form: dict[str, Any]) -> Outcome:
+        mode = str(form.get("mode") or "")
+        async with env.core() as core:
+            targets = self._candidates(env, await _accounts(core))
+            if not targets:
+                raise FixError("already_fixed")
+            if mode not in self._modes(targets):
+                raise FixError("bad_input")
+            for user in targets:
+                await core.call("config/auth/update", user_id=user["id"], **self.changes[mode])
+            still = {u["id"] for u in self._candidates(env, await _accounts(core))}
+            if still & {u["id"] for u in targets}:
+                raise FixError("not_verified")
+        return Outcome(
+            state="applied",
+            changes=[
+                {"label": _account_name(env, u), "before": self.t(env, "open"), "after": self.t(env, f"mode_{mode}")}
+                for u in targets
+            ],
+            undo={"users": [short_id(u["id"], "u") for u in targets], "mode": mode},
+            message="applied",
+        )
+
+    async def undo(self, env: Env, entry: dict[str, Any]) -> Outcome:
+        undo = entry.get("undo") or {}
+        wanted, mode = set(undo.get("users") or []), undo.get("mode")
+        if mode not in self.reverse:
+            raise FixError("undo_gone")
+        async with env.core() as core:
+            targets = [u for u in await _accounts(core) if short_id(u["id"], "u") in wanted]
+            if not targets:
+                raise FixError("undo_gone")
+            for user in targets:
+                await core.call("config/auth/update", user_id=user["id"], **self.reverse[mode])
         return Outcome(state="undone", message="undone")
 
 
@@ -500,5 +588,6 @@ class SambaAccess(Fix):
 
 
 REGISTRY: dict[str, Fix] = {
-    fix.fix_id: fix for fix in (LoginThreshold(), BackupEncryption(), AdminRights(), SshPassword(), SambaAccess())
+    fix.fix_id: fix
+    for fix in (LoginThreshold(), BackupEncryption(), AdminRights(), InstallerAccess(), SshPassword(), SambaAccess())
 }

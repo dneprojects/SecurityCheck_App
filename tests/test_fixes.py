@@ -219,6 +219,68 @@ def test_admin_rights_without_candidates_and_anonymized(rules):
     run(go())
 
 
+# --- FIX-ACC-08 -------------------------------------------------------------
+
+def _installer() -> dict:
+    return {"id": "bbbb0002", "username": "habitron_installer", "name": "Installateur", "is_owner": False, "is_active": True, "local_only": False, "system_generated": False, "group_ids": ["system-admin"]}
+
+
+def test_installer_account_local_only_or_off_with_undo(rules):
+    fix = REGISTRY["FIX-ACC-08"]
+
+    async def go():
+        async with stage(rules, user_id="aaaa0001") as (env, state, _):
+            assert (await fix.plan(env)).reason == "already_fixed"  # no such account
+            state["users"].append(_installer())
+            user = state["users"][-1]
+            plan = await fix.plan(env)
+            assert plan.rows == [{"label": "Installateur", "before": "aktiv, Anmeldung von überall", "after": "nach Auswahl"}]
+            assert [(o["value"], o["label"]) for o in plan.inputs[0]["options"]] == [("local", "nur im Heimnetz"), ("off", "abgeschaltet")]
+
+            for bad in ({}, {"mode": "delete"}):
+                with pytest.raises(fixes.FixError):
+                    await fix.apply(env, bad)
+            assert state["calls"] == []
+
+            outcome = await fix.apply(env, {"mode": "local"})
+            assert (user["local_only"], user["is_active"]) == (True, True)
+            assert outcome.changes == [{"label": "Installateur", "before": "aktiv, Anmeldung von überall", "after": "nur im Heimnetz"}]
+            assert "bbbb0002" not in json.dumps(outcome.undo)
+            assert (await fix.plan(env)).reason == "already_fixed"
+            await fix.undo(env, {"undo": outcome.undo})
+            assert (user["local_only"], user["is_active"]) == (False, True)
+
+            outcome = await fix.apply(env, {"mode": "off"})
+            assert (user["local_only"], user["is_active"]) == (False, False)
+            await fix.undo(env, {"undo": outcome.undo})
+            assert user["is_active"] is True
+            # nobody else was touched
+            assert {call["user_id"] for call in state["calls"]} == {"bbbb0002"}
+
+    run(go())
+
+
+def test_installer_account_in_use_or_owner(rules):
+    fix = REGISTRY["FIX-ACC-08"]
+
+    async def go():
+        async with stage(rules, user_id="bbbb0002") as (env, state, _):
+            state["users"].append(_installer())
+            assert (await fix.plan(env)).reason == "own_account"
+            with pytest.raises(fixes.FixError):
+                await fix.apply(env, {"mode": "off"})
+            assert state["calls"] == []
+        async with stage(rules, anonymize=True) as (env, state, _):
+            state["users"][0].update(username="Habitron_Installer")  # the owner cannot be switched off
+            plan = await fix.plan(env)
+            assert plan.rows[0]["label"] == "Ann***" and [o["value"] for o in plan.inputs[0]["options"]] == ["local"]
+            with pytest.raises(fixes.FixError):
+                await fix.apply(env, {"mode": "off"})
+            assert state["calls"] == []
+
+    run(go())
+
+
 # --- FIX-ADD-01 -------------------------------------------------------------
 
 def test_ssh_password_off_only_with_a_key(rules):
@@ -436,6 +498,51 @@ def test_ui_fix_backup_encryption_with_log_and_undo(config, tmp_path, rules):
                 assert "behoben am" not in await (await client.get(f"/report/{report_id}")).text()
                 again = await client.post(f"/undo/{entry_id}", data={"csrf": _csrf(log_page)}, allow_redirects=False)
                 assert again.headers["Location"] == "../fixes?msg=err_fix_failed"
+        finally:
+            await core.close()
+            await supervisor.close()
+
+    run(go())
+
+
+def test_ui_installer_account_with_choice(config, tmp_path, rules):
+    from conftest import _user, edit_store
+
+    def add(data):
+        data["users"].append(_user("bbbb0002", "Installateur", admin=True))
+        data["credentials"].append({"id": "cred-bbbb0002", "user_id": "bbbb0002", "auth_provider_type": "homeassistant",
+                                    "auth_provider_id": None, "data": {"username": "habitron_installer"}})
+
+    edit_store(config, "auth", add)
+
+    async def go():
+        state = core_state()
+        state["users"].append(_installer())
+        core = await serve(core_app(state))
+        supervisor = await serve(supervisor_app())
+        app = create_app(
+            config, tmp_path / "data", dev=True,
+            core=lambda: fixes.CoreClient(str(core.make_url("/core/websocket")).replace("http", "ws", 1), TOKEN),
+            fix_supervisor=lambda: fixes.SupervisorAdmin(str(supervisor.make_url("")), TOKEN),
+        )
+        try:
+            async with TestClient(TestServer(app)) as client:
+                report_id, doc = await _scan(client)
+                item = _finding(doc, "ACC-08", "active")
+                url = f"/fix/{report_id}/{item['id']}"
+                page = await (await client.get(url)).text()
+                assert '<select name="mode" required>' in page
+                assert '<option value="local" selected>nur im Heimnetz</option>' in page
+                assert '<option value="off">abgeschaltet</option>' in page
+                done = await client.post(url, data={"csrf": _csrf(page), "understood": "1", "mode": "off"}, allow_redirects=False)
+                assert done.headers["Location"] == "../../fixes?msg=fix_applied"
+                assert state["users"][-1]["is_active"] is False
+                log_page = await (await client.get("/fixes")).text()
+                assert "Installateur" in log_page and "abgeschaltet" in log_page and "Rückgängig" in log_page
+                entry_id = json.loads((tmp_path / "data" / "fixlog.json").read_text(encoding="utf-8"))[0]["id"]
+                undone = await client.post(f"/undo/{entry_id}", data={"csrf": _csrf(log_page)}, allow_redirects=False)
+                assert undone.headers["Location"] == "../fixes?msg=fix_undone"
+                assert state["users"][-1]["is_active"] is True
         finally:
             await core.close()
             await supervisor.close()

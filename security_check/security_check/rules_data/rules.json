@@ -1,6 +1,6 @@
 {
-  "version": "2026.12.10",
-  "created": "2026-12-07",
+  "version": "2026.12.11",
+  "created": "2026-12-08",
   "weights": {
     "critical": 10,
     "high": 6,
@@ -117,7 +117,7 @@
     {"id": "ACC-05", "group": "accounts", "side": "inside", "needs": ["storage"], "effort": "woche", "fix": "guided"},
     {"id": "ACC-06", "group": "accounts", "side": "inside", "needs": ["storage"], "effort": "woche", "fix": "none"},
     {"id": "ACC-07", "group": "accounts", "side": "inside", "needs": ["storage"], "effort": "sofort", "fix": "manual"},
-    {"id": "ACC-08", "group": "accounts", "side": "inside", "needs": ["storage"], "effort": "sofort", "fix": "guided"},
+    {"id": "ACC-08", "group": "accounts", "side": "inside", "needs": ["storage"], "effort": "sofort", "fix": "auto"},
     {"id": "ACC-09", "group": "accounts", "side": "inside", "needs": ["storage"], "effort": "sofort", "fix": "guided"},
 
     {"id": "CLD-01", "group": "cloud", "side": "outside", "needs": ["storage"], "effort": "sofort", "fix": "manual"},

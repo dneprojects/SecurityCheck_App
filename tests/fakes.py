@@ -454,7 +454,11 @@ def _core_command(state: dict[str, Any], msg: dict[str, Any]) -> tuple[bool, Any
             return False, "not_found"
         if user["system_generated"]:
             return False, "cannot_modify_system_generated"
-        user["group_ids"] = msg["group_ids"]
+        if user["is_owner"] and msg.get("is_active") is False:
+            return False, "cannot_deactivate_owner"
+        for key in ("group_ids", "is_active", "local_only"):
+            if key in msg:
+                user[key] = msg[key]
         return True, {"user": user}
     return False, "unknown_command"
 

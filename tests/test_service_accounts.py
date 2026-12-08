@@ -91,12 +91,12 @@ def test_accounts_are_found_by_login_name_and_keep_no_login_name(config, scan):
     assert "abitron_" not in str(result.facts["accounts"])
 
 
-def test_both_findings_have_a_guide(config, scan, rules):
+def test_vendor_finding_has_a_guide_and_installer_finding_a_fix(config, scan, rules):
     _add(config, _user(VENDOR, "habitron_admin", admin=True), _user(INSTALLER, "habitron_installer"))
     result = scan(config)
     texts = Texts("de")
-    for check_id, title in (("ACC-08", "Installateur-Konto abschalten oder beschränken"), ("ACC-09", "Konto des Herstellers absichern")):
-        item = result.of(check_id)[0].to_dict()
-        guide = fixes.guide(item, texts, rules)
-        assert guide["title"] == title and guide["recheck"] is True
-        assert guide["links"] == [{"href": "/config/users", "label": "Benutzer öffnen", "target": "_top"}]
+    guide = fixes.guide(result.of("ACC-09")[0].to_dict(), texts, rules)
+    assert guide["title"] == "Konto des Herstellers absichern" and guide["recheck"] is True
+    assert guide["links"] == [{"href": "/config/users", "label": "Benutzer öffnen", "target": "_top"}]
+    installer = result.of("ACC-08")[0].to_dict()
+    assert fixes.find(installer).fix_id == "FIX-ACC-08" and fixes.guide(installer, texts, rules) is None

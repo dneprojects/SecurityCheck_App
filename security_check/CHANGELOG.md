@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.1
+
+- „Installateur-Konto noch aktiv“ lässt sich per Knopf beheben: Konto nur im Heimnetz oder abgeschaltet, mit Rücknahme.
+- Regelwerk 2026.12.11.
+
 ## 0.7.0
 
 - Neue Prüfung „Installateur-Konto“: Hinweis, solange das Konto aktiv ist und sich von außerhalb des Heimnetzes anmelden darf.

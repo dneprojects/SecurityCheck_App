@@ -73,6 +73,7 @@ Die App ändert selbst:
 | Keine Anmeldesperre | Fehlversuche bis zur Sperre, Standard 5 | Home Assistant nimmt die Änderung zurück, wenn sie nicht bestätigt wird |
 | Backup-Ziel unverschlüsselt | Verschlüsselung für alle Ziele | ja |
 | Zu viele Administratoren | ausgewählte Konten werden Benutzer | ja |
+| Installateur-Konto noch aktiv | Konto nur im Heimnetz oder abgeschaltet, nach Auswahl | ja |
 | SSH mit Passwort | Passwort aus, Zugang nur mit Schlüssel | nein, das alte Passwort wird nicht aufbewahrt |
 | Samba ohne Passwort oder für ganze Netze offen | Passwort und erlaubte Adressen | Adressliste ja, Passwort nein |
 
@@ -81,6 +82,7 @@ Dazu im Einzelnen:
 - **Anmeldesperre.** Home Assistant startet sofort neu. Danach die App öffnen und die Änderung innerhalb von fünf Minuten bestätigen. Ohne Bestätigung nimmt Home Assistant sie zurück und startet noch einmal neu.
 - **Backups.** Geht nur, wenn in Home Assistant schon ein Verschlüsselungsschlüssel festgelegt ist. Gilt für neue Backups.
 - **Administratoren.** Der Besitzer und das Konto, das die Seite gerade nutzt, stehen nicht zur Auswahl.
+- **Installateur-Konto.** Nutzt das Konto die Seite gerade selbst, ändert die App es nicht.
 - **SSH.** Geht nur, wenn in der SSH-App ein Schlüssel hinterlegt ist. Die SSH-App startet neu.
 - **Samba.** Das Passwort wird eingegeben, nicht erzeugt. Die App speichert es nicht. Erlaubt sind bis zu 8 Adressen oder Netze aus dem Heimnetz, keines größer als 256 Adressen. Die Samba-App startet neu.
 
@@ -118,7 +120,7 @@ Die App schreibt nie in Dateien von Home Assistant. Sie nutzt die Schnittstellen
 | Recht | Wofür |
 |---|---|
 | Supervisor-Rolle `manager` | Einstellungen anderer Apps lesen (Samba, SSH); beim Beheben die Optionen der Samba- und der SSH-App ändern und diese Apps neu starten |
-| Zugriff auf Home Assistant (`homeassistant_api`) | Nur beim Beheben: Anmeldesperre, Backup-Verschlüsselung und Rechte von Konten ändern |
+| Zugriff auf Home Assistant (`homeassistant_api`) | Nur beim Beheben: Anmeldesperre, Backup-Verschlüsselung, Rechte und Anmeldung von Konten ändern |
 | Host-Netz | Ports am Host und im Heimnetz so prüfen, wie andere Geräte sie sehen |
 | Konfigurationsordner, nur lesend | Konten, Backups und YAML-Dateien auswerten |
 

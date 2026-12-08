@@ -1543,7 +1543,8 @@
       "http_not_stable": "Home Assistant läuft gerade nicht mit seinen bestätigten Netzwerk-Einstellungen. Bitte dort zuerst nachsehen.",
       "no_backup_key": "Für Backups ist kein Verschlüsselungsschlüssel festgelegt. Den legt nur der Besitzer selbst fest, weil er ihn zum Wiederherstellen braucht.",
       "no_candidates": "Außer dem Besitzer und dem eigenen Konto gibt es keinen weiteren Administrator.",
-      "ssh_no_keys": "In der SSH-App ist kein Schlüssel hinterlegt. Ohne Schlüssel bleibt das Passwort, sonst wäre der Zugang gesperrt. Zuerst einen Schlüssel eintragen."
+      "ssh_no_keys": "In der SSH-App ist kein Schlüssel hinterlegt. Ohne Schlüssel bleibt das Passwort, sonst wäre der Zugang gesperrt. Zuerst einen Schlüssel eintragen.",
+      "own_account": "Das Installateur-Konto nutzt diese Seite gerade. Die Änderung nimmt ein anderes Administrator-Konto vor."
     },
     "FIX-ACC-03": {
       "what": "Nach einigen falschen Anmeldungen sperrt Home Assistant die Adresse des Absenders.",
@@ -1666,19 +1667,15 @@
       ]
     },
     "FIX-ACC-08": {
-      "title": "Installateur-Konto abschalten oder beschränken",
-      "steps": [
-        "Die Benutzerliste öffnen und das im Befund genannte Konto wählen.",
-        "Wird gerade kein Installateur gebraucht: das Konto abschalten. Für den nächsten Einsatz lässt es sich an derselben Stelle wieder einschalten.",
-        "Soll das Konto aktiv bleiben: die Anmeldung auf das Heimnetz beschränken. Von außen kommt der Installateur dann nur über ein VPN zum Router.",
-        "Gilt noch das Passwort aus der Installation, ändert es der Installateur in seinem Profil."
-      ],
-      "links": [
-        {
-          "href": "/config/users",
-          "label": "Benutzer öffnen"
-        }
-      ]
+      "what": "Das Installateur-Konto darf sich nur noch im Heimnetz anmelden oder wird abgeschaltet.",
+      "open": "aktiv, Anmeldung von überall",
+      "as_chosen": "nach Auswahl",
+      "input_mode": "Änderung",
+      "mode_local": "nur im Heimnetz",
+      "mode_off": "abgeschaltet",
+      "warn_local": "Nur im Heimnetz: Der Installateur meldet sich vor Ort an oder über ein VPN zum Router.",
+      "warn_off": "Abgeschaltet: Das Konto kann sich nicht mehr anmelden, bis es unter „Änderungen“ oder in der Benutzerliste wieder eingeschaltet wird.",
+      "warn_password": "Das Passwort des Kontos bleibt unverändert."
     },
     "FIX-ACC-09": {
       "title": "Konto des Herstellers absichern",
