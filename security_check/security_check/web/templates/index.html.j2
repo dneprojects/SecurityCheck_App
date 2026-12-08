@@ -6,23 +6,24 @@
   <text x="50" y="65" text-anchor="middle">{{ value }}</text>
 </svg>
 {% endmacro %}
+{% block help %}bedienung{% endblock %}
 {% block content %}
-<div class="page-h"><svg class="ico"><use href="#i-dash"/></svg><h1>{{ t("web.nav_overview") }}</h1></div>
-{% if status.state == "error" %}<div class="note err">{{ status.error }}</div>{% endif %}
-{% if offline %}<div class="note">{{ t("web.dev_mode") }}</div>{% endif %}
+<div class="hb-pagehead"><h1>{{ t("web.nav_overview") }}</h1></div>
+{% if status.state == "error" %}<div class="hb-note hb-bad">{{ status.error }}</div>{% endif %}
+{% if offline %}<div class="hb-note">{{ t("web.dev_mode") }}</div>{% endif %}
 
 {% if status.state == "running" %}
-<div class="pcard" id="progress">
+<section class="hb-card" id="progress">
   <h2>{{ t("web.running") }}</h2>
-  <div class="bar"><div id="fill" style="width: {{ status.percent }}%"></div></div>
-  <p class="muted" id="step">{{ status.step }}</p>
-</div>
+  <div class="hb-progress" id="fill" style="--hb-value: {{ status.percent }}%"><span></span></div>
+  <p class="hb-muted" id="step">{{ status.step }}</p>
+</section>
 {% else %}
 {% set s = last.summary if last else none %}
-<div class="pcard result">
+<section class="hb-card result" data-help="punktzahl">
   <h2>{{ t("web.score_title") }}</h2>
   {% if s %}
-  <div class="hero">
+  <div class="hero" data-help="gesamtwert">
     {{ shield(s.score, s.light, "big") }}
     <div class="total">
       <div class="label">{{ t("ui.light_" ~ s.light ~ ("" if s.light_reason in ("severity", none) else "_" ~ s.light_reason) ~ "_text") }}</div>
@@ -37,35 +38,34 @@
     {% endif %}
   </div>
   <div class="chips">
-    {% for sev in ("critical", "high", "medium", "low", "info") %}{% if s.counts[sev] %}<a class="chip sev sev-{{ sev }}" href="view/{{ last.id }}?go={{ sev }}"><b>{{ s.counts[sev] }}</b>{{ t("severity." ~ sev) }}</a>{% endif %}{% endfor %}
+    {% for sev in ("critical", "high", "medium", "low", "info") %}{% if s.counts[sev] %}<a class="chip sev sev-{{ sev }}" href="view/{{ last.id }}?go={{ sev }}"><b>{{ s.counts[sev] }}</b>{{ t("ui.chip_" ~ sev, n=s.counts[sev]) }}</a>{% endif %}{% endfor %}
   </div>
   {% elif last %}
   <p>{{ t("web.run_from", created=last.created) }}</p>
   {% else %}
   <p>{{ t("web.no_run") }}</p>
   {% endif %}
-  <form method="post" action="scan" class="buttons same">
-    <input type="hidden" name="csrf" value="{{ csrf }}">
-    {% if last %}<a class="button primary" href="view/{{ last.id }}">{{ t("web.open_report") }}</a>{% endif %}
-    <button type="submit"{{ "" if last else ' class="primary"' }}>{{ t("web.start") }}</button>
-  </form>
-</div>
+  <form method="post" action="scan" id="scan"><input type="hidden" name="csrf" value="{{ csrf }}"></form>
+</section>
 
-<details class="fold quiet">
+<details class="hb-card" data-help="umfang">
   <summary>{{ t("web.about_result") }}</summary>
-  <div class="body">
-    <p>{{ t("web.intro") }}</p>
-    {% if s and s.inside_factor %}<p>{{ t("ui.total_open" if s.inside_factor > 0.5 else "ui.total_half") }}</p>{% endif %}
-    <p>{{ t("web.scope_base") }}</p>
-    <dl class="kv">
-      <dt>{{ t("web.consent_lan") }}</dt><dd>{{ t("ui.yes") if settings.scope.lan and not offline else t("ui.no") }}</dd>
-      <dt>{{ t("web.consent_router") }}</dt><dd>{{ t("ui.yes") if settings.scope.router and not offline else t("ui.no") }}</dd>
-      <dt>{{ t("web.anonymize") }}</dt><dd>{{ t("ui.yes") if settings.scope.anonymize else t("ui.no") }}</dd>
-      <dt>{{ t("web.context") }}</dt><dd>{{ t("web.answers_count", n=answered, total=4) }}</dd>
-    </dl>
-    <p class="muted">{{ t("ui.rules_update" if bundle.source == "update" else "ui.rules_image", version=bundle.version, created=bundle.created or "") }} · <a href="settings">{{ t("web.change_settings") }}</a></p>
-  </div>
+  <p class="hb-sub">{{ t("web.intro") }}</p>
+  <p>{{ t("web.scope_base") }}</p>
+  <dl class="hb-kv">
+    <dt>{{ t("web.consent_lan") }}</dt><dd>{{ t("ui.yes") if settings.scope.lan and not offline else t("ui.no") }}</dd>
+    <dt>{{ t("web.consent_router") }}</dt><dd>{{ t("ui.yes") if settings.scope.router and not offline else t("ui.no") }}</dd>
+    <dt>{{ t("web.anonymize") }}</dt><dd>{{ t("ui.yes") if settings.scope.anonymize else t("ui.no") }}</dd>
+    <dt>{{ t("web.context") }}</dt><dd>{{ t("web.answers_count", n=answered, total=4) }}</dd>
+  </dl>
+  <p class="hb-muted">{{ t("ui.rules_update" if bundle.source == "update" else "ui.rules_image", version=bundle.version, created=bundle.created or "") }} · <a href="settings">{{ t("web.change_settings") }}</a></p>
 </details>
+{% endif %}
+{% endblock %}
+{% block actions %}
+{% if status.state != "running" %}
+    <button type="submit" form="scan" class="hb-btn hb-primary">{{ t("web.start") }}</button>
+    {% if last %}<a class="hb-btn" href="view/{{ last.id }}">{{ t("web.open_report") }}</a>{% endif %}
 {% endif %}
 {% endblock %}
 {% block script %}
@@ -75,7 +75,7 @@
   var fill = document.getElementById('fill'), step = document.getElementById('step');
   function poll() {
     fetch('status', {cache: 'no-store'}).then(function (r) { return r.json(); }).then(function (s) {
-      fill.style.width = s.percent + '%';
+      fill.style.setProperty('--hb-value', s.percent + '%');
       step.textContent = s.step;
       if (s.state === 'done' && s.report_id) { location.href = 'view/' + s.report_id; return; }
       if (s.state !== 'running') { location.reload(); return; }

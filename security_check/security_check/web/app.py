@@ -33,6 +33,7 @@ from .. import updater
 from ..rules import entry_tokens, load_rules
 from ..rules import run as run_rules
 from ..scan import ScanOptions, add_tr064, evaluate, run_scan
+from . import docs
 from .vault import RouterLogin
 
 _LOGGER = logging.getLogger(__name__)
@@ -64,24 +65,15 @@ APP = web.AppKey("sc", dict)
 
 # files the pages may load: name in the URL -> (path in the package, content type)
 _STATIC = {
-    "logo.png": ("report/static/habitron_logo.png", "image/png"),
+    "logo.png": ("web/static/habitron-logo.png", "image/png"),
+    "mark.svg": ("web/static/habitron-mark.svg", "image/svg+xml"),
     "banner.svg": ("web/static/banner.svg", "image/svg+xml"),
 }
-# The report inside the app: same look as the pages around it, without its own head. Print keeps the report's own style.
+# The report inside the app: the page around it names and dates it, and it fills the frame. Print keeps the document head.
 _EMBED_CSS = """<style>@media screen {
-:root { --bg: #fff; --card: #fff; --text: #2c2f33; --muted: #71767c; --line: #e6e8eb; --accent: #c0372d;
-  --critical: #a31621; --high: #ee7f00; --medium: #f2c200; --low: #3f6392; --info: #6b6c6e; }
-body { background: #fff; font: 14px/1.45 "Lucida Sans", Arial, Verdana, Helvetica, sans-serif; }
-main { max-width: none; padding: 0 2px 8px; }
-header.top { display: none; }
-h2 { border: 0; padding: 0; color: var(--accent); font-size: 17px; margin: 22px 0 10px; }
-.card, details { border-radius: 12px; box-shadow: 0 1px 2px rgba(20,24,28,.06), 0 6px 18px rgba(20,24,28,.06); margin: 0 0 14px; }
-details.sec { margin: 0 0 12px; overflow: hidden; }
-details.sec > summary h2 { font-size: 15px; margin: 0; }
-details.sec > .secbody, details.sec > .secbody > details > .body { border-top-color: #eef0f2; }
-details.sec .card, details.sec .secbody details { box-shadow: none; border-radius: 8px; }
-details.sec .card.finding { border-left-width: 5px; }
-.badge { color: #fff; } .sev-high, .sev-medium { color: #26272a; }
+.sc-report .hb-pagehead { display: none; }
+.sc-report .hb-pagehead + .hb-lead { display: none; }
+.sc-report .hb-content { max-width: none; padding: 0 2px var(--hb-s2); }
 }</style>"""
 SCOPE_KEYS = ("lan", "router", "anonymize")
 MARKABLE = ("LAN-02", "LAN-03", "LAN-05")  # findings whose devices the user can mark as harmless
@@ -335,6 +327,8 @@ def _page(request: web.Request, template: str, **context: Any) -> web.Response:
         t=texts.t,
         lang=texts.lang,
         css=sc["css"],
+        hb_css=sc["hb_css"],
+        hb_js=sc["hb_js"],
         csrf=sc["csrf"],
         version=VERSION,
         message=message if isinstance(message, str) else None,
@@ -496,6 +490,11 @@ async def rules_check(request: web.Request) -> web.Response:
         raise web.HTTPSeeOther("./rules?msg=update_download_failed") from None
     state = await asyncio.to_thread(updater.read_state, sc["data_dir"])
     raise web.HTTPSeeOther(f"./rules?msg=update_{state.get('result') or 'never'}")
+
+
+async def help_page(request: web.Request) -> web.Response:
+    # embed: the help panel shows the page without the frame
+    return _page(request, "help.html.j2", nav="help", doc=request.app[APP]["docs"], bare=request.query.get("embed") == "1")
 
 
 async def status(request: web.Request) -> web.Response:
@@ -913,6 +912,7 @@ def create_app(
         lstrip_blocks=True,
     )
     static = resources.files("security_check") / "report" / "static"
+    shared = resources.files("security_check") / "web" / "templates"
     app[APP] = {
         "config_dir": config_dir,
         "data_dir": data_dir,
@@ -926,6 +926,9 @@ def create_app(
         "texts": Texts(lang),
         "env": env,
         "css": (static / "report.css").read_text(encoding="utf-8"),
+        "hb_css": (shared / "habitron-ui.css").read_text(encoding="utf-8"),
+        "hb_js": (shared / "habitron-ui.js").read_text(encoding="utf-8"),
+        "docs": docs.load(),
         "csrf": secrets.token_urlsafe(32),
         "dev": dev,
         "supervisor": supervisor,
@@ -949,6 +952,7 @@ def create_app(
             web.post("/settings/router", settings_router),
             web.get("/rules", rules_page),
             web.post("/rules", rules_check),
+            web.get("/help", help_page),
             web.get("/status", status),
             web.post("/scan", start_scan),
             web.get("/view/{report_id}", view),

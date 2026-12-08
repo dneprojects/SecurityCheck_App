@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.0
+
+- Einheitliche Oberfläche Habitron UI: Kopf, Menü, Karten, Tabellen, Formulare und Knöpfe auf allen Seiten und im Bericht.
+- Hilfe: „?“ in der Kopfleiste und F1 zeigen die Dokumentation neben der Seite.
+- Zählsätze stehen bei genau einem Treffer in der Einzahl, zum Beispiel „1 Befund“.
+
 ## 0.7.2
 
 - Gesamtwert: Extern-Wert in Prozent mal 100 minus den halben Abzug aus Intern und Backups. Ist Extern nicht vollständig geprüft, zählen drei Viertel des Abzugs.

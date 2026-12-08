@@ -137,23 +137,28 @@ def test_sections_and_findings_fold(config):
     report = build_report(facts, run(facts, rules, texts, NOW), rules)
     html = render_html(report, facts, texts)
     # every heading folds its section; one is open at a time, at first the summary
-    assert html.count('<details class="sec"') == html.count("<h2>") == 8
-    assert html.count('<details class="sec" open>') == 1 and "afterprint" in html
+    assert html.count('<details class="hb-card"') == 8 and "<h2>" not in html
+    assert html.count('<details class="hb-card" data-help="punktzahl" open>') == html.count(" open>") == 1 and "afterprint" in html
+    # built from the shared components, their rules travel with the file
+    assert '<body class="hb sc-report" data-help="bericht">' in html and "Habitron UI" in html and ".hb-sev-critical" in html
+    assert 'class="badge' not in html and 'class="card' not in html and "<table>" not in html
     cards = sum(f["status"] == "finding" for f in report["findings"])
-    assert html.count('<details class="card finding') == cards > 0
+    assert html.count('<details class="hb-subcard finding"') == cards > 0
+    marks = sum(f["status"] == "finding" and f["severity"] != "info" for f in report["findings"])
+    assert len(re.findall(r'<summary><span class="hb-badge hb-sev-(?:critical|high|medium|low)">', html)) == marks > 0
     assert "<article" not in html
     # every chip leads to a card of its severity (and side)
     chips = re.findall(r'<a class="chip sev sev-[a-z]+" href="#go-([a-z]+)(?:-([a-z]+))?">', html)
     assert chips and all(
-        re.search(rf'<details class="card finding[^>]*data-sev="{sev}" data-side="{side or "[a-z]*"}"', html) for sev, side in chips
+        re.search(rf'<details class="hb-subcard finding" data-sev="{sev}" data-side="{side or "[a-z]*"}"', html) for sev, side in chips
     )
     # the summary rates both sides, every finding of a side carries its tag
-    assert html.count('<div class="side">') == 2 and '<div class="side-h">Extern<' in html and '<div class="side-h">Intern<' in html
+    assert html.count('<div class="hb-subcard side">') == 2 and '<div class="side-h">Extern<' in html and '<div class="side-h">Intern<' in html
     # green needs a complete check: without the router the outside is shown grey
     outside = report["summary"]["sides"]["outside"]
     assert (outside["light"], outside["complete"]) == ("green", False) and html.count('class="shield grey small"') == 1
     tagged = sum(f["status"] == "finding" and f["side"] != "" for f in report["findings"])
-    assert html.count('<span class="tag">') == tagged > 0
+    assert html.count('<span class="hb-badge">') == tagged > 0
     assert html.count("<details") == html.count("</details>")
 
 
@@ -201,3 +206,29 @@ def test_catalog_and_texts_are_complete():
 
 def test_english_falls_back_to_german():
     assert Texts("en").t("ui.summary") == "Zusammenfassung"
+
+
+def test_counting_sentences_follow_the_number():
+    t = Texts("de").t
+    assert t("ui.sum_findings", n=1, critical=1, high=0) == "1 Befund, davon 1 kritisch und 0 hoch."
+    assert t("ui.sum_findings", n=19, critical=1, high=5) == "19 Befunde, davon 1 kritisch und 5 hoch."
+    assert t("ui.fixed_note", n=1).startswith("1 Befund wurde nach") and t("ui.fixed_note", n=2).startswith("2 Befunde wurden nach")
+    assert t("ui.sum_not_checked", n=1, total=51) == "1 von 51 Punkten des Prüfkatalogs wurde nicht geprüft."
+    assert (t("ui.chip_info", n=1), t("ui.chip_info", n=7), t("ui.chip_high", n=1)) == ("Hinweis", "Hinweise", "Hoch")
+    assert t("ui.tokens_line", normal=5, long_lived=1, system=1) == "5 Anmeldungen, 1 langlebiges Token, 1 Systemtoken"
+    # a form may hold the number itself; a text instead of a number takes the second form
+    assert t("findings.BAK-01.ok", n=1) == "Automatische Backups sind am einzigen Ziel verschlüsselt."
+    assert t("findings.BAK-01.ok", n=3) == "Automatische Backups sind an allen 3 Zielen verschlüsselt."
+    assert t("findings.BAK-03.ok", days=1, copies="alle") == "Letztes automatisches Backup vor 1 Tag, alle Kopien werden aufbewahrt."
+    # every form in the texts has exactly two parts
+    def strings(node):
+        if isinstance(node, dict):
+            for value in node.values():
+                yield from strings(value)
+        elif isinstance(node, str):
+            yield node
+
+    table = json.loads((resources.files("security_check") / "locale" / "de.json").read_text(encoding="utf-8"))
+    for text in strings(table):
+        for part in re.findall(r"\{[^{}]*\|[^{}]*\}", re.sub(r"\{\w+\}", "", text)):
+            assert re.fullmatch(r"\{\w+\|[^|{}]*\|[^|{}]*\}", part), text

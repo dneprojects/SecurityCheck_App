@@ -1,24 +1,46 @@
 {% extends "base.html.j2" %}
+{% block help %}bedienung{% endblock %}
+{% set dots = {"green": " hb-ok", "yellow": " hb-warn", "red": " hb-bad"} %}
 {% block content %}
-<div class="page-h"><svg class="ico"><use href="#i-archive"/></svg><h1>{{ t("web.nav_archive") }}</h1></div>
-<p class="page-lead">{{ t("web.archive_lead") }} {{ t("web.reports_kept", n=keep) }}</p>
-<div class="pcard">
+<div class="hb-pagehead"><h1>{{ t("web.nav_archive") }}</h1></div>
+<p class="hb-lead">{{ t("web.archive_lead") }} {{ t("web.reports_kept", n=keep) }}</p>
+<section class="hb-card">
   <h2>{{ t("web.reports") }}</h2>
   {% if reports %}
-  <div class="rows">
+  <div class="hb-tablewrap">
+  <table class="hb-table hb-roomy">
+    <thead><tr><th>{{ t("web.archive_created") }}</th><th>{{ t("web.archive_result") }}</th><th></th></tr></thead>
+    <tbody>
     {% for r in reports %}
-    <div>
-      <span class="when">{% if r.summary %}<span class="dot {{ r.summary.light }}"></span>{% endif %}{{ r.created }}</span>
-      <span class="grow">{% if r.summary %}{{ r.summary.score }} {{ t("ui.score") }}, {{ r.summary.findings }} {{ t("ui.findings") }}{% endif %}</span>
-      <span class="act">
-        <a class="button" href="view/{{ r.id }}">{{ t("web.open") }}</a>
-        <form method="post" action="delete/{{ r.id }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit" class="link">{{ t("web.delete") }}</button></form>
-      </span>
-    </div>
+    <tr>
+      <td>{% if r.summary %}<span class="hb-dot{{ dots.get(r.summary.light, "") }}"></span> {% endif %}{{ r.created }}</td>
+      <td>{% if r.summary %}{{ r.summary.score }} {{ t("ui.score") }}, {{ r.summary.findings }} {{ t("ui.findings") }}{% endif %}</td>
+      <td>
+        <form method="post" action="delete/{{ r.id }}" id="del-{{ loop.index }}" class="hb-buttons"><input type="hidden" name="csrf" value="{{ csrf }}">
+          <a class="hb-btn hb-sm" href="view/{{ r.id }}">{{ t("web.open") }}</a>
+          <button type="submit" class="hb-btn hb-danger hb-sm" data-hb-ask="ask-{{ loop.index }}">{{ t("web.delete") }}</button></form>
+      </td>
+    </tr>
     {% endfor %}
+    </tbody>
+  </table>
   </div>
   {% else %}
-  <p class="muted">{{ t("web.reports_none") }}</p>
+  <p class="hb-muted">{{ t("web.reports_none") }}</p>
   {% endif %}
+</section>
+{% endblock %}
+{% block dialogs %}
+{% for r in reports %}
+<div class="hb-modal-back" id="ask-{{ loop.index }}" hidden>
+  <div class="hb-modal" role="dialog" aria-modal="true" aria-labelledby="ask-{{ loop.index }}-title">
+    <h2 id="ask-{{ loop.index }}-title">{{ t("web.archive_delete_ask") }}</h2>
+    <div class="hb-modal-body">{{ t("web.archive_delete_text", created=r.created) }}</div>
+    <div class="hb-modal-foot">
+      <button type="button" class="hb-btn" data-hb-close>{{ t("web.cancel") }}</button>
+      <button type="submit" form="del-{{ loop.index }}" class="hb-btn hb-danger">{{ t("web.delete") }}</button>
+    </div>
+  </div>
 </div>
+{% endfor %}
 {% endblock %}

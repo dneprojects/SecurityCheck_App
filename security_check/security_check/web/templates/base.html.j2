@@ -5,72 +5,72 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>{{ t("web.title") }}</title>
-<style>{{ css|safe }}
+<style>{{ hb_css|safe }}
+{{ css|safe }}
 {% include "ui.css" %}
+.hb-header { --hb-banner: url("{{ root }}static/banner.svg"); }
 </style>
 </head>
-<body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<body class="hb{{ " hb-embed" if bare }}" data-help="{% block help %}bedienung{% endblock %}">
+{% if bare %}
+<main class="hb-content">
+{% block bare %}{% endblock %}
+</main>
+<script>{{ hb_js|safe }}</script>
+{% else %}
+<svg class="hb-sprite" aria-hidden="true"><defs>
   <symbol id="i-dash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></symbol>
   <symbol id="i-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h8l5 5v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z"/><path d="M14 2v5h5"/><path d="M8.5 13h7M8.5 17h7"/></symbol>
   <symbol id="i-archive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="5" rx="1.2"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"/><path d="M10 13.5h4"/></symbol>
   <symbol id="i-fix" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M9 2.6h6v3H9z"/><path d="M8.5 12l2.2 2.2 4.3-4.6"/></symbol>
   <symbol id="i-set" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 13a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 4.6 11H4.5a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 11 4.6V4.5a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9z"/></symbol>
   <symbol id="i-rules" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8l7.5 2.8v6c0 4.4-3 7.9-7.5 9.6-4.5-1.7-7.5-5.2-7.5-9.6v-6z"/><path d="M8.8 11.8l2.2 2.2 4.2-4.4"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
 </defs></svg>
 {% macro entry(key, href, icon, count=0) %}
-    <a href="{{ root }}{{ href }}"{% if nav == key %} class="active" aria-current="page"{% endif %}><svg class="ico"><use href="#i-{{ icon }}"/></svg>{{ t("web.nav_" ~ key) }}{% if count %}<span class="count">{{ count }}</span>{% endif %}</a>
+    <a href="{{ root }}{{ href }}"{% if nav == key %} class="active" aria-current="page"{% endif %}><svg><use href="#i-{{ icon }}"/></svg>{{ t("web.nav_" ~ key) }}{% if count %}<span class="hb-count">{{ count }}</span>{% endif %}</a>
 {% endmacro %}
-<div class="shell">
-  <header id="head">
-    <div class="topbar">
-      <img class="brand" src="{{ root }}static/logo.png" alt="habitron">
-      <span class="apptitle">{{ t("web.title") }}</span>
-    </div>
-    <div class="bannerwrap">
-      <img class="banner" src="{{ root }}static/banner.svg" alt="" aria-hidden="true">
-      <div class="banner-overlay">
-        <button type="button" class="menu-btn" id="menu-btn" aria-label="{{ t("web.menu") }}" aria-controls="sidebar" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-        <span class="apptitle-mobile">{{ t("web.title") }}</span>
-      </div>
-    </div>
-  </header>
-  <div id="menu-backdrop"></div>
-  <div class="layout">
-    <nav class="sidebar" id="sidebar">
+<header class="hb-header">
+  <button type="button" class="hb-headbtn hb-menubtn" aria-label="{{ t("web.menu") }}"><svg width="20" height="20"><use href="#i-menu"/></svg></button>
+  <img class="hb-mark" src="{{ root }}static/mark.svg" alt="habitron">
+  <div class="hb-apptitle">{{ t("web.title") }}<small>{{ version }}</small></div>
+  <div class="hb-header-end">
+    <button type="button" class="hb-headbtn hb-helpbtn" title="{{ t("web.help_hint") }}" aria-label="{{ t("web.help") }}">?</button>
+  </div>
+</header>
+<div class="hb-backdrop"></div>
+<div class="hb-shell">
+  <nav class="hb-nav">
 {{ entry("overview", "", "dash") }}
 {% if latest %}{{ entry("report", "view/" ~ latest, "doc") }}{% endif %}
 {{ entry("archive", "archive", "archive") }}
 {{ entry("changes", "fixes", "fix", pending) }}
 {{ entry("settings", "settings", "set") }}
 {{ entry("rules", "rules", "rules") }}
-    </nav>
-    <div class="content">
-      {% if message %}<div class="note{{ " err" if message_is_error }}">{{ message }}</div>{% endif %}
-      {% if pending and nav != "changes" %}<div class="note err">{{ t("web.fix_pending") }} <a href="{{ root }}fixes">{{ t("web.fix_log") }}</a></div>{% endif %}
+{{ entry("help", "help", "book") }}
+    <div class="hb-nav-foot"><img src="{{ root }}static/logo.png" alt="habitron"></div>
+  </nav>
+  <main class="hb-content">
+    {% if message %}<div class="hb-note{{ " hb-bad" if message_is_error }}">{{ message }}</div>{% endif %}
+    {% if pending and nav != "changes" %}<div class="hb-note hb-bad">{{ t("web.fix_pending") }} <a href="{{ root }}fixes">{{ t("web.fix_log") }}</a></div>{% endif %}
 {% block content %}{% endblock %}
-      <footer>{{ t("web.footer", version=version) }}</footer>
-    </div>
-  </div>
+  </main>
 </div>
+<footer class="hb-actionbar">
+  <span class="hb-bar-info">{{ t("web.footer") }}</span>
+  <div class="hb-bar-main">
+{% block actions %}{% endblock %}
+  </div>
+</footer>
+{% block dialogs %}{% endblock %}
+<script>{{ hb_js|safe }}</script>
 <script>
-(function () {
-  var head = document.getElementById('head'), side = document.getElementById('sidebar');
-  var back = document.getElementById('menu-backdrop'), btn = document.getElementById('menu-btn');
-  function headerHeight() { document.documentElement.style.setProperty('--headerH', head.offsetHeight + 'px'); }
-  function menu(open) {
-    side.classList.toggle('open', open);
-    back.style.display = open ? 'block' : 'none';
-    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-  }
-  headerHeight();
-  window.addEventListener('resize', headerHeight);
-  window.addEventListener('load', headerHeight);
-  btn.addEventListener('click', function () { menu(!side.classList.contains('open')); });
-  back.addEventListener('click', function () { menu(false); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { menu(false); } });
-})();
+HabitronUI.text = { help: {{ t("web.help")|tojson }}, close: {{ t("web.close")|tojson }},
+  discard: { title: {{ t("web.discard_title")|tojson }}, body: {{ t("web.discard_text")|tojson }}, go: {{ t("web.discard_go")|tojson }}, stay: {{ t("web.back")|tojson }} } };
+HabitronUI.help = { url: function (topic) { return '{{ root }}help?embed=1#' + topic; } };
 </script>
 {% block script %}{% endblock %}
+{% endif %}
 </body>
 </html>

@@ -1,31 +1,30 @@
 {% extends "base.html.j2" %}
+{% block help %}bericht{% endblock %}
 {% block content %}
-<div class="page-h"><svg class="ico"><use href="#i-doc"/></svg><h1>{{ t("web.report_from", created=created) }}</h1></div>
-<div class="buttons short">
-  <button type="button" id="print" title="{{ t("web.print_hint") }}">{{ t("web.print") }}</button>
-  <a class="button" href="../download/{{ report_id }}/html" title="{{ t("web.download") }} HTML">HTML</a>
-  <a class="button" href="../download/{{ report_id }}/json" title="{{ t("web.download") }} JSON">JSON</a>
-</div>
-<iframe class="report" id="report" src="../report/{{ report_id }}?embed=1{% if go %}#go-{{ go }}{% endif %}" title="{{ t("ui.product") }}"></iframe>
+<div class="hb-pagehead"><h1>{{ t("web.report_from", created=created) }}</h1></div>
+<iframe class="report" id="report" data-help="bericht" src="../report/{{ report_id }}?embed=1{% if go %}#go-{{ go }}{% endif %}" title="{{ t("ui.product") }}"></iframe>
 {% if router_host and (router_error or not has_tr064) %}
-<details class="fold" id="router"{{ " open" if router_error }}>
+<details class="hb-card" id="router" data-help="umfang"{{ " open" if router_error }}>
   <summary>{{ t("web.tr064") }}</summary>
-  <div class="body">
-    {% if router_error %}<div class="note err">{{ router_error }}{% if router_detail %}<br><span class="muted">{{ t("web.err_detail", detail=router_detail) }}</span>{% endif %}</div>{% endif %}
-    <p class="muted">{{ t("web.tr064_text", host=router_host) }}</p>
-    {% if router_login %}
-    <form method="post" action="../router/{{ report_id }}">
-      <input type="hidden" name="csrf" value="{{ csrf }}">
-      <p class="buttons"><button type="submit" class="primary">{{ t("web.tr064_start") }}</button>
-        <a class="button" href="../settings#router">{{ t("web.tr064_change") }}</a></p>
-    </form>
-    {% else %}
-    <p>{{ t("web.tr064_need_login") }}</p>
-    <p class="buttons"><a class="button primary" href="../settings#router">{{ t("web.tr064_to_settings") }}</a></p>
-    {% endif %}
-  </div>
+  <p class="hb-sub">{{ t("web.tr064_text", host=router_host) }}</p>
+  {% if router_error %}<div class="hb-note hb-bad">{{ router_error }}{% if router_detail %}<br><span class="hb-muted">{{ t("web.err_detail", detail=router_detail) }}</span>{% endif %}</div>{% endif %}
+  {% if router_login %}
+  <form method="post" action="../router/{{ report_id }}" class="hb-buttons">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button type="submit" class="hb-btn hb-primary">{{ t("web.tr064_start") }}</button>
+    <a class="hb-btn" href="../settings#router">{{ t("web.tr064_change") }}</a>
+  </form>
+  {% else %}
+  <p>{{ t("web.tr064_need_login") }}</p>
+  <div class="hb-buttons"><a class="hb-btn hb-primary" href="../settings#router">{{ t("web.tr064_to_settings") }}</a></div>
+  {% endif %}
 </details>
 {% endif %}
+{% endblock %}
+{% block actions %}
+    <button type="button" class="hb-btn" id="print" title="{{ t("web.print_hint") }}">{{ t("web.print") }}</button>
+    <a class="hb-btn" href="../download/{{ report_id }}/html" title="{{ t("web.download") }} HTML">HTML</a>
+    <a class="hb-btn" href="../download/{{ report_id }}/json" title="{{ t("web.download") }} JSON">JSON</a>
 {% endblock %}
 {% block script %}
 <script>

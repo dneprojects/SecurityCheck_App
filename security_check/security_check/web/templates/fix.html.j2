@@ -1,107 +1,111 @@
 {% extends "base.html.j2" %}
+{% block help %}beheben{% endblock %}
 {% block content %}
-<div class="page-h"><svg class="ico"><use href="#i-fix"/></svg><h1>{{ t("web.fix_title") if fix else guide.title }}</h1></div>
-<div class="buttons"><a class="button" href="../../view/{{ report_id }}?go={{ finding.id }}">{{ t("web.back") }}</a></div>
-<article class="card finding {{ finding.severity }}">
-  <h3><span class="badge sev-{{ finding.severity }}">{{ t("severity." ~ finding.severity) }}</span> {{ finding.title }}<span class="cid">{{ finding.check_id }}</span>{% if finding.fixed %} <span class="badge fixed">{{ t("ui.fixed") }}</span>{% endif %}</h3>
-  <dl class="facts">
-    <dt>{{ t("ui.evidence") }}</dt><dd>{{ finding.evidence }}</dd>
-    {% if finding.affected %}<dt>{{ t("ui.affected") }}</dt><dd>{{ finding.affected|join(", ") }}</dd>{% endif %}
-    {% if finding.accepted %}<dt>{{ t("ui.accepted") }}</dt><dd>{{ finding.accepted|join(", ") }}</dd>{% endif %}
-    <dt>{{ t("ui.recommendation") }}</dt><dd class="do">{{ finding.recommendation }}</dd>
+<div class="hb-pagehead"><h1>{{ t("web.fix_title") if fix else guide.title }}</h1></div>
+<section class="hb-card">
+  <h2><span class="hb-badge hb-sev-{{ finding.severity }}">{{ t("severity." ~ finding.severity) }}</span> {{ finding.title }} <span class="hb-h2-end"><span class="hb-muted">{{ finding.check_id }}</span>{% if finding.fixed %}<span class="hb-badge hb-ok">{{ t("ui.fixed") }}</span>{% endif %}</span></h2>
+  <dl class="hb-kv hb-plain">
+    <dt>{{ t("ui.evidence") }}</dt><dd class="hb-long">{{ finding.evidence }}</dd>
+    {% if finding.affected %}<dt>{{ t("ui.affected") }}</dt><dd class="hb-long">{{ finding.affected|join(", ") }}</dd>{% endif %}
+    {% if finding.accepted %}<dt>{{ t("ui.accepted") }}</dt><dd class="hb-long">{{ finding.accepted|join(", ") }}</dd>{% endif %}
+    <dt>{{ t("ui.recommendation") }}</dt><dd class="hb-long"><strong>{{ finding.recommendation }}</strong></dd>
   </dl>
-</article>
+</section>
 {% if fix and not plan.possible %}
-<div class="note">{{ reason }}</div>
+<div class="hb-note">{{ reason }}</div>
 {% elif fix %}
-<form method="post" action="../../fix/{{ report_id }}/{{ finding.id }}" autocomplete="off">
+<form method="post" action="../../fix/{{ report_id }}/{{ finding.id }}" autocomplete="off" id="fix" data-hb-guard>
   <input type="hidden" name="csrf" value="{{ csrf }}">
-  <div class="pcard form">
+  <section class="hb-card">
     <h2>{{ t("web.fix_what") }}</h2>
     <p>{{ t("fixes." ~ fix.fix_id ~ ".what") }}</p>
     {% if plan.rows or plan.choices %}
-    <div class="tablewrap">
-    <table>
-      <thead><tr>{% if plan.choices %}<th></th>{% endif %}<th>{{ t("web.fix_setting") }}</th><th>{{ t("web.fix_before") }}</th><th>{{ t("web.fix_after") }}</th></tr></thead>
+    <div class="hb-tablewrap">
+    <table class="hb-table hb-roomy">
+      <thead><tr>{% if plan.choices %}<th class="hb-pick"></th>{% endif %}<th>{{ t("web.fix_setting") }}</th><th>{{ t("web.fix_before") }}</th><th>{{ t("web.fix_after") }}</th></tr></thead>
       <tbody>
       {% for row in plan.rows %}
-      <tr>{% if plan.choices %}<td></td>{% endif %}<td>{{ row.label }}</td><td>{{ row.before }}</td><td><b>{{ row.after }}</b></td></tr>
+      <tr>{% if plan.choices %}<td class="hb-pick"></td>{% endif %}<td>{{ row.label }}</td><td>{{ row.before }}</td><td><strong>{{ row.after }}</strong></td></tr>
       {% endfor %}
       {% for row in plan.choices %}
-      <tr><td><input type="checkbox" name="choice" value="{{ row.id }}" id="c-{{ row.id }}"></td><td><label for="c-{{ row.id }}">{{ row.label }}</label></td><td>{{ row.before }}</td><td><b>{{ row.after }}</b></td></tr>
+      <tr><td class="hb-pick"><input type="checkbox" name="choice" value="{{ row.id }}" id="c-{{ row.id }}"></td><td><label for="c-{{ row.id }}">{{ row.label }}</label></td><td>{{ row.before }}</td><td><strong>{{ row.after }}</strong></td></tr>
       {% endfor %}
       </tbody>
     </table>
     </div>
     {% endif %}
-    {% for field in plan.inputs %}
-    {% if field.type == "select" %}
-    <label class="row"><span>{{ field.label }}</span>
-      <select name="{{ field.name }}" required>
+    {% if plan.inputs %}
+    <div class="hb-form">
+      {% for field in plan.inputs %}
+      <label for="f-{{ field.name }}">{{ field.label }}</label>
+      {% if field.type == "select" %}
+      <div><select id="f-{{ field.name }}" name="{{ field.name }}" required>
         {% for option in field.options %}
         <option value="{{ option.value }}"{{ " selected" if option.value == field.value }}>{{ option.label }}</option>
         {% endfor %}
-      </select></label>
-    {% else %}
-    <label class="row"><span>{{ field.label }}</span>
-      <input type="{{ field.type }}" name="{{ field.name }}" autocomplete="{{ "new-password" if field.type == "password" else "off" }}"
+      </select></div>
+      {% else %}
+      <div><input id="f-{{ field.name }}" type="{{ field.type }}" name="{{ field.name }}" autocomplete="{{ "new-password" if field.type == "password" else "off" }}"
         {%- if field.value is defined and field.value is not none %} value="{{ field.value }}"{% endif %}
         {%- if field.min is defined %} min="{{ field.min }}" max="{{ field.max }}"{% endif %}
-        {%- if field.type == "password" %} maxlength="128"{% else %} maxlength="200"{% endif %} required></label>
+        {%- if field.type == "password" %} maxlength="128"{% else %} maxlength="200"{% endif %} required></div>
+      {% endif %}
+      {% endfor %}
+    </div>
     {% endif %}
-    {% endfor %}
-  </div>
+  </section>
   {% if plan.warnings %}
-  <div class="pcard">
+  <section class="hb-card hb-prose">
     <h2>{{ t("web.fix_effects") }}</h2>
-    <ul class="plain">{% for line in plan.warnings %}<li>{{ line }}</li>{% endfor %}</ul>
-  </div>
+    <ul>{% for line in plan.warnings %}<li>{{ line }}</li>{% endfor %}</ul>
+  </section>
   {% endif %}
-  <div class="pcard form">
-    <label class="check"><input type="checkbox" name="understood" value="1" required><span>{{ t("web.fix_understood") }}</span></label>
-    <p class="buttons"><button type="submit" class="primary">{{ t("web.fix_apply") }}</button></p>
-  </div>
+  <section class="hb-card">
+    <label class="hb-check"><input type="checkbox" name="understood" value="1" required> {{ t("web.fix_understood") }}</label>
+  </section>
 </form>
 {% else %}
-<div class="pcard">
+<section class="hb-card hb-prose">
   <h2>{{ t("web.fix_steps") }}</h2>
   <ol>{% for step in guide.steps %}<li>{{ step }}</li>{% endfor %}</ol>
   {% if guide.links %}
-  <p class="buttons">{% for link in guide.links %}<a class="button" href="{{ link.href }}" target="{{ link.target }}" rel="noopener noreferrer">{{ link.label }}</a>{% endfor %}</p>
+  <div class="hb-buttons">{% for link in guide.links %}<a class="hb-btn" href="{{ link.href }}" target="{{ link.target }}" rel="noopener noreferrer">{{ link.label }}</a>{% endfor %}</div>
   {% endif %}
-</div>
+</section>
 {% if finding.entries %}
-<form method="post" action="../../accept/{{ report_id }}/{{ finding.id }}">
+<form method="post" action="../../accept/{{ report_id }}/{{ finding.id }}" data-hb-guard>
   <input type="hidden" name="csrf" value="{{ csrf }}">
-  <div class="pcard form">
+  <section class="hb-card">
     <h2>{{ t("web.accept_title") }}</h2>
-    <p>{{ t("web.accept_text") }}</p>
-    <div class="tablewrap">
-    <table>
+    <p class="hb-sub">{{ t("web.accept_text") }}</p>
+    <div class="hb-tablewrap">
+    <table class="hb-table hb-roomy">
       <tbody>
       {% for entry in finding.entries %}
       <tr>
-        <td><input type="checkbox" name="entry" value="{{ entry.id }}" id="e-{{ loop.index }}"{{ " checked" if entry.accepted }}></td>
+        <td class="hb-pick"><input type="checkbox" name="entry" value="{{ entry.id }}" id="e-{{ loop.index }}"{{ " checked" if entry.accepted }}></td>
         <td><label for="e-{{ loop.index }}">{{ entry.label }}</label></td>
-        <td>{% if entry.href and (entry.href.startswith("http://") or entry.href.startswith("https://")) %}<a class="button" href="{{ entry.href }}" target="_blank" rel="noopener noreferrer">{{ t("web.open") }}</a>{% endif %}</td>
+        <td>{% if entry.href and (entry.href.startswith("http://") or entry.href.startswith("https://")) %}<a class="hb-btn hb-sm" href="{{ entry.href }}" target="_blank" rel="noopener noreferrer">{{ t("web.open") }}</a>{% endif %}</td>
       </tr>
       {% endfor %}
       </tbody>
     </table>
     </div>
-    <p class="buttons"><button type="submit" class="primary">{{ t("web.accept_save") }}</button></p>
-  </div>
+    <div class="hb-buttons"><button type="submit" class="hb-btn">{{ t("web.accept_save") }}</button></div>
+  </section>
 </form>
 {% elif needs_scan %}
-<p class="muted">{{ t("web.accept_needs_scan") }}</p>
+<p class="hb-muted">{{ t("web.accept_needs_scan") }}</p>
 {% endif %}
 {% if guide.recheck %}
-<form method="post" action="../../recheck/{{ report_id }}/{{ finding.id }}">
-  <input type="hidden" name="csrf" value="{{ csrf }}">
-  <p class="buttons"><button type="submit" class="primary">{{ t("web.fix_recheck") }}</button> <span class="muted">{{ t("web.fix_recheck_text") }}</span></p>
-</form>
+<form method="post" action="../../recheck/{{ report_id }}/{{ finding.id }}" id="recheck"><input type="hidden" name="csrf" value="{{ csrf }}"></form>
 {% else %}
-<p class="muted">{{ t("web.fix_recheck_scan") }}</p>
+<p class="hb-muted">{{ t("web.fix_recheck_scan") }}</p>
 {% endif %}
 {% endif %}
+{% endblock %}
+{% block actions %}
+    <a class="hb-btn" href="../../view/{{ report_id }}?go={{ finding.id }}" accesskey="z">{{ t("web.back") }}</a>
+    {% if fix and plan.possible %}<button type="submit" form="fix" class="hb-btn hb-primary">{{ t("web.fix_apply") }}</button>
+    {% elif not fix and guide.recheck %}<button type="submit" form="recheck" class="hb-btn hb-primary" title="{{ t("web.fix_recheck_text") }}">{{ t("web.fix_recheck") }}</button>{% endif %}
 {% endblock %}

@@ -84,7 +84,7 @@ def test_same_measure_is_listed_once(config, rules):
     facts = _network_facts(config, rules)
     _, report, html = evaluate(facts, rules, Texts("de"), NOW)
     measure = "Portfreigabe am Router löschen. Fernzugriff über Home Assistant Cloud oder VPN führen."
-    todo = html[html.index('<div class="card todo">') : html.index("Nicht geprüft")]
+    todo = html[html.index('<table class="hb-table hb-roomy todo">') : html.index("Nicht geprüft")]
     assert todo.count(measure) == 1
     assert "NET-03, RTR-01" in todo
     assert sum(1 for f in report["findings"] if f["recommendation"] == measure) == 2

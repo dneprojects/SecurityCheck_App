@@ -1,35 +1,36 @@
 {% extends "base.html.j2" %}
+{% block help %}regelwerk-aktualisieren{% endblock %}
 {% block content %}
-<div class="page-h"><svg class="ico"><use href="#i-rules"/></svg><h1>{{ t("web.nav_rules") }}</h1></div>
-<p class="page-lead">{{ t("web.rules_lead") }}</p>
-<div class="pcard">
+<div class="hb-pagehead"><h1>{{ t("web.nav_rules") }}</h1></div>
+<p class="hb-lead">{{ t("web.rules_lead") }}</p>
+<section class="hb-card">
   <h2>{{ t("web.rules_used") }}</h2>
-  <dl class="kv">
+  <dl class="hb-kv">
     <dt>{{ t("web.rules_version") }}</dt><dd>{{ bundle.version }}</dd>
     {% if bundle.created %}<dt>{{ t("web.rules_created") }}</dt><dd>{{ bundle.created[:10] }}</dd>{% endif %}
     <dt>{{ t("web.rules_source") }}</dt><dd>{{ t("web.rules_source_update" if bundle.source == "update" else "web.rules_source_image") }}</dd>
-    <dt>{{ t("web.rules_content") }}</dt><dd>{{ t("web.rules_content_line", **counts) }}</dd>
+    <dt>{{ t("web.rules_content") }}</dt><dd class="hb-long">{{ t("web.rules_content_line", **counts) }}</dd>
   </dl>
-</div>
-<div class="pcard">
+</section>
+<section class="hb-card">
   <h2>{{ t("web.rules_origin") }}</h2>
   <p>{{ t("web.rules_origin_app") }}</p>
   <p>{{ t("web.rules_origin_bundle") }}</p>
-  <dl class="kv">
-    <dt>{{ t("web.rules_origin_url") }}</dt><dd>{{ rules_url }}</dd>
+  <dl class="hb-kv">
+    <dt>{{ t("web.rules_origin_url") }}</dt><dd class="hb-long">{{ rules_url }}</dd>
     <dt>{{ t("web.opt_rules_update") }}</dt><dd>{{ t("web.on") if update is not none else t("web.off") }}</dd>
     {% if update is not none %}
     <dt>{{ t("web.rules_last_check") }}</dt><dd>{% if update.checked %}{{ update.checked[:16]|replace("T", " ") }}: {% endif %}{{ t("web.update_" ~ (update.result or "never")) }}</dd>
     {% endif %}
   </dl>
   {% if update is not none %}
-  <form method="post" action="rules" class="buttons">
+  <form method="post" action="rules" class="hb-buttons">
     <input type="hidden" name="csrf" value="{{ csrf }}">
-    <button type="submit">{{ t("web.rules_check_now") }}</button>
+    <button type="submit" class="hb-btn">{{ t("web.rules_check_now") }}</button>
   </form>
   {% else %}
-  <p class="muted">{{ t("web.rules_origin_off") }}</p>
+  <p class="hb-muted">{{ t("web.rules_origin_off") }}</p>
   {% endif %}
-  <p class="muted">{{ t("web.online_on") if online else t("web.online_off") }}</p>
-</div>
+  <p class="hb-muted">{{ t("web.online_on") if online else t("web.online_off") }}</p>
+</section>
 {% endblock %}

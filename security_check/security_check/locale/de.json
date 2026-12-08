@@ -18,10 +18,10 @@
     "light_green_text": "Keine kritischen oder hohen Befunde",
     "light_red_score_text": "Viele Befunde offen",
     "light_yellow_score_text": "Mehrere mittlere Befunde offen",
-    "sum_findings": "{n} Befunde, davon {critical} kritisch und {high} hoch.",
+    "sum_findings": "{n} {n|Befund|Befunde}, davon {critical} kritisch und {high} hoch.",
     "sum_no_findings": "Keine Befunde in den geprüften Punkten.",
-    "sum_checked": "{ok} von {checked} geprüften Punkten sind ohne Befund.",
-    "sum_not_checked": "{n} von {total} Punkten des Prüfkatalogs wurden nicht geprüft.",
+    "sum_checked": "{ok} von {checked} geprüften Punkten {ok|ist|sind} ohne Befund.",
+    "sum_not_checked": "{n} von {total} Punkten des Prüfkatalogs {n|wurde|wurden} nicht geprüft.",
     "sum_top": "Am wichtigsten",
     "findings": "Befunde",
     "notes": "Hinweise",
@@ -48,14 +48,14 @@
     "no": "nein",
     "unknown": "unbekannt",
     "tokens": "Anmeldungen und Token",
-    "tokens_line": "{normal} Anmeldungen, {long_lived} langlebige Token, {system} Systemtoken",
+    "tokens_line": "{normal} {normal|Anmeldung|Anmeldungen}, {long_lived} {long_lived|langlebiges|langlebige} Token, {system} Systemtoken",
     "integrations": "Integrationen",
-    "integrations_line": "{entries} Einträge aus {domains} Integrationen",
+    "integrations_line": "{entries} {entries|Eintrag|Einträge} aus {domains} {domains|Integration|Integrationen}",
     "custom_components": "Fremd-Integrationen",
     "component": "Integration",
     "version": "Version",
     "devices": "Geräte",
-    "devices_line": "{total} Geräte",
+    "devices_line": "{total} {total|Gerät|Geräte}",
     "manufacturer": "Hersteller",
     "count": "Anzahl",
     "others": "weitere",
@@ -83,7 +83,7 @@
     "redacted": "[geschwärzt]",
     "unlimited": "unbegrenzt ({value})",
     "yaml_hit": "{file}, Zeile {line}: {key} ({length} Zeichen)",
-    "and_more": "und {n} weitere",
+    "and_more": "und {n} mehr",
     "and": "und",
     "all": "alle",
     "src_files": "Konfigurationsdateien",
@@ -114,7 +114,7 @@
     "flag_unprotected": "Schutzmodus aus",
     "flag_update": "Update offen",
     "host_ports": "Offene Ports am HA-Host",
-    "host_ports_line": "{scanned} Ports an {target} geprüft, {open} offen.",
+    "host_ports_line": "{scanned} {scanned|Port|Ports} an {target} geprüft, {open} offen.",
     "port": "Port",
     "service": "Dienst",
     "login": "Anmeldung",
@@ -128,7 +128,7 @@
     "mqtt_open": "keine",
     "mqtt_closed": "ja",
     "lan_hosts": "Geräte im Heimnetz",
-    "lan_line": "{hosts} Geräte in {subnet} gefunden.",
+    "lan_line": "{hosts} {hosts|Gerät|Geräte} in {subnet} gefunden.",
     "address": "Adresse",
     "name": "Name",
     "vendor_id": "Hersteller-Kennung",
@@ -160,10 +160,10 @@
     "analytics_statistics": "Statistik",
     "analytics_diagnostics": "Diagnose und Absturzberichte",
     "analytics_snapshots": "Gerätedaten",
-    "apps_count": ", {n} Apps",
+    "apps_count": ", {n} {n|App|Apps}",
     "fixed": "behoben",
     "fixed_on": "behoben am {date}",
-    "fixed_note": "{n} Befunde wurden nach diesem Bericht behoben. Punktzahl und Ampel zeigen den Stand davor, ein neuer Lauf den aktuellen.",
+    "fixed_note": "{n} {n|Befund wurde|Befunde wurden} nach diesem Bericht behoben. Punktzahl und Ampel zeigen den Stand davor, ein neuer Lauf den aktuellen.",
     "side_outside": "Extern",
     "side_inside": "Intern",
     "side_outside_text": "Router, Fernzugriff, Cloud",
@@ -183,9 +183,12 @@
     "not_counted": "Nicht mitgezählt: {names}.",
     "light_yellow_relieved_text": "Kritische Befunde nur intern",
     "light_green_relieved_text": "Hohe Befunde nur intern",
-    "total_half": "Gesamtwert: Extern mal Intern. Interne Befunde zählen zur Hälfte.",
-    "total_open": "Gesamtwert: Extern mal Intern. Interne Befunde zählen zu drei Vierteln, weil Extern nicht vollständig geprüft ist.",
-    "total": "Gesamtwert"
+    "total": "Gesamtwert",
+    "chip_critical": "Kritisch",
+    "chip_high": "Hoch",
+    "chip_medium": "Mittel",
+    "chip_low": "Niedrig",
+    "chip_info": "{n|Hinweis|Hinweise}"
   },
   "severity": {
     "critical": "Kritisch",
@@ -448,16 +451,16 @@
   },
   "findings": {
     "ACC-01": {
-      "ok": "Alle {total} Konten nutzen einen zweiten Faktor.",
+      "ok": "{total|Das einzige Konto nutzt|Alle {total} Konten nutzen} einen zweiten Faktor.",
       "no_mfa": {
         "title": "Konten ohne 2FA",
-        "evidence": "{n} von {total} Konten mit Passwort haben keinen zweiten Faktor. Fernzugriff: {remote}.",
+        "evidence": "{n} von {total} {total|Konto|Konten} mit Passwort {n|hat|haben} keinen zweiten Faktor. Fernzugriff: {remote}.",
         "risk": "Ein erratenes oder abgegriffenes Passwort genügt für den Zugriff auf die Anlage.",
         "recommendation": "Für jedes Konto unter Profil → Sicherheit eine Authenticator-App einrichten."
       },
       "no_mfa_local": {
         "title": "Lokale Konten ohne 2FA",
-        "evidence": "Konten ohne zweiten Faktor: {n}. Sie dürfen sich nur im Heimnetz anmelden.",
+        "evidence": "Konten ohne zweiten Faktor: {n}. {n|Es darf|Sie dürfen} sich nur im Heimnetz anmelden.",
         "risk": "Im Heimnetz genügt das Passwort.",
         "recommendation": "Auch für lokale Konten eine Authenticator-App einrichten."
       },
@@ -469,16 +472,16 @@
       }
     },
     "ACC-02": {
-      "ok": "Administratorrechte: {n} Konto.",
+      "ok": "Administratorrechte: {n} {n|Konto|Konten}.",
       "many_admins": {
         "title": "Zu viele Administratoren",
-        "evidence": "{n} von {total} Konten sind Administrator.",
+        "evidence": "{n} von {total} Konten {n|ist|sind} Administrator.",
         "risk": "Jedes dieser Konten kann Apps installieren, Benutzer anlegen und alle Geräte steuern.",
         "recommendation": "Administratorrechte nur dem Konto lassen, das die Anlage pflegt (Einstellungen → Personen → Benutzer)."
       }
     },
     "ACC-03": {
-      "ok": "Sperre nach {threshold} Fehlversuchen aktiv.",
+      "ok": "Sperre nach {threshold} {threshold|Fehlversuch|Fehlversuchen} aktiv.",
       "no_threshold": {
         "title": "Keine Sperre nach Fehlversuchen",
         "evidence": "Schwelle: {threshold_text}. IP-Sperre: {ban}. Quelle: {source}.",
@@ -601,7 +604,7 @@
       },
       "wide_hosts": {
         "title": "Samba für ganze private Adressbereiche freigegeben",
-        "evidence": "{wide} von {total} Einträgen in allow_hosts umfassen mehr als ein Heimnetz. Freigaben: {shares}.",
+        "evidence": "{wide} von {total} {total|Eintrag|Einträgen} in allow_hosts {wide|umfasst|umfassen} mehr als ein Heimnetz. Freigaben: {shares}.",
         "risk": "Jedes Gerät im Netz kann das Passwort durchprobieren. Die Freigaben enthalten Zugangsdaten und Backups.",
         "recommendation": "allow_hosts auf einzelne Rechner begrenzen und nur benötigte Freigaben einschalten. App stoppen, wenn sie nicht gebraucht wird."
       },
@@ -622,7 +625,7 @@
       }
     },
     "ADD-05": {
-      "ok": "{n} laufende Apps ohne erweiterte Rechte.",
+      "ok": "{n} laufende {n|App|Apps} ohne erweiterte Rechte.",
       "low_rating": {
         "title": "Apps mit niedriger Sicherheitsbewertung",
         "evidence": "Der Supervisor bewertet diese Apps mit höchstens {limit} von 8 Punkten.",
@@ -655,7 +658,7 @@
       }
     },
     "ADD-06": {
-      "ok": "System und {n} Apps sind aktuell.",
+      "ok": "System und {n} {n|App|Apps} sind aktuell.",
       "system": {
         "title": "Updates für das System offen",
         "evidence": "Für diese Teile gibt es eine neuere Version.",
@@ -664,7 +667,7 @@
       },
       "addons": {
         "title": "Updates für Apps offen",
-        "evidence": "{n} von {total} Apps sind nicht aktuell.",
+        "evidence": "{n} von {total} {total|App|Apps} {n|ist|sind} nicht aktuell.",
         "risk": "Bekannte Lücken in Apps bleiben offen.",
         "recommendation": "App-Updates einspielen oder automatische Updates je App einschalten."
       },
@@ -688,7 +691,7 @@
       }
     },
     "ADD-07": {
-      "ok": "{n} App-Ports geprüft, keiner antwortet ohne Anmeldung.",
+      "ok": "{n} {n|App-Port|App-Ports} geprüft, keiner antwortet ohne Anmeldung.",
       "stream": {
         "title": "Kamera- oder Stream-Dienst ohne Anmeldung",
         "evidence": "Die Seite antwortet im Heimnetz ohne Anmeldung.",
@@ -724,7 +727,7 @@
       }
     },
     "ADD-09": {
-      "ok": "{n} Netzlaufwerke eingebunden, ohne Auffälligkeit.",
+      "ok": "{n} {n|Netzlaufwerk|Netzlaufwerke} eingebunden, ohne Auffälligkeit.",
       "smb1": {
         "title": "Netzlaufwerk mit SMB1",
         "evidence": "Das Laufwerk ist mit SMB-Version 1.0 eingebunden.",
@@ -733,7 +736,7 @@
       },
       "failed": {
         "title": "Netzlaufwerk nicht verbunden",
-        "evidence": "Der Supervisor meldet {n} von {total} Laufwerken als nicht aktiv.",
+        "evidence": "Der Supervisor meldet {n} von {total} {total|Laufwerk|Laufwerken} als nicht aktiv.",
         "risk": "Backups auf dieses Laufwerk schlagen fehl.",
         "recommendation": "Verbindung unter Einstellungen → System → Speicher prüfen."
       },
@@ -760,13 +763,13 @@
       },
       "issues": {
         "title": "Offene Hinweise des Supervisors",
-        "evidence": "{n} Hinweise stehen unter Reparaturen.",
+        "evidence": "{n} {n|Hinweis steht|Hinweise stehen} unter Reparaturen.",
         "risk": "Einzelne Funktionen können eingeschränkt sein.",
         "recommendation": "Hinweise unter Einstellungen → System → Reparaturen durchsehen."
       }
     },
     "CFG-01": {
-      "ok": "Keine Zugangsdaten im Klartext in {files} YAML-Dateien gefunden.",
+      "ok": "Keine Zugangsdaten im Klartext in {files} {files|YAML-Datei|YAML-Dateien} gefunden.",
       "plain": {
         "title": "Zugangsdaten im Klartext in der YAML-Konfiguration",
         "evidence": "{detail}",
@@ -802,7 +805,7 @@
       }
     },
     "BAK-01": {
-      "ok": "Automatische Backups sind an allen {n} Zielen verschlüsselt.",
+      "ok": "Automatische Backups sind {n|am einzigen Ziel|an allen {n} Zielen} verschlüsselt.",
       "no_password": {
         "title": "Automatische Backups ohne Verschlüsselung",
         "evidence": "Kein Verschlüsselungsschlüssel für automatische Backups gesetzt.",
@@ -811,16 +814,16 @@
       },
       "agent_unprotected": {
         "title": "Backup-Kopie unverschlüsselt",
-        "evidence": "{n} von {total} Zielen ohne Verschlüsselung.",
+        "evidence": "{n} von {total} {total|Ziel|Zielen} ohne Verschlüsselung.",
         "risk": "Wer das Ziel erreicht, liest alle Zugangsdaten und Anmeldetoken der Anlage.",
         "recommendation": "Für dieses Ziel in den Backup-Einstellungen die Verschlüsselung einschalten."
       }
     },
     "BAK-03": {
-      "ok": "Letztes automatisches Backup vor {days} Tagen, {copies} Kopien werden aufbewahrt.",
+      "ok": "Letztes automatisches Backup vor {days} {days|Tag|Tagen}, {copies} {copies|Kopie wird|Kopien werden} aufbewahrt.",
       "stale": {
         "title": "Letztes automatisches Backup zu alt",
-        "evidence": "Abgeschlossen am {date}, vor {days} Tagen.",
+        "evidence": "Abgeschlossen am {date}, vor {days} {days|Tag|Tagen}.",
         "risk": "Nach einem Defekt oder Angriff fehlt ein aktueller Stand.",
         "recommendation": "Zeitplan und Speicherziel in Einstellungen → System → Backups prüfen."
       },
@@ -850,10 +853,10 @@
       }
     },
     "NET-01": {
-      "ok": "{n} offene Ports am Host, alle zugeordnet.",
+      "ok": "{n} {n|offener Port am Host, zugeordnet|offene Ports am Host, alle zugeordnet}.",
       "unknown": {
         "title": "Offene Ports am Host ohne Zuordnung",
-        "evidence": "{n} von {total} offenen Ports gehören zu keinem bekannten Dienst und keiner App.",
+        "evidence": "{n} von {total} {total|offenen Port|offenen Ports} {n|gehört|gehören} zu keinem bekannten Dienst und keiner App.",
         "risk": "Unbekannte Dienste sind aus dem Heimnetz erreichbar.",
         "recommendation": "Herkunft klären (oft Apps im Host-Netz) und nicht benötigte Dienste abschalten."
       },
@@ -871,7 +874,7 @@
       }
     },
     "NET-02": {
-      "ok": "{n} Weboberflächen am Host geprüft, keine ohne Anmeldung.",
+      "ok": "{n} {n|Weboberfläche|Weboberflächen} am Host geprüft, keine ohne Anmeldung.",
       "open": {
         "title": "Weboberfläche am Host ohne Anmeldung",
         "evidence": "Die Seite antwortet im Heimnetz ohne Anmeldung.",
@@ -901,25 +904,25 @@
       }
     },
     "NET-04": {
-      "ok": "Nur {n} weitere Geräte im Netz des HA-Hosts.",
+      "ok": "Nur {n} {n|weiteres Gerät|weitere Geräte} im Netz des HA-Hosts.",
       "flat": {
         "title": "Alle Geräte in einem Netz",
-        "evidence": "Im Netz {subnet} liegen Home Assistant und {n} weitere Geräte. Gäste im selben WLAN: {shared}.",
+        "evidence": "Im Netz {subnet} liegen Home Assistant und {n} {n|weiteres Gerät|weitere Geräte}. Gäste im selben WLAN: {shared}.",
         "risk": "Ein übernommenes Gerät erreicht alle anderen, auch Home Assistant.",
         "recommendation": "Gäste ins Gastnetz legen. IoT-Geräte in ein eigenes Netz, wenn der Router das kann."
       }
     },
     "LAN-01": {
-      "ok": "{n} Geräte gefunden, alle sind Home Assistant bekannt.",
+      "ok": "{n} {n|Gerät gefunden, es ist|Geräte gefunden, alle sind} Home Assistant bekannt.",
       "unknown": {
         "title": "Unbekannte Geräte im Heimnetz",
-        "evidence": "Der Scan fand {n} Geräte im Heimnetz, {unknown} davon kennt Home Assistant nicht. Die Liste steht im Inventar.",
+        "evidence": "Der Scan fand {n} {n|Gerät|Geräte} im Heimnetz, {unknown} davon kennt Home Assistant nicht. Die Liste steht im Inventar.",
         "risk": "Unbekannte Geräte sind meist Telefone oder Rechner.",
         "recommendation": "Liste im Inventar durchsehen und Unbekanntes zuordnen."
       }
     },
     "LAN-02": {
-      "ok": "{n} Weboberflächen im Heimnetz geprüft, keine ohne Anmeldung.",
+      "ok": "{n} {n|Weboberfläche|Weboberflächen} im Heimnetz geprüft, keine ohne Anmeldung.",
       "sensitive": {
         "title": "Steuerung oder Kamera ohne Anmeldung",
         "evidence": "Die Seite antwortet im Heimnetz ohne Anmeldung.",
@@ -940,7 +943,7 @@
       }
     },
     "LAN-03": {
-      "ok": "{n} Geräte geprüft, keine offenen Steuer-Ports.",
+      "ok": "{n} {n|Gerät|Geräte} geprüft, keine offenen Steuer-Ports.",
       "insecure": {
         "title": "Telnet oder FTP offen",
         "evidence": "Der Port nimmt Verbindungen an.",
@@ -994,7 +997,7 @@
       }
     },
     "RTR-02": {
-      "ok": "{model}: keine aktiven Portfreigaben ({n} Einträge gelesen).",
+      "ok": "{model}: keine aktiven Portfreigaben ({n} {n|Eintrag|Einträge} gelesen).",
       "ha_exposed": {
         "title": "Home Assistant ist aus dem Internet erreichbar",
         "evidence": "Der Router leitet einen Port direkt an Home Assistant weiter.",
@@ -1015,7 +1018,7 @@
       }
     },
     "LAN-04": {
-      "ok": "{n} Gerätemodelle gegen {entries} Einträge geprüft, kein Treffer.",
+      "ok": "{n} {n|Gerätemodell|Gerätemodelle} gegen {entries} {entries|Eintrag|Einträge} geprüft, kein Treffer.",
       "affected": {
         "title": "{title}",
         "evidence": "{id}. Die Firmware ist älter als {fixed}.",
@@ -1036,7 +1039,7 @@
       }
     },
     "LAN-05": {
-      "ok": "{n} Weboberflächen geprüft, kein Gerätetyp mit bekanntem Werkspasswort.",
+      "ok": "{n} {n|Weboberfläche|Weboberflächen} geprüft, kein Gerätetyp mit bekanntem Werkspasswort.",
       "hint": {
         "title": "Geräte mit bekanntem Werkspasswort prüfen",
         "evidence": "Gerätetypen: {kinds}.",
@@ -1045,7 +1048,7 @@
       }
     },
     "RTR-03": {
-      "ok": "Router-Firmware ist aktuell ({n} Geräte).",
+      "ok": "Router-Firmware ist aktuell ({n} {n|Gerät|Geräte}).",
       "outdated": {
         "title": "Router-Firmware veraltet",
         "evidence": "Es gibt eine neuere Version des Herstellers.",
@@ -1054,7 +1057,7 @@
       }
     },
     "GEN-02": {
-      "ok": "{n} Integrationen geprüft, keine mit bekannter Cloud-Pflicht.",
+      "ok": "{n} {n|Integration|Integrationen} geprüft, keine mit bekannter Cloud-Pflicht.",
       "cloud": {
         "title": "Integrationen mit Hersteller-Cloud",
         "evidence": "Diese Geräte werden über Server des Herstellers gesteuert.",
@@ -1069,7 +1072,7 @@
       }
     },
     "CFG-06": {
-      "ok": "{n} eigene Integrationen, alle aktuell.",
+      "ok": "{n} {n|eigene Integration, aktuell|eigene Integrationen, alle aktuell}.",
       "critical": {
         "title": "Als gefährlich gemeldete Integration installiert",
         "evidence": "Der Store führt die Integration als kritisch.",
@@ -1084,7 +1087,7 @@
       },
       "stale": {
         "title": "Eigene Integrationen ohne Pflege",
-        "evidence": "Seit mindestens {months} Monaten gab es keine Änderung.",
+        "evidence": "Seit mindestens {months} {months|Monat|Monaten} gab es keine Änderung.",
         "risk": "Fehler werden nicht mehr behoben.",
         "recommendation": "Prüfen, ob es einen gepflegten Ersatz gibt. Sonst entfernen, wenn nicht gebraucht."
       },
@@ -1096,10 +1099,10 @@
       }
     },
     "CFG-07": {
-      "ok": "{n} Integrationen geprüft, keine mit abgeschalteter Verschlüsselung.",
+      "ok": "{n} {n|Integration|Integrationen} geprüft, keine mit abgeschalteter Verschlüsselung.",
       "esphome_plain": {
         "title": "ESPHome-Geräte ohne Verschlüsselung",
-        "evidence": "Für {n} von {total} Geräten ist kein Schlüssel hinterlegt.",
+        "evidence": "Für {n} von {total} {total|Gerät|Geräten} ist kein Schlüssel hinterlegt.",
         "risk": "Jedes Gerät im Heimnetz kann mitlesen und die Geräte schalten.",
         "recommendation": "In der ESPHome-Konfiguration api: encryption: einschalten und das Gerät neu flashen."
       },
@@ -1111,10 +1114,10 @@
       }
     },
     "ACC-05": {
-      "ok": "Langlebige Zugriffstoken: {n}, keines länger als {days} Tage ungenutzt.",
+      "ok": "Langlebige Zugriffstoken: {n}, keines länger als {days} {days|Tag|Tage} ungenutzt.",
       "unused": {
         "title": "Langlebige Zugriffstoken ohne Nutzung",
-        "evidence": "{n} von {total} Token seit mindestens {days} Tagen nicht benutzt.",
+        "evidence": "{n} von {total} Token seit mindestens {days} {days|Tag|Tagen} nicht benutzt.",
         "risk": "Ein vergessenes Token gilt zehn Jahre und gibt vollen Zugriff im Namen des Kontos.",
         "recommendation": "Nicht mehr gebrauchte Token im Profil des jeweiligen Kontos löschen."
       },
@@ -1126,7 +1129,7 @@
       }
     },
     "ACC-06": {
-      "ok": "{total} Konten, alle aktiv und mit Anmeldung. Nur im Heimnetz nutzbar: {local}.",
+      "ok": "{total} {total|Konto, aktiv|Konten, alle aktiv} und mit Anmeldung. Nur im Heimnetz nutzbar: {local}.",
       "inactive": {
         "title": "Deaktivierte Konten",
         "evidence": "Diese Konten sind abgeschaltet, aber noch vorhanden.",
@@ -1186,7 +1189,7 @@
       },
       "with_entities": {
         "title": "KI-Dienst im Internet mit freigegebenen Entitäten",
-        "evidence": "Eingerichtet: {services}. Für Assist freigegeben: {n} Entitäten, davon sensibel: {sensitive}.",
+        "evidence": "Eingerichtet: {services}. Für Assist freigegeben: {n} {n|Entität|Entitäten}, davon sensibel: {sensitive}.",
         "risk": "Namen und Zustände der freigegebenen Entitäten können an den Anbieter gehen. Darf der Dienst steuern, kann er sie schalten.",
         "recommendation": "Freigaben für Assist auf das Nötige kürzen, Schlösser und Alarmanlagen ausnehmen."
       }
@@ -1213,13 +1216,13 @@
       "ok": "Verweise auf secrets.yaml: {n}.",
       "missing": {
         "title": "secrets.yaml fehlt",
-        "evidence": "{n} Zeilen verweisen auf secrets.yaml, die Datei gibt es nicht.",
+        "evidence": "{n} {n|Zeile verweist|Zeilen verweisen} auf secrets.yaml, die Datei gibt es nicht.",
         "risk": "Konfigurationsfehler: die betroffenen Einträge werden nicht geladen.",
         "recommendation": "Datei anlegen oder die Verweise entfernen."
       },
       "unused": {
         "title": "secrets.yaml wird nicht genutzt",
-        "evidence": "{n} Zugangsdaten stehen im Klartext, kein Eintrag verweist auf secrets.yaml.",
+        "evidence": "Zugangsdaten im Klartext: {n}. Kein Eintrag verweist auf secrets.yaml.",
         "risk": "Wer eine Konfigurationsdatei weitergibt, gibt die Zugangsdaten mit.",
         "recommendation": "Zugangsdaten nach secrets.yaml auslagern und mit !secret einbinden."
       }
@@ -1240,7 +1243,7 @@
       },
       "wide_proxy": {
         "title": "Ganze Netze gelten als vertrauenswürdiger Proxy",
-        "evidence": "{wide} von {n} Einträgen in trusted_proxies umfassen mehr als 256 Adressen ({source}).",
+        "evidence": "{wide} von {n} {n|Eintrag|Einträgen} in trusted_proxies {wide|umfasst|umfassen} mehr als 256 Adressen ({source}).",
         "risk": "Jedes Gerät in diesen Netzen kann eine fremde Herkunftsadresse vortäuschen.",
         "recommendation": "trusted_proxies auf die Adresse des eigenen Proxys begrenzen."
       }
@@ -1276,7 +1279,7 @@
       }
     },
     "BAK-02": {
-      "ok": "{n} Backup-Ziele, davon {away} bei einem Speicherdienst außer Haus.",
+      "ok": "{n} {n|Backup-Ziel|Backup-Ziele}, davon {away} bei einem Speicherdienst außer Haus.",
       "local_only": {
         "title": "Backups liegen nur auf dem Gerät selbst",
         "evidence": "Ziele: {agents}.",
@@ -1294,10 +1297,10 @@
       "ok": "Backups enthalten Konten, Zugriffstoken und Zugangsdaten der Integrationen. Datenbank enthalten: {database}. Wie ein Passwort aufbewahren."
     },
     "GEN-01": {
-      "ok": "{integrations} Integrationen eingerichtet, {custom} eigene installiert. {devices} Geräte{apps}.",
+      "ok": "{integrations} {integrations|Integration|Integrationen} eingerichtet, {custom} eigene installiert. {devices} {devices|Gerät|Geräte}{apps}.",
       "many_custom": {
         "title": "Viele eigene Integrationen",
-        "evidence": "{integrations} Integrationen eingerichtet, {custom} eigene installiert. {devices} Geräte{apps}.",
+        "evidence": "{integrations} {integrations|Integration|Integrationen} eingerichtet, {custom} eigene installiert. {devices} {devices|Gerät|Geräte}{apps}.",
         "risk": "Eigene Integrationen laufen mit allen Rechten von Home Assistant und werden nicht vom Projekt geprüft.",
         "recommendation": "Integrationen entfernen, die nicht mehr gebraucht werden."
       }
@@ -1367,6 +1370,10 @@
     "open": "Öffnen",
     "download": "Herunterladen",
     "delete": "Löschen",
+    "cancel": "Abbrechen",
+    "discard_title": "Änderungen verwerfen?",
+    "discard_text": "Die Änderungen sind noch nicht gespeichert.",
+    "discard_go": "Verwerfen",
     "back": "Zurück",
     "print": "Drucken",
     "tr064": "Router mit Zugangsdaten abfragen",
@@ -1415,6 +1422,8 @@
     "fix_apply": "Jetzt ändern",
     "fix_recheck": "Erneut prüfen",
     "fix_recheck_text": "Liest die Konfiguration neu und sieht nach, ob der Befund weg ist.",
+    "fix_undo_ask": "Änderung zurücknehmen?",
+    "fix_undo_text": "Die Lücke ist danach wieder offen.",
     "fix_recheck_scan": "Ob der Befund weg ist, zeigt ein neuer Lauf.",
     "fix_log": "Änderungen",
     "fix_log_text": "Alles, was die App an dieser Anlage geändert hat. Passwörter und Schlüssel stehen hier nie.",
@@ -1458,13 +1467,18 @@
     "err_fix_no_undo": "Diese Änderung lässt sich hier nicht zurücknehmen.",
     "err_fix_no_confirm": "Diese Änderung braucht keine Bestätigung.",
     "menu": "Menü",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "help_hint": "Hilfe zu dieser Seite (F1)",
+    "help_none": "Die Dokumentation fehlt in dieser Installation.",
     "nav_overview": "Übersicht",
     "nav_report": "Bericht",
     "nav_archive": "Archiv",
     "nav_changes": "Änderungen",
     "nav_settings": "Einstellungen",
     "nav_rules": "Regelwerk",
-    "footer": "Security Check {version} · Alle Daten bleiben auf diesem Gerät.",
+    "nav_help": "Dokumentation",
+    "footer": "Alle Daten bleiben auf diesem Gerät.",
     "open_report": "Bericht öffnen",
     "answers_count": "{n} von {total} Fragen beantwortet",
     "change_settings": "Einstellungen ändern",
@@ -1480,6 +1494,10 @@
     "on": "an",
     "off": "aus",
     "archive_lead": "Gespeicherte Berichte, der neueste zuerst.",
+    "archive_created": "Erstellt",
+    "archive_result": "Ergebnis",
+    "archive_delete_ask": "Bericht löschen?",
+    "archive_delete_text": "Der Bericht vom {created} wird gelöscht.",
     "report_from": "Bericht vom {created}",
     "fix_steps": "Schritte",
     "rules_lead": "Schwellen, Portlisten und Tabellen, nach denen die App prüft.",
@@ -1502,12 +1520,14 @@
     "tr064_to_settings": "Zugangsdaten eintragen",
     "tr064_change": "Zugangsdaten ändern",
     "router_login": "Router-Zugang",
-    "router_login_text": "Benutzername und Kennwort der Fritz!Box für die vollständige Liste der Portfreigaben und die Namen der Geräte (TR-064). Verlangt die Fritz!Box bei der Anmeldung nur ein Kennwort, bleibt der Benutzername leer. Die Zugangsdaten werden verschlüsselt auf diesem Gerät gespeichert und nur an den Router gesendet. Mit dem Haken „Router nach Portfreigaben fragen“ läuft die Abfrage bei jeder Prüfung mit.",
+    "router_login_text": "Zugangsdaten der Fritz!Box für die vollständige Liste der Portfreigaben und die Namen der Geräte (TR-064). Verschlüsselt auf diesem Gerät gespeichert, nur an den Router gesendet.",
     "router_login_on": "Zugangsdaten sind gespeichert.",
     "router_login_off": "Keine Zugangsdaten gespeichert.",
     "router_login_keep": "unverändert",
     "router_login_save": "Zugangsdaten speichern",
     "router_login_clear": "Zugangsdaten löschen",
+    "router_login_clear_ask": "Zugangsdaten löschen?",
+    "router_login_clear_text": "Die vollständige Liste der Portfreigaben und die Namen der Geräte werden dann nicht mehr abgefragt.",
     "router_saved": "Zugangsdaten für den Router gespeichert.",
     "router_cleared": "Zugangsdaten für den Router gelöscht.",
     "err_router_empty": "Bitte ein Kennwort eingeben.",
@@ -1592,7 +1612,7 @@
       "missing": "fehlt",
       "set": "gesetzt",
       "as_entered": "wie eingegeben",
-      "hosts_state": "{n} Einträge, davon {wide} ganze Netzbereiche",
+      "hosts_state": "{n} {n|Eintrag|Einträge}, davon {wide} {wide|ganzer Netzbereich|ganze Netzbereiche}",
       "input_password": "Neues Passwort (mindestens {n} Zeichen)",
       "input_password2": "Passwort wiederholen",
       "input_hosts": "Erlaubte Adressen oder Netze, mit Komma getrennt",

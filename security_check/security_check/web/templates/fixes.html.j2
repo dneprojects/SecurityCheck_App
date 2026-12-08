@@ -1,30 +1,46 @@
 {% extends "base.html.j2" %}
+{% block help %}beheben{% endblock %}
+{% set states = {"applied": " hb-ok", "pending_confirm": " hb-warn"} %}
 {% block content %}
-<div class="page-h"><svg class="ico"><use href="#i-fix"/></svg><h1>{{ t("web.fix_log") }}</h1></div>
-<p class="page-lead">{{ t("web.fix_log_text") }}</p>
+<div class="hb-pagehead"><h1>{{ t("web.fix_log") }}</h1></div>
+<p class="hb-lead">{{ t("web.fix_log_text") }}</p>
 {% if not entries %}
-<div class="pcard"><p class="muted">{{ t("web.fix_log_empty") }}</p></div>
+<section class="hb-card"><p class="hb-muted">{{ t("web.fix_log_empty") }}</p></section>
 {% endif %}
 {% for e in entries %}
-<article class="card finding{{ " pending" if e.state == "pending_confirm" }}">
-  <h3>{{ e.title }}<span class="cid">{{ e.check_id }}</span> <span class="badge state-{{ e.state }}">{{ t("web.fix_state_" ~ e.state) }}</span></h3>
-  <p class="muted">{{ e.when }}{% if e.report_id %} · <a href="view/{{ e.report_id }}">{{ t("web.fix_report") }}</a>{% endif %}</p>
+<section class="hb-card">
+  <h2>{{ e.title }} <span class="hb-h2-end"><span class="hb-badge{{ states.get(e.state, "") }}">{{ t("web.fix_state_" ~ e.state) }}</span></span></h2>
+  <p class="hb-sub">{{ e.check_id }} · {{ e.when }}{% if e.report_id %} · <a href="view/{{ e.report_id }}">{{ t("web.fix_report") }}</a>{% endif %}</p>
   {% if e.changes %}
-  <div class="tablewrap">
-  <table>
+  <div class="hb-tablewrap">
+  <table class="hb-table hb-roomy">
     <thead><tr><th>{{ t("web.fix_setting") }}</th><th>{{ t("web.fix_before") }}</th><th>{{ t("web.fix_after") }}</th></tr></thead>
-    <tbody>{% for row in e.changes %}<tr><td>{{ row.label }}</td><td>{{ row.before }}</td><td><b>{{ row.after }}</b></td></tr>{% endfor %}</tbody>
+    <tbody>{% for row in e.changes %}<tr><td>{{ row.label }}</td><td>{{ row.before }}</td><td><strong>{{ row.after }}</strong></td></tr>{% endfor %}</tbody>
   </table>
   </div>
   {% endif %}
   {% if e.can_confirm and in_app %}
-  <p>{{ t("web.fix_confirm_text") }}</p>
-  <form method="post" action="confirm/{{ e.id }}" class="buttons"><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit" class="primary">{{ t("web.fix_confirm") }}</button></form>
+  <div class="hb-note hb-warn">{{ t("web.fix_confirm_text") }}</div>
+  <form method="post" action="confirm/{{ e.id }}" class="hb-buttons"><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit" class="hb-btn hb-primary">{{ t("web.fix_confirm") }}</button></form>
   {% elif e.can_undo and in_app %}
-  <form method="post" action="undo/{{ e.id }}" class="buttons"><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit">{{ t("web.fix_undo") }}</button></form>
+  <form method="post" action="undo/{{ e.id }}" id="undo-{{ loop.index }}" class="hb-buttons"><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit" class="hb-btn hb-danger" data-hb-ask="ask-{{ loop.index }}">{{ t("web.fix_undo") }}</button></form>
   {% elif e.state == "applied" and e.changes %}
-  <p class="muted">{{ t("web.fix_no_undo") }}</p>
+  <p class="hb-muted">{{ t("web.fix_no_undo") }}</p>
   {% endif %}
-</article>
+</section>
 {% endfor %}
+{% endblock %}
+{% block dialogs %}
+{% for e in entries %}{% if e.can_undo and in_app and not e.can_confirm %}
+<div class="hb-modal-back" id="ask-{{ loop.index }}" hidden>
+  <div class="hb-modal" role="dialog" aria-modal="true" aria-labelledby="ask-{{ loop.index }}-title">
+    <h2 id="ask-{{ loop.index }}-title">{{ t("web.fix_undo_ask") }}</h2>
+    <div class="hb-modal-body">{{ t("web.fix_undo_text") }}</div>
+    <div class="hb-modal-foot">
+      <button type="button" class="hb-btn" data-hb-close>{{ t("web.cancel") }}</button>
+      <button type="submit" form="undo-{{ loop.index }}" class="hb-btn hb-danger">{{ t("web.fix_undo") }}</button>
+    </div>
+  </div>
+</div>
+{% endif %}{% endfor %}
 {% endblock %}

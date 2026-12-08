@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import json
+import re
 from importlib import resources
 from typing import Any
 
 FALLBACK = "de"
+# {n|one|many}: the first form if the parameter is exactly 1, else the second; a form may hold {placeholders}
+_FORMS = re.compile(r"\{(\w+)\|((?:[^{}|]|\{\w+\})*)\|((?:[^{}|]|\{\w+\})*)\}")
 
 
 def _load(lang: str) -> dict[str, Any]:
@@ -40,6 +43,7 @@ class Texts:
         text = self.get(key)
         if not isinstance(text, str):
             return key
+        text = _FORMS.sub(lambda m: m.group(2 if type(params.get(m.group(1))) is int and params[m.group(1)] == 1 else 3), text)
         try:
             return text.format(**params)
         except (KeyError, IndexError):

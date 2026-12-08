@@ -20,8 +20,11 @@ Das Menü an der Seite:
 | Änderungen | was die App an der Anlage geändert hat, mit Rücknahme |
 | Einstellungen | Angaben zur Anlage, Umfang, Stand der Optionen |
 | Regelwerk | Stand und Herkunft der Regeln |
+| Dokumentation | diese Beschreibung |
 
 Auf dem Handy klappt das Menü über die drei Striche in der Kopfleiste auf.
+
+**?** in der Kopfleiste oder die Taste F1 zeigt diese Beschreibung neben der Seite, an der Stelle, die zur Seite oder Karte passt. Ein weiterer Druck auf **?** oder ein Klick neben die Hilfe schließt sie wieder.
 
 ## Umfang
 
@@ -60,9 +63,49 @@ Der Bericht zeigt zwei Teilwerte mit eigener Ampel. Jeder ist 100 minus sein Abz
 - **Extern**: was durch den Router oder über Dienste im Internet erreichbar ist. Dazu zählen Fernzugriff, externe Adresse, Portfreigaben, Router-Firmware, Proxy- und Browser-Schutz, Sprachassistenten, KI-Dienste und Hersteller-Clouds.
 - **Intern**: was ein Gerät oder eine App im Heimnetz ausnutzen kann. Dazu zählen Konten und Anmeldung, Apps, Integrationen, Zugangsdaten in YAML, offene Ports und Geräte im Heimnetz.
 
-Der Gesamtwert verbindet beide: Extern-Wert in Prozent mal 100 minus den halben Abzug aus Intern, Backups, Diagnosedaten und Umfang der Anlage. Beispiel: Extern 98, Intern 61 ergibt 98 % von 80,5, also 79. Ist Extern nicht vollständig geprüft, zählen drei Viertel dieses Abzugs statt der Hälfte. Ist Extern grün und vollständig geprüft, wirkt ein interner Befund auf die Ampel des Gesamtwerts eine Stufe milder: „kritisch“ macht Gelb, „hoch“ allein ändert sie nicht.
+Jeder Befund trägt das Etikett „extern“ oder „intern“. Grün ist eine Kachel nur, wenn alle ihre Punkte geprüft wurden. Fehlt ein Teil, zum Beispiel die Router-Abfrage, ist die Ampel grau und die Kachel nennt, wie viele Punkte fehlen. Gelb und Rot gelten immer.
 
-Backups, Diagnosedaten und der Umfang der Anlage zählen nur im Gesamtwert. Jeder Befund trägt das Etikett „extern“ oder „intern“. Grün ist eine Kachel nur, wenn alle ihre Punkte geprüft wurden. Fehlt ein Teil, zum Beispiel die Router-Abfrage, ist die Ampel grau und die Kachel nennt, wie viele Punkte fehlen. Gelb und Rot gelten immer.
+## Bericht
+
+Der Bericht besteht aus Abschnitten. Ein Klick auf die Überschrift klappt einen Abschnitt auf oder zu. Zuerst ist die Zusammenfassung offen.
+
+| Abschnitt | Inhalt |
+|---|---|
+| Zusammenfassung | Gesamtwert, Teilwerte Extern und Intern, Zahl der Befunde je Schweregrad, die wichtigsten Befunde |
+| Befunde | je Befund eine Karte mit Beleg, Risiko und Maßnahme |
+| Hinweise | Auffälligkeiten ohne Abzug |
+| Maßnahmen | alle Maßnahmen zum Abhaken: sofort, diese Woche, dieses Quartal |
+| Ohne Befund | geprüfte Punkte, die in Ordnung sind |
+| Nicht geprüft | Punkte, die nicht bewertet wurden, mit Grund |
+| Inventar | Konten, Integrationen, Geräte, System, Apps, Ports, Heimnetz, Portfreigaben und die Angaben zur Anlage |
+| Methodik und Grenzen | Stand von Programm und Regelwerk, Umfang, wie geprüft wurde und was die Prüfungen nicht erkennen |
+
+- Ein farbiges Feld mit Zahl in der Zusammenfassung öffnet den ersten Befund dieser Stufe.
+- Die Haken bei den Maßnahmen merkt sich der Browser. An der Anlage ändern sie nichts.
+- Beim Drucken sind alle Abschnitte aufgeklappt.
+- Der HTML-Download ist derselbe Bericht als eine Datei, ohne die Knöpfe zum Beheben.
+
+### Schweregrade
+
+Jeder Befund trägt eine von fünf Stufen. Die Farbe ist in Übersicht, Bericht, Download und Druck dieselbe.
+
+| Stufe | Farbe | Abzug je Befund | Ampel |
+|---|---|---|---|
+| Kritisch | Dunkelrot | 10 | Rot |
+| Hoch | Orange | 6 | mindestens Gelb |
+| Mittel | Gelb | 3 | nach Punktzahl |
+| Niedrig | Blau | 1 | nach Punktzahl |
+| Hinweis | Grau | 0 | ohne Wirkung |
+
+Wie aus den Abzügen die Punktzahl wird, steht unter Punktzahl.
+
+### Gesamtwert
+
+Der Gesamtwert verbindet beide Teilwerte: Extern-Wert in Prozent mal 100 minus den halben Abzug aus Intern, Backups, Diagnosedaten und Umfang der Anlage. Beispiel: Extern 98, Intern 61 ergibt 98 % von 80,5, also 79.
+
+- Ist Extern nicht vollständig geprüft, zählen drei Viertel dieses Abzugs statt der Hälfte.
+- Ist Extern grün und vollständig geprüft, wirkt ein interner Befund auf die Ampel des Gesamtwerts eine Stufe milder: „kritisch“ macht Gelb, „hoch“ allein ändert sie nicht.
+- Backups, Diagnosedaten und der Umfang der Anlage zählen nur im Gesamtwert.
 
 ## Beheben
 

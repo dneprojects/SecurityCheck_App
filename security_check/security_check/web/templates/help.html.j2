@@ -1,0 +1,19 @@
+{% extends "base.html.j2" %}
+{% macro sections() %}
+{% for section in doc %}
+<section class="hb-card hb-prose" id="{{ section.anchor }}">
+  <h2>{{ section.title }}</h2>
+  {{ section.html|safe }}
+</section>
+{% else %}
+<div class="hb-card"><p class="hb-muted">{{ t("web.help_none") }}</p></div>
+{% endfor %}
+{% endmacro %}
+{% block help %}bedienung{% endblock %}
+{% block content %}
+<div class="hb-pagehead"><h1>{{ t("web.nav_help") }}</h1></div>
+{{ sections() }}
+{% endblock %}
+{% block bare %}
+{{ sections() }}
+{% endblock %}

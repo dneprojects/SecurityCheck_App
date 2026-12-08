@@ -14,6 +14,7 @@ RUN pip install --no-cache-dir --requirement /tmp/requirements.txt \
     && rm /tmp/requirements.txt
 
 COPY security_check /app/security_check
+COPY DOCS.md /app/security_check/DOCS.md
 COPY run.sh /run.sh
 RUN chmod a+x /run.sh
 WORKDIR /app

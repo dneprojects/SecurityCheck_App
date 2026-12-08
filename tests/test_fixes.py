@@ -458,8 +458,8 @@ def test_ui_fix_backup_encryption_with_log_and_undo(config, tmp_path, rules):
                 assert f'href="../fix/{report_id}/{item["id"]}" target="_parent">Beheben</a>' in cards
                 mfa = _finding(doc, "ACC-01", "no_mfa")
                 assert f'href="../fix/{report_id}/{mfa["id"]}" target="_parent">Anleitung</a>' in cards
-                assert cards.count('class="btn"') == sum(1 for f in doc["findings"] if fixes.find(f) or fixes.guide(f, Texts("de"), client.app[APP]["rules"]))
-                assert 'class="btn"' not in await (await client.get(f"/download/{report_id}/html")).text()
+                assert cards.count('<a class="hb-btn" ') == sum(1 for f in doc["findings"] if fixes.find(f) or fixes.guide(f, Texts("de"), client.app[APP]["rules"]))
+                assert 'class="hb-btn"' not in await (await client.get(f"/download/{report_id}/html")).text()
                 back = await (await client.get(f"/fix/{report_id}/{mfa["id"]}")).text()
                 assert f'href="../../view/{report_id}?go={mfa["id"]}"' in back
                 assert f'#go-{mfa["id"]}"' in await (await client.get(f"/view/{report_id}?go={mfa["id"]}")).text()
@@ -531,7 +531,7 @@ def test_ui_installer_account_with_choice(config, tmp_path, rules):
                 item = _finding(doc, "ACC-08", "active")
                 url = f"/fix/{report_id}/{item['id']}"
                 page = await (await client.get(url)).text()
-                assert '<select name="mode" required>' in page
+                assert '<label for="f-mode">' in page and '<select id="f-mode" name="mode" required>' in page
                 assert '<option value="local" selected>nur im Heimnetz</option>' in page
                 assert '<option value="off">abgeschaltet</option>' in page
                 done = await client.post(url, data={"csrf": _csrf(page), "understood": "1", "mode": "off"}, allow_redirects=False)

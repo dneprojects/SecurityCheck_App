@@ -297,10 +297,22 @@ def test_ui_offline_run(config, tmp_path):
             page = await client.get("/")
             html = await page.text()
             assert page.status == 200 and "Prüfung starten" in html and "Entwicklungsmodus" in html
-            assert "default-src 'none'" in page.headers["Content-Security-Policy"]
+            assert page.headers["Content-Security-Policy"] == (
+                "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; "
+                "connect-src 'self'; frame-src 'self'; form-action 'self'; base-uri 'none'"
+            )
+            # shared frame: header, menu, action bar; style and script sit in the page
+            assert '<body class="hb" data-help="bedienung">' in html and "Habitron UI" in html and "window.HabitronUI" in html
+            for part in ('<header class="hb-header">', '<nav class="hb-nav">', '<main class="hb-content">', '<footer class="hb-actionbar">'):
+                assert html.count(part) == 1, part
+            assert 'class="hb-headbtn hb-menubtn"' in html and 'class="hb-headbtn hb-helpbtn"' in html
+            assert 'src="./static/mark.svg"' in html and 'src="./static/logo.png"' in html and 'url("./static/banner.svg")' in html
+            assert " src=" not in html.replace(' src="./static/', "") and "<link" not in html  # nothing loaded from elsewhere
+            assert '<button type="submit" form="scan" class="hb-btn hb-primary">Prüfung starten</button>' in html
             assert "0 von 4 Fragen beantwortet" in html and 'href="./archive"' in html and "nav_" not in html
             settings = await (await client.get("/settings")).text()
             assert 'name="consent_lan" value="1" disabled' in settings
+            assert '<button type="submit" form="settings" class="hb-btn hb-primary">Speichern</button>' in settings
 
             denied = await client.post("/scan", data={"csrf": "wrong"}, allow_redirects=False)
             assert denied.status == 303 and "err_form" in denied.headers["Location"]
@@ -329,13 +341,15 @@ def test_ui_offline_run(config, tmp_path):
 
             view = await client.get(f"/view/{report_id}")
             view_html = await view.text()
-            assert f'src="../report/{report_id}?embed=1"' in view_html and 'src="../static/banner.svg"' in view_html
+            assert f'src="../report/{report_id}?embed=1"' in view_html and 'url("../static/banner.svg")' in view_html
+            assert view_html.index('<footer class="hb-actionbar">') < view_html.index('id="print"') < view_html.index(f'href="../download/{report_id}/json"')
+            assert "doc.addEventListener('click'" not in view_html  # the shared script watches the embedded report itself
             assert f'href="../view/{report_id}" class="active"' in view_html  # the newest report is the menu entry "Bericht"
             assert "Router mit Zugangsdaten" not in view_html  # no router known offline
             report = await (await client.get(f"/report/{report_id}")).text()
-            assert "Security Check" in report and "Nicht geprüft" in report and "header.top { display: none; }" not in report
+            assert "Security Check" in report and "Nicht geprüft" in report and ".sc-report .hb-pagehead { display: none; }" not in report
             embedded = await (await client.get(f"/report/{report_id}?embed=1")).text()
-            assert "header.top { display: none; }" in embedded and embedded.count("</head>") == 1
+            assert ".sc-report .hb-pagehead { display: none; }" in embedded and embedded.count("</head>") == 1
             download = await client.get(f"/download/{report_id}/json")
             assert "attachment" in download.headers["Content-Disposition"]
             doc = json.loads(await download.text())
@@ -346,6 +360,7 @@ def test_ui_offline_run(config, tmp_path):
                 assert (await client.get(path)).status == 404, path
             index = await (await client.get("/")).text()
             assert f'href="view/{report_id}"' in index and "Security Score" in index and '<svg class="shield ' in index
+            assert f'<a class="hb-btn" href="view/{report_id}">Bericht öffnen</a>' in index
             listing = await (await client.get("/archive")).text()
             assert f'href="view/{report_id}"' in listing and f'action="delete/{report_id}"' in listing
             removed = await client.post(f"/delete/{report_id}", data={"csrf": _csrf(index)}, allow_redirects=False)
@@ -356,9 +371,11 @@ def test_ui_offline_run(config, tmp_path):
 
             # pictures of the page frame; nothing else is served from the package
             logo, banner = await client.get("/static/logo.png"), await client.get("/static/banner.svg")
+            mark = await client.get("/static/mark.svg")
+            assert mark.status == 200 and mark.content_type == "image/svg+xml" and "<script" not in await mark.text()
             assert logo.status == 200 and logo.content_type == "image/png" and (await logo.read())[:4] == b"\x89PNG"
             assert banner.status == 200 and banner.content_type == "image/svg+xml" and "max-age" in banner.headers["Cache-Control"]
-            for path in ("/static/ui.css", "/static/..%2F..%2Fconst.py", "/static/rules_pub.pem"):
+            for path in ("/static/ui.css", "/static/habitron-ui.js", "/static/..%2F..%2Fconst.py", "/static/rules_pub.pem"):
                 assert (await client.get(path)).status == 404, path
 
     asyncio.run(go())
@@ -410,9 +427,9 @@ def test_ui_addon_run_with_router_step(config, rules, tmp_path):
             wrong = await client.post(f"/router/{report_id}", data=token, allow_redirects=False)
             assert wrong.headers["Location"] == f"../view/{report_id}#router"
             view = await (await client.get(f"/view/{report_id}")).text()
-            assert view.index("<iframe") < view.index('<details class="fold" id="router" open>')  # below the report
-            card = view[view.index('<details class="fold" id="router" open>'):]
-            assert '<div class="note err">Der Router hat die Anmeldung abgelehnt' in card[: card.index("</details>")]
+            assert view.index("<iframe") < view.index('<details class="hb-card" id="router" data-help="umfang" open>')  # below the report
+            card = view[view.index('<details class="hb-card" id="router" data-help="umfang" open>'):]
+            assert '<div class="hb-note hb-bad">Der Router hat die Anmeldung abgelehnt' in card[: card.index("</details>")]
 
             # an empty password field keeps the stored one; the right one makes the query work
             await client.post("/settings/router", data={**token, "action": "save", "user": ROUTER_USER, "secret": ROUTER_PASSWORD})
@@ -420,7 +437,7 @@ def test_ui_addon_run_with_router_step(config, rules, tmp_path):
             good = await client.post(f"/router/{report_id}", data=token, allow_redirects=False)
             assert good.headers["Location"] == f"../view/{report_id}?msg=tr064_done"
             view = await (await client.get(f"/view/{report_id}")).text()
-            assert '<div class="note err">' not in view and "Router mit Zugangsdaten" not in view  # nothing left to ask
+            assert '<div class="hb-note hb-bad">' not in view and "Router mit Zugangsdaten" not in view  # nothing left to ask
             assert ">Drucken</button>" in view and ">HTML</a>" in view and ">JSON</a>" in view
             doc = json.loads(await (await client.get(f"/download/{report_id}/json")).text())
             after = {f["check_id"] for f in doc["findings"] if f["status"] == "finding"}
@@ -465,19 +482,19 @@ def test_router_login_can_be_tested_in_the_settings(config, rules, tmp_path):
                                       allow_redirects=False)
             assert wrong.headers["Location"] == "../settings#router"
             page = await (await client.get("/settings")).text()
-            assert '<div class="note err">Der Router hat die Anmeldung abgelehnt' in page and "nope" not in page
+            assert '<div class="hb-note hb-bad">Der Router hat die Anmeldung abgelehnt' in page and "nope" not in page
             assert "Technische Angabe: GetGenericPortMappingEntry, HTTP 401" in page
-            assert 'class="note err"' not in await (await client.get("/settings")).text()  # shown once
+            assert 'class="hb-note hb-bad"' not in await (await client.get("/settings")).text()  # shown once
             # the empty password field keeps the stored one, as with saving
             await client.post("/settings/router", data={**token, "action": "save", "user": ROUTER_USER, "secret": ROUTER_PASSWORD})
             await client.post("/settings/router", data={**token, "action": "test", "user": ROUTER_USER}, allow_redirects=False)
             page = await (await client.get("/settings")).text()
-            assert '<div class="note ok">Der Zugriff klappt. Gemeldete Portfreigaben: 3.' in page
+            assert '<div class="hb-note hb-ok">Der Zugriff klappt. Gemeldete Portfreigaben: 3.' in page
             assert "TestBox 7590, Firmware 154.08.03" in page and ROUTER_PASSWORD not in page
         async with TestClient(TestServer(_client_app(config, tmp_path / "pc"))) as client:
             token = {"csrf": _csrf(await (await client.get("/settings")).text())}
             await client.post("/settings/router", data={**token, "action": "test", "user": "u", "secret": "p"}, allow_redirects=False)
-            assert '<div class="note err">Die Adresse des Routers ist nicht bekannt.' in await (await client.get("/settings")).text()
+            assert '<div class="hb-note hb-bad">Die Adresse des Routers ist nicht bekannt.' in await (await client.get("/settings")).text()
 
     asyncio.run(go())
 
@@ -523,7 +540,7 @@ def test_reports_are_stored_as_data_and_drawn_on_every_view(config, tmp_path, mo
             report_id = (await _wait_done(client))["report_id"]
             assert sorted(p.name for p in reports.iterdir()) == [f"{report_id}.facts.json", f"{report_id}.json"]
             page = await (await client.get(f"/report/{report_id}")).text()
-            assert '<details class="sec" open>' in page and '<div class="side-h">Intern<' in page
+            assert '<details class="hb-card" data-help="punktzahl" open>' in page and '<div class="side-h">Intern<' in page
             saved = await client.get(f"/download/{report_id}/html")
             assert saved.status == 200 and '<div class="side-h">Intern<' in await saved.text()
 
@@ -534,7 +551,7 @@ def test_reports_are_stored_as_data_and_drawn_on_every_view(config, tmp_path, mo
                 del item["side"]
             (reports / f"{report_id}.json").write_text(json.dumps(doc), encoding="utf-8")
             old = await (await client.get(f"/report/{report_id}?embed=1")).text()
-            assert '<details class="sec" open>' in old and '<div class="side-h">' not in old and "details.sec" in old
+            assert '<details class="hb-card" data-help="punktzahl" open>' in old and '<div class="side-h">' not in old and ".sc-report .hb-pagehead { display: none; }" in old
 
             # one that cannot be drawn at all still answers, with a note
             monkeypatch.setattr(Store, "html", lambda self, report_id, texts: 1 / 0)
@@ -714,7 +731,7 @@ def test_marked_devices_do_not_count(config, rules):
     assert report["summary"]["findings"] == base["summary"]["findings"] - 1
     lost = lambda items: deduction([f for f in items if f.status == "finding"], rules["score_budgets"])  # noqa: E731
     assert lost([f for f in findings if f.check_id == "LAN-02"]) == lost([f for f in base_findings if f.check_id == "LAN-02"]) - 3
-    assert "<dt>Zählt nicht</dt><dd>192.168.1.31:80 (Drucker), 192.168.1.33:80/443 (Drucker)</dd>" in html
+    assert "<dt>Zählt nicht</dt><dd class=\"hb-long\">192.168.1.31:80 (Drucker), 192.168.1.33:80/443 (Drucker)</dd>" in html
     assert "Als unproblematisch markiert und nicht gezählt: 2." in html
 
     # a mark belongs to its variant and to its check

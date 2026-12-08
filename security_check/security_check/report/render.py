@@ -129,6 +129,7 @@ def render_html(
         t=texts.t,
         yn=lambda flag: texts.t("ui.yes") if flag else texts.t("ui.no"),
         check_name=lambda cid: texts.t(f"checks.{cid}.name"),
+        hb_css=(resources.files("security_check") / "web" / "templates" / "habitron-ui.css").read_text(encoding="utf-8"),
         css=_asset("report.css").decode("utf-8"),
         logo=logo,
         report=report,

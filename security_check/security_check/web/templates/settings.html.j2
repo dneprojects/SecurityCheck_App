@@ -1,69 +1,86 @@
 {% extends "base.html.j2" %}
+{% block help %}umfang{% endblock %}
 {% block content %}
-<div class="page-h"><svg class="ico"><use href="#i-set"/></svg><h1>{{ t("web.nav_settings") }}</h1></div>
-<p class="page-lead">{{ t("web.settings_lead") }}</p>
-{% if offline %}<div class="note">{{ t("web.dev_mode") }}</div>{% endif %}
-<form method="post" action="settings">
+<div class="hb-pagehead"><h1>{{ t("web.nav_settings") }}</h1></div>
+<p class="hb-lead">{{ t("web.settings_lead") }}</p>
+{% if offline %}<div class="hb-note">{{ t("web.dev_mode") }}</div>{% endif %}
+<form method="post" action="settings" id="settings" data-hb-guard>
   <input type="hidden" name="csrf" value="{{ csrf }}">
-  <div class="pcard form">
+  <section class="hb-card" data-help="bedienung">
     <h2>{{ t("web.context") }}</h2>
-    {% for key in ("third_parties", "indoor_cameras", "remote_access", "shared_network") %}
-    <label class="row"><span>{{ t("web.q_" ~ key) }}</span>
-      <select name="{{ key }}">
+    <div class="hb-form hb-wide">
+      {% for key in ("third_parties", "indoor_cameras", "remote_access", "shared_network") %}
+      <label for="q-{{ key }}">{{ t("web.q_" ~ key) }}</label>
+      <div><select id="q-{{ key }}" name="{{ key }}">
         {% for value in ("unknown", "yes", "no") %}
         <option value="{{ value }}"{{ " selected" if settings.answers[key] == value }}>{{ t("ui." ~ value) }}</option>
         {% endfor %}
-      </select>
-    </label>
-    {% endfor %}
-    <label class="row"><span>{{ t("web.q_audience") }}</span>
-      <select name="audience">
+      </select></div>
+      {% endfor %}
+      <label for="q-audience">{{ t("web.q_audience") }}</label>
+      <div><select id="q-audience" name="audience">
         {% for value in ("owner", "installer") %}
         <option value="{{ value }}"{{ " selected" if settings.answers.audience == value }}>{{ t("ui.audience_" ~ value) }}</option>
         {% endfor %}
-      </select>
-    </label>
-  </div>
+      </select></div>
+    </div>
+  </section>
 
-  <div class="pcard form">
+  <section class="hb-card">
     <h2>{{ t("web.scope") }}</h2>
-    <p>{{ t("web.scope_base") }}</p>
-    <label class="check"><input type="checkbox" name="consent_lan" value="1"{{ " checked" if settings.scope.lan }}{{ " disabled" if offline }}>
-      <span><b>{{ t("web.consent_lan") }}</b><br><span class="muted">{{ t("web.consent_lan_text") }}</span></span></label>
-    <label class="check"><input type="checkbox" name="consent_router" value="1"{{ " checked" if settings.scope.router }}{{ " disabled" if offline }}>
-      <span><b>{{ t("web.consent_router") }}</b><br><span class="muted">{{ t("web.consent_router_text") }}</span></span></label>
-    <label class="check"><input type="checkbox" name="anonymize" value="1"{{ " checked" if settings.scope.anonymize }}>
-      <span><b>{{ t("web.anonymize") }}</b><br><span class="muted">{{ t("web.anonymize_text") }}</span></span></label>
-  </div>
-  <p class="buttons"><button type="submit" class="primary">{{ t("web.settings_save") }}</button></p>
+    <p class="hb-sub">{{ t("web.scope_base") }}</p>
+    <label class="hb-option"><input type="checkbox" name="consent_lan" value="1"{{ " checked" if settings.scope.lan }}{{ " disabled" if offline }}><strong>{{ t("web.consent_lan") }}</strong><span>{{ t("web.consent_lan_text") }}</span></label>
+    <label class="hb-option"><input type="checkbox" name="consent_router" value="1"{{ " checked" if settings.scope.router }}{{ " disabled" if offline }}><strong>{{ t("web.consent_router") }}</strong><span>{{ t("web.consent_router_text") }}</span></label>
+    <label class="hb-option"><input type="checkbox" name="anonymize" value="1"{{ " checked" if settings.scope.anonymize }}><strong>{{ t("web.anonymize") }}</strong><span>{{ t("web.anonymize_text") }}</span></label>
+  </section>
 </form>
 
-<form method="post" action="settings/router" autocomplete="off" id="router">
+<form method="post" action="settings/router" autocomplete="off" id="router" data-hb-guard>
   <input type="hidden" name="csrf" value="{{ csrf }}">
-  <div class="pcard form">
-    <h2>{{ t("web.router_login") }}</h2>
-    <p>{{ t("web.router_login_text") }}</p>
-    <p><b>{{ t("web.router_login_on") if router_login else t("web.router_login_off") }}</b></p>
+  <section class="hb-card">
+    <h2>{{ t("web.router_login") }} <span class="hb-h2-end"><span class="hb-badge{{ " hb-ok" if router_login }}">{{ (t("web.router_login_on") if router_login else t("web.router_login_off")).rstrip(".") }}</span></span></h2>
+    <p class="hb-sub">{{ t("web.router_login_text") }}</p>
     {% if router_test and router_test.ok %}
-    <div class="note ok">{{ t("web.router_test_ok", count=router_test.count) }}{% if router_test.model %}<br><span class="muted">{{ router_test.model }}{% if router_test.version %}, {{ t("web.router_test_version", version=router_test.version) }}{% endif %}</span>{% endif %}</div>
+    <div class="hb-note hb-ok">{{ t("web.router_test_ok", count=router_test.count) }}{% if router_test.model %}<br><span class="hb-muted">{{ router_test.model }}{% if router_test.version %}, {{ t("web.router_test_version", version=router_test.version) }}{% endif %}</span>{% endif %}</div>
     {% elif router_test %}
-    <div class="note err">{{ router_test.message }}{% if router_test.detail %}<br><span class="muted">{{ t("web.err_detail", detail=router_test.detail) }}</span>{% endif %}</div>
+    <div class="hb-note hb-bad">{{ router_test.message }}{% if router_test.detail %}<br><span class="hb-muted">{{ t("web.err_detail", detail=router_test.detail) }}</span>{% endif %}</div>
     {% endif %}
-    <label class="row"><span>{{ t("web.tr064_user") }}</span><input type="text" name="user" maxlength="128" autocomplete="off" value="{{ router_user }}"></label>
-    <label class="row"><span>{{ t("web.tr064_secret") }}</span><input type="password" name="secret" maxlength="256" autocomplete="new-password"{% if router_login %} placeholder="{{ t("web.router_login_keep") }}"{% endif %}></label>
-    <p class="buttons"><button type="submit" name="action" value="save" class="primary">{{ t("web.router_login_save") }}</button>
-      <button type="submit" name="action" value="test">{{ t("web.router_login_test") }}</button>
-      {% if router_login %}<button type="submit" name="action" value="clear">{{ t("web.router_login_clear") }}</button>{% endif %}</p>
-  </div>
+    <div class="hb-form">
+      <label for="router-user">{{ t("web.tr064_user") }}</label>
+      <div><input id="router-user" type="text" name="user" maxlength="128" autocomplete="off" value="{{ router_user }}"></div>
+      <label for="router-secret">{{ t("web.tr064_secret") }}</label>
+      <div><input id="router-secret" type="password" name="secret" maxlength="256" autocomplete="new-password"{% if router_login %} placeholder="{{ t("web.router_login_keep") }}"{% endif %}></div>
+    </div>
+    <div class="hb-buttons"><button type="submit" name="action" value="save" class="hb-btn">{{ t("web.router_login_save") }}</button>
+      <button type="submit" name="action" value="test" class="hb-btn">{{ t("web.router_login_test") }}</button>
+      {% if router_login %}<button type="submit" name="action" value="clear" class="hb-btn hb-danger" data-hb-ask="clear-ask">{{ t("web.router_login_clear") }}</button>{% endif %}</div>
+  </section>
 </form>
 
-<div class="pcard">
+<section class="hb-card" data-help="einstellungen">
   <h2>{{ t("web.app_options") }}</h2>
-  <dl class="kv">
+  <dl class="hb-kv">
     <dt>{{ t("web.opt_rules_update") }}</dt><dd>{{ t("web.on") if options.rules_update else t("web.off") }}</dd>
     <dt>{{ t("web.opt_online_checks") }}</dt><dd>{{ t("web.on") if options.online_checks else t("web.off") }}</dd>
     <dt>{{ t("web.opt_language") }}</dt><dd>{{ lang }}</dd>
   </dl>
-  <p class="muted">{{ t("web.app_options_text") }}</p>
+  <p class="hb-muted">{{ t("web.app_options_text") }}</p>
+</section>
+{% endblock %}
+{% block actions %}
+    <button type="submit" form="settings" class="hb-btn hb-primary">{{ t("web.settings_save") }}</button>
+{% endblock %}
+{% block dialogs %}
+{% if router_login %}
+<div class="hb-modal-back" id="clear-ask" hidden>
+  <div class="hb-modal" role="dialog" aria-modal="true" aria-labelledby="clear-ask-title">
+    <h2 id="clear-ask-title">{{ t("web.router_login_clear_ask") }}</h2>
+    <div class="hb-modal-body">{{ t("web.router_login_clear_text") }}</div>
+    <div class="hb-modal-foot">
+      <button type="button" class="hb-btn" data-hb-close>{{ t("web.cancel") }}</button>
+      <button type="submit" form="router" name="action" value="clear" class="hb-btn hb-danger">{{ t("web.delete") }}</button>
+    </div>
+  </div>
 </div>
+{% endif %}
 {% endblock %}
