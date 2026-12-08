@@ -143,7 +143,7 @@ def test_sections_and_findings_fold(config):
     assert html.count('<details class="card finding') == cards > 0
     assert "<article" not in html
     # every chip leads to a card of its severity (and side)
-    chips = re.findall(r'<a class="chip" href="#go-([a-z]+)(?:-([a-z]+))?">', html)
+    chips = re.findall(r'<a class="chip sev sev-[a-z]+" href="#go-([a-z]+)(?:-([a-z]+))?">', html)
     assert chips and all(
         re.search(rf'<details class="card finding[^>]*data-sev="{sev}" data-side="{side or "[a-z]*"}"', html) for sev, side in chips
     )
@@ -151,7 +151,7 @@ def test_sections_and_findings_fold(config):
     assert html.count('<div class="side">') == 2 and '<div class="side-h">Extern<' in html and '<div class="side-h">Intern<' in html
     # green needs a complete check: without the router the outside is shown grey
     outside = report["summary"]["sides"]["outside"]
-    assert (outside["light"], outside["complete"]) == ("green", False) and html.count('class="light grey"') == 1
+    assert (outside["light"], outside["complete"]) == ("green", False) and html.count('class="shield grey small"') == 1
     tagged = sum(f["status"] == "finding" and f["side"] != "" for f in report["findings"])
     assert html.count('<span class="tag">') == tagged > 0
     assert html.count("<details") == html.count("</details>")

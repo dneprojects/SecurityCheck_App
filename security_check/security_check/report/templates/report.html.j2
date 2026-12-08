@@ -8,6 +8,13 @@
 <style>{{ css|safe }}</style>
 </head>
 <body>
+{% macro shield(value, light, cls="") %}
+<svg class="shield {{ light }} {{ cls }}" viewBox="0 0 100 112" role="img" aria-label="{{ value }} {{ t("ui.score") }}, {{ t("ui.light_" ~ light) }}">
+  <path class="body" d="M50 6 90 19v35c0 24-16 41-40 52C26 95 10 78 10 54V19z"/>
+  <path class="rim" d="M50 15.500 81.500 25.700V54c0 19.500-12.500 33.500-31.500 42.700C31 87.500 18.500 73.500 18.500 54V25.700z"/>
+  <text x="50" y="65" text-anchor="middle">{{ value }}</text>
+</svg>
+{% endmacro %}
 <main>
 
 <header class="top">
@@ -30,16 +37,16 @@
 <details class="sec" open><summary><h2>{{ t("ui.summary") }}</h2></summary><div class="secbody">
 <div class="card summary">
   <div class="verdict">
-    <span class="light {{ s.light }}" role="img" aria-label="{{ t("ui.light_" ~ s.light) }}"></span>
+    {{ shield(s.score, s.light) }}
     <div>
-      <div class="label">{{ t("ui.light_" ~ s.light) }}</div>
-      <div class="sub">{{ t("ui.light_" ~ s.light ~ ("_score" if s.light_reason == "score" else "") ~ "_text") }}</div>
+      <div class="label">{{ t("ui.total") }}</div>
+      <div class="sub">{{ t("ui.light_" ~ s.light ~ ("" if s.light_reason == "severity" else "_" ~ s.light_reason) ~ "_text") }}</div>
     </div>
-    <div class="score"><div class="num">{{ s.score }}</div><div class="of">{{ t("ui.score") }} {{ t("ui.score_of") }}</div></div>
   </div>
   <div class="chips">
-    {% for sev in severities %}{% if s.counts[sev] %}<a class="chip" href="#go-{{ sev }}"><b>{{ s.counts[sev] }}</b>{{ t("severity." ~ sev) }}</a>{% endif %}{% endfor %}
+    {% for sev in severities %}{% if s.counts[sev] %}<a class="chip sev sev-{{ sev }}" href="#go-{{ sev }}"><b>{{ s.counts[sev] }}</b>{{ t("severity." ~ sev) }}</a>{% endif %}{% endfor %}
   </div>
+  {% if s.inside_factor %}<p class="muted">{{ t("ui.total_open" if s.inside_factor > 0.5 else "ui.total_half") }}</p>{% endif %}
   {% if s.sides %}
   <div class="sides">
     {% for side in sides %}{% set p = s.sides[side] %}
@@ -47,23 +54,17 @@
     <div class="side">
       <div class="side-h">{{ t("ui.side_" ~ side) }}<span>{{ t("ui.side_" ~ side ~ "_text") }}</span></div>
       <div class="verdict">
-        {% if grey %}
-        <span class="light grey" role="img" aria-label="{{ t("ui.light_grey") }}"></span>
+        {{ shield(p.score, "grey" if grey else p.light, "small") }}
         <div>
-          <div class="label">{{ t("ui.light_grey") }}</div>
+          {% if grey %}
           <div class="sub">{{ t("ui.light_grey_text") }}</div>
-        </div>
-        {% else %}
-        <span class="light {{ p.light }}" role="img" aria-label="{{ t("ui.light_" ~ p.light) }}"></span>
-        <div>
-          <div class="label">{{ t("ui.light_" ~ p.light) }}</div>
+          {% else %}
           <div class="sub">{{ t("ui.light_" ~ p.light ~ ("_score" if p.light_reason == "score" else "") ~ "_text") }}</div>
+          {% endif %}
         </div>
-        {% endif %}
-        <div class="score"><div class="num">{{ p.score }}</div><div class="of">{{ t("ui.score_of") }}</div></div>
       </div>
       <div class="chips">
-        {% for sev in severities %}{% if p.counts[sev] %}<a class="chip" href="#go-{{ sev }}-{{ side }}"><b>{{ p.counts[sev] }}</b>{{ t("severity." ~ sev) }}</a>{% endif %}{% endfor %}
+        {% for sev in severities %}{% if p.counts[sev] %}<a class="chip sev sev-{{ sev }}" href="#go-{{ sev }}-{{ side }}"><b>{{ p.counts[sev] }}</b>{{ t("severity." ~ sev) }}</a>{% endif %}{% endfor %}
       </div>
       {% if p.checks_not_checked %}<p>{{ t("ui.side_not_checked", n=p.checks_not_checked, total=p.checks_total) }}</p>{% endif %}
     </div>

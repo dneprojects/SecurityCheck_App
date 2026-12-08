@@ -31,7 +31,8 @@
       "properties": {
         "score": {"type": "integer", "minimum": 0, "maximum": 100},
         "light": {"enum": ["red", "yellow", "green"]},
-        "light_reason": {"enum": ["severity", "score"]},
+        "light_reason": {"enum": ["severity", "score", "relieved"]},
+        "inside_factor": {"type": "number"},
         "counts": {
           "type": "object",
           "required": ["critical", "high", "medium", "low", "info"],

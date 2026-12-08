@@ -34,6 +34,8 @@ def build_report(facts: dict[str, Any], findings: list[Finding], rules: dict[str
             rules["score_budgets"],
             green_min=rules["thresholds"]["light_green_min"],
             yellow_min=rules["thresholds"]["light_yellow_min"],
+            inside_factor=rules["thresholds"]["inside_factor"],
+            inside_factor_open=rules["thresholds"]["inside_factor_open"],
         ),
         "findings": [f.to_dict() for f in findings],
     }

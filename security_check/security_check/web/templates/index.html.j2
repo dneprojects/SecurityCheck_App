@@ -1,7 +1,13 @@
 {% extends "base.html.j2" %}
+{% macro shield(value, light, cls="") %}
+<svg class="shield {{ light }} {{ cls }}" viewBox="0 0 100 112" role="img" aria-label="{{ value }} {{ t("ui.score") }}, {{ t("ui.light_" ~ light) }}">
+  <path class="body" d="M50 6 90 19v35c0 24-16 41-40 52C26 95 10 78 10 54V19z"/>
+  <path class="rim" d="M50 15.500 81.500 25.700V54c0 19.500-12.500 33.500-31.500 42.700C31 87.500 18.500 73.500 18.500 54V25.700z"/>
+  <text x="50" y="65" text-anchor="middle">{{ value }}</text>
+</svg>
+{% endmacro %}
 {% block content %}
 <div class="page-h"><svg class="ico"><use href="#i-dash"/></svg><h1>{{ t("web.nav_overview") }}</h1></div>
-<p class="page-lead">{{ t("web.intro") }}</p>
 {% if status.state == "error" %}<div class="note err">{{ status.error }}</div>{% endif %}
 {% if offline %}<div class="note">{{ t("web.dev_mode") }}</div>{% endif %}
 
@@ -12,49 +18,54 @@
   <p class="muted" id="step">{{ status.step }}</p>
 </div>
 {% else %}
-{% if last %}
-<div class="pcard">
-  <h2>{{ t("web.last_run") }}</h2>
-  {% if last.summary %}
-  <div class="verdict">
-    <span class="light {{ last.summary.light }}" role="img" aria-label="{{ t("ui.light_" ~ last.summary.light) }}"></span>
-    <div>
-      <div class="label">{{ t("ui.light_" ~ last.summary.light) }}</div>
-      <div class="sub">{{ last.created }}</div>
+{% set s = last.summary if last else none %}
+<div class="pcard result">
+  <h2>{{ t("web.score_title") }}</h2>
+  {% if s %}
+  <div class="hero">
+    {{ shield(s.score, s.light, "big") }}
+    <div class="total">
+      <div class="label">{{ t("ui.light_" ~ s.light ~ ("" if s.light_reason in ("severity", none) else "_" ~ s.light_reason) ~ "_text") }}</div>
+      <div class="sub">{{ t("web.run_from", created=last.created) }}</div>
     </div>
-    <div class="score"><div class="num">{{ last.summary.score }}</div><div class="of">{{ t("ui.score") }} {{ t("ui.score_of") }}</div></div>
+    {% if s.sides %}
+    <div class="parts">
+      {% for side in ("outside", "inside") %}{% set p = s.sides[side] %}
+      <div class="part">{{ shield(p.score, "grey" if p.light == "green" and not p.complete else p.light, "small") }}<span>{{ t("ui.side_" ~ side) }}</span></div>
+      {% endfor %}
+    </div>
+    {% endif %}
   </div>
   <div class="chips">
-    {% for sev in ("critical", "high", "medium", "low", "info") %}{% if last.summary.counts[sev] %}<a class="chip" href="view/{{ last.id }}?go={{ sev }}"><b>{{ last.summary.counts[sev] }}</b>{{ t("severity." ~ sev) }}</a>{% endif %}{% endfor %}
+    {% for sev in ("critical", "high", "medium", "low", "info") %}{% if s.counts[sev] %}<a class="chip sev sev-{{ sev }}" href="view/{{ last.id }}?go={{ sev }}"><b>{{ s.counts[sev] }}</b>{{ t("severity." ~ sev) }}</a>{% endif %}{% endfor %}
   </div>
-  {% if last.summary.sides %}
-  <div class="chips">
-    {% for side in ("outside", "inside") %}{% set p = last.summary.sides[side] %}<span class="chip"><span class="dot {{ "grey" if p.light == "green" and not p.complete else p.light }}"></span>{{ t("ui.side_" ~ side) }} <b>{{ last.summary.sides[side].score }}</b></span>{% endfor %}
-  </div>
-  {% endif %}
+  {% elif last %}
+  <p>{{ t("web.run_from", created=last.created) }}</p>
   {% else %}
-  <p>{{ last.created }}</p>
+  <p>{{ t("web.no_run") }}</p>
   {% endif %}
-  <p><a class="button primary" href="view/{{ last.id }}">{{ t("web.open_report") }}</a></p>
-</div>
-{% endif %}
-
-<div class="pcard">
-  <h2>{{ t("web.new_run") }}</h2>
-  <p>{{ t("web.scope_base") }}</p>
-  <dl class="kv">
-    <dt>{{ t("web.consent_lan") }}</dt><dd>{{ t("ui.yes") if settings.scope.lan and not offline else t("ui.no") }}</dd>
-    <dt>{{ t("web.consent_router") }}</dt><dd>{{ t("ui.yes") if settings.scope.router and not offline else t("ui.no") }}</dd>
-    <dt>{{ t("web.anonymize") }}</dt><dd>{{ t("ui.yes") if settings.scope.anonymize else t("ui.no") }}</dd>
-    <dt>{{ t("web.context") }}</dt><dd>{{ t("web.answers_count", n=answered, total=4) }}</dd>
-  </dl>
-  <form method="post" action="scan" class="buttons">
+  <form method="post" action="scan" class="buttons same">
     <input type="hidden" name="csrf" value="{{ csrf }}">
-    <button type="submit" class="primary">{{ t("web.start") }}</button>
-    <a class="button" href="settings">{{ t("web.change_settings") }}</a>
+    {% if last %}<a class="button primary" href="view/{{ last.id }}">{{ t("web.open_report") }}</a>{% endif %}
+    <button type="submit"{{ "" if last else ' class="primary"' }}>{{ t("web.start") }}</button>
   </form>
-  <p class="muted">{{ t("ui.rules_update" if bundle.source == "update" else "ui.rules_image", version=bundle.version, created=bundle.created or "") }}</p>
 </div>
+
+<details class="fold quiet">
+  <summary>{{ t("web.about_result") }}</summary>
+  <div class="body">
+    <p>{{ t("web.intro") }}</p>
+    {% if s and s.inside_factor %}<p>{{ t("ui.total_open" if s.inside_factor > 0.5 else "ui.total_half") }}</p>{% endif %}
+    <p>{{ t("web.scope_base") }}</p>
+    <dl class="kv">
+      <dt>{{ t("web.consent_lan") }}</dt><dd>{{ t("ui.yes") if settings.scope.lan and not offline else t("ui.no") }}</dd>
+      <dt>{{ t("web.consent_router") }}</dt><dd>{{ t("ui.yes") if settings.scope.router and not offline else t("ui.no") }}</dd>
+      <dt>{{ t("web.anonymize") }}</dt><dd>{{ t("ui.yes") if settings.scope.anonymize else t("ui.no") }}</dd>
+      <dt>{{ t("web.context") }}</dt><dd>{{ t("web.answers_count", n=answered, total=4) }}</dd>
+    </dl>
+    <p class="muted">{{ t("ui.rules_update" if bundle.source == "update" else "ui.rules_image", version=bundle.version, created=bundle.created or "") }} · <a href="settings">{{ t("web.change_settings") }}</a></p>
+  </div>
+</details>
 {% endif %}
 {% endblock %}
 {% block script %}

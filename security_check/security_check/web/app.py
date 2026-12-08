@@ -644,7 +644,7 @@ async def router_step(request: web.Request) -> web.Response:
     except RouterError as err:
         _LOGGER.warning("TR-064 query failed: %s (%s)", err, err.detail)
         sc["router_errors"] = {report_id: (str(err), err.detail)}
-        raise web.HTTPSeeOther(back) from None
+        raise web.HTTPSeeOther(f"{back}#router") from None
     sc["router_errors"] = {}
     add_tr064(facts, data)
     await _evaluate_again(sc, report_id, facts)

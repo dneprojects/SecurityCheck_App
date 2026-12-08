@@ -1,14 +1,15 @@
 {% extends "base.html.j2" %}
 {% block content %}
 <div class="page-h"><svg class="ico"><use href="#i-doc"/></svg><h1>{{ t("web.report_from", created=created) }}</h1></div>
-<div class="buttons">
-  <button type="button" id="print">{{ t("web.print") }}</button>
-  <a class="button" href="../download/{{ report_id }}/html">{{ t("web.download") }} HTML</a>
-  <a class="button" href="../download/{{ report_id }}/json">{{ t("web.download") }} JSON</a>
+<div class="buttons short">
+  <button type="button" id="print" title="{{ t("web.print_hint") }}">{{ t("web.print") }}</button>
+  <a class="button" href="../download/{{ report_id }}/html" title="{{ t("web.download") }} HTML">HTML</a>
+  <a class="button" href="../download/{{ report_id }}/json" title="{{ t("web.download") }} JSON">JSON</a>
 </div>
-{% if router_host %}
-<details class="fold"{{ " open" if router_error }}>
-  <summary>{{ t("web.tr064") }}{% if has_tr064 %} ✓{% endif %}</summary>
+<iframe class="report" id="report" src="../report/{{ report_id }}?embed=1{% if go %}#go-{{ go }}{% endif %}" title="{{ t("ui.product") }}"></iframe>
+{% if router_host and (router_error or not has_tr064) %}
+<details class="fold" id="router"{{ " open" if router_error }}>
+  <summary>{{ t("web.tr064") }}</summary>
   <div class="body">
     {% if router_error %}<div class="note err">{{ router_error }}{% if router_detail %}<br><span class="muted">{{ t("web.err_detail", detail=router_detail) }}</span>{% endif %}</div>{% endif %}
     <p class="muted">{{ t("web.tr064_text", host=router_host) }}</p>
@@ -25,7 +26,6 @@
   </div>
 </details>
 {% endif %}
-<iframe class="report" id="report" src="../report/{{ report_id }}?embed=1{% if go %}#go-{{ go }}{% endif %}" title="{{ t("ui.product") }}"></iframe>
 {% endblock %}
 {% block script %}
 <script>
@@ -41,6 +41,8 @@
   frame.addEventListener('load', function () {
     fit();
     var doc = frame.contentDocument;
+    var card = document.getElementById('router');
+    if (card && location.hash === '#router') { card.scrollIntoView(); }
     if (doc && window.ResizeObserver) { new ResizeObserver(fit).observe(doc.body); }
   });
   window.addEventListener('resize', fit);

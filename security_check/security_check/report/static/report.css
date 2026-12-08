@@ -55,6 +55,15 @@ h3 { font-size: 15px; margin: 18px 0 8px; }
 .light.yellow { background: var(--yellow); }
 .light.green { background: var(--green); }
 .light.grey { background: #b4b9bf; }
+.shield { width: 104px; height: auto; flex: none; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .2)); }
+.shield .body { stroke-width: 7; stroke-linejoin: round; fill: #b4b9bf; stroke: #b4b9bf; }
+.shield.red .body { fill: var(--red); stroke: var(--red); }
+.shield.yellow .body { fill: var(--yellow); stroke: var(--yellow); }
+.shield.green .body { fill: var(--green); stroke: var(--green); }
+.shield .rim { fill: none; stroke: rgba(255, 255, 255, .45); stroke-width: 2; stroke-linejoin: round; }
+.shield text { font-size: 36px; font-weight: 700; fill: #fff; }
+.shield.yellow text { fill: #26272a; }
+.shield.small { width: 56px; }
 .verdict .label { font-size: 20px; font-weight: 600; }
 .verdict .sub { color: var(--muted); }
 .score { margin-left: auto; text-align: right; }
@@ -65,14 +74,19 @@ h3 { font-size: 15px; margin: 18px 0 8px; }
 .chip b { margin-right: 4px; }
 a.chip { color: inherit; text-decoration: none; cursor: pointer; }
 a.chip:hover { border-color: var(--muted); }
+.chip.sev { border-color: transparent; color: #fff; font-weight: 600; padding: 3px 14px; }
+.chip.sev-high, .chip.sev-medium { color: #26272a; }
+a.chip.sev:hover { border-color: transparent; filter: brightness(.92); }
 /* the same rating again for each direction of attack */
 .sides { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0 12px; }
 .side { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; min-width: 0; }
 .side-h { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 10px; }
 .side-h span { display: block; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--muted); }
-.side .verdict { gap: 12px; flex-wrap: nowrap; align-items: flex-start; }
+.side .verdict { gap: 12px; flex-wrap: nowrap; align-items: center; }
 .side .verdict > div:not(.score) { flex: 1 1 0; min-width: 0; }
 .side .light { width: 36px; height: 36px; border-width: 3px; }
+.side .shield { width: 56px; }
+.side .chip.sev { padding: 2px 12px; }
 .side .label { font-size: 16px; }
 .side .sub { font-size: 13px; }
 .side .score .num { font-size: 24px; }
@@ -162,6 +176,7 @@ footer { color: var(--muted); font-size: 13px; margin-top: 32px; }
   details.sec > summary, details.sec > .secbody { padding-left: 0; padding-right: 0; }
   .badge { color: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .sev-high, .sev-medium { color: #000; }
-  .light { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .light, .shield, .chip.sev { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .shield { filter: none; }
   .act { display: none; }
 }

@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.11",
+  "version": "2026.12.12",
   "created": "2026-12-08",
   "weights": {
     "critical": 10,
@@ -37,7 +37,9 @@
     "tokens_many": 10,
     "custom_components_many": 15,
     "light_green_min": 90,
-    "light_yellow_min": 75
+    "light_yellow_min": 75,
+    "inside_factor": 0.5,
+    "inside_factor_open": 0.75
   },
   "yaml": {
     "secret_key_pattern": "(?i)(^|_)(password|passwd|pwd|secret|token|api_?key|client_secret|psk|bearer|access_key|private_key|auth_key|pin)($|_)",

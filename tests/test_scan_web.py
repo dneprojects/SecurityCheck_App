@@ -345,14 +345,14 @@ def test_ui_offline_run(config, tmp_path):
             for path in ("/report/../../secrets", "/report/20260101-0000", "/download/20261202-100000/exe", f"/download/{report_id}/facts.json"):
                 assert (await client.get(path)).status == 404, path
             index = await (await client.get("/")).text()
-            assert f'href="view/{report_id}"' in index and "Letzte Prüfung" in index
+            assert f'href="view/{report_id}"' in index and "Security Score" in index and '<svg class="shield ' in index
             listing = await (await client.get("/archive")).text()
             assert f'href="view/{report_id}"' in listing and f'action="delete/{report_id}"' in listing
             removed = await client.post(f"/delete/{report_id}", data={"csrf": _csrf(index)}, allow_redirects=False)
             assert removed.status == 303 and removed.headers["Location"] == "../archive"
             assert (await client.get(f"/report/{report_id}")).status == 404
             assert "Noch kein Bericht vorhanden." in await (await client.get("/archive")).text()
-            assert "Letzte Prüfung" not in await (await client.get("/")).text()
+            assert "Noch keine Prüfung gelaufen." in await (await client.get("/")).text()
 
             # pictures of the page frame; nothing else is served from the package
             logo, banner = await client.get("/static/logo.png"), await client.get("/static/banner.svg")
@@ -396,7 +396,7 @@ def test_ui_addon_run_with_router_step(config, rules, tmp_path):
             view = await (await client.get(f"/view/{report_id}")).text()
             assert "Router mit Zugangsdaten" in view and 'type="password"' not in view and 'href="../settings#router"' in view
             none = await client.post(f"/router/{report_id}", data=token, allow_redirects=False)
-            assert none.headers["Location"] == f"../view/{report_id}"
+            assert none.headers["Location"] == f"../view/{report_id}#router"
             assert "keine Zugangsdaten für den Router gespeichert" in await (await client.get(f"/view/{report_id}")).text()
             empty = await client.post("/settings/router", data={**token, "action": "save", "user": ROUTER_USER}, allow_redirects=False)
             assert empty.headers["Location"] == "../settings?msg=err_router_empty"
@@ -408,9 +408,10 @@ def test_ui_addon_run_with_router_step(config, rules, tmp_path):
             settings = await (await client.get("/settings")).text()
             assert "Zugangsdaten sind gespeichert" in settings and f'value="{ROUTER_USER}"' in settings and "nope" not in settings
             wrong = await client.post(f"/router/{report_id}", data=token, allow_redirects=False)
-            assert wrong.headers["Location"] == f"../view/{report_id}"
+            assert wrong.headers["Location"] == f"../view/{report_id}#router"
             view = await (await client.get(f"/view/{report_id}")).text()
-            card = view[view.index('<details class="fold" open>'):]
+            assert view.index("<iframe") < view.index('<details class="fold" id="router" open>')  # below the report
+            card = view[view.index('<details class="fold" id="router" open>'):]
             assert '<div class="note err">Der Router hat die Anmeldung abgelehnt' in card[: card.index("</details>")]
 
             # an empty password field keeps the stored one; the right one makes the query work
@@ -418,7 +419,9 @@ def test_ui_addon_run_with_router_step(config, rules, tmp_path):
             await client.post("/settings/router", data={**token, "action": "save", "user": ROUTER_USER})
             good = await client.post(f"/router/{report_id}", data=token, allow_redirects=False)
             assert good.headers["Location"] == f"../view/{report_id}?msg=tr064_done"
-            assert '<div class="note err">' not in await (await client.get(f"/view/{report_id}")).text()
+            view = await (await client.get(f"/view/{report_id}")).text()
+            assert '<div class="note err">' not in view and "Router mit Zugangsdaten" not in view  # nothing left to ask
+            assert ">Drucken</button>" in view and ">HTML</a>" in view and ">JSON</a>" in view
             doc = json.loads(await (await client.get(f"/download/{report_id}/json")).text())
             after = {f["check_id"] for f in doc["findings"] if f["status"] == "finding"}
             assert "RTR-02" in after
@@ -427,7 +430,7 @@ def test_ui_addon_run_with_router_step(config, rules, tmp_path):
             assert "192.168.1.20:5001 · nas-keller" in report and "altes-nas" not in report
             # a chip of the overview opens the report at the first card of that severity
             home = await (await client.get("/")).text()
-            assert f'<a class="chip" href="view/{report_id}?go=critical">' in home
+            assert f'<a class="chip sev sev-critical" href="view/{report_id}?go=critical">' in home
             assert f'src="../report/{report_id}?embed=1#go-critical"' in await (await client.get(f"/view/{report_id}?go=critical")).text()
             assert "#go-" not in await (await client.get(f"/view/{report_id}?go=x%22onload")).text()
             stored = "".join(p.read_text(encoding="utf-8") for p in (tmp_path / "data" / "reports").iterdir())

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.2
+
+- Gesamtwert: Extern-Wert in Prozent mal 100 minus den halben Abzug aus Intern und Backups. Ist Extern nicht vollständig geprüft, zählen drei Viertel des Abzugs.
+- Ampel des Gesamtwerts: Bei grünem, vollständig geprüftem Extern wirkt ein interner Befund eine Stufe milder.
+- Übersicht als Ergebnisseite „Security Score“: Schild in Ampelfarbe mit Punktzahl, Schilde für Extern und Intern, Chips in Stufenfarben, Knöpfe „Bericht öffnen“ und „Prüfung starten“, Umfang und Hinweise in einer Klappkarte.
+- Bericht: Zusammenfassung mit Schilden und Chips in Stufenfarben.
+- Berichtseite: Knöpfe „Drucken“, „HTML“, „JSON“. Die Karte „Router mit Zugangsdaten abfragen“ steht unter dem Bericht und nur, wenn die Abfrage fehlt oder fehlgeschlagen ist.
+- Regelwerk 2026.12.12.
+
 ## 0.7.1
 
 - „Installateur-Konto noch aktiv“ lässt sich per Knopf beheben: Konto nur im Heimnetz oder abgeschaltet, mit Rücknahme.

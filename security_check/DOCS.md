@@ -51,14 +51,16 @@ Jede IP-Adresse im Bericht gleicht die App mit Home Assistant ab. Führt Home As
 
 ## Punktzahl
 
-Die Ampel: Grün bei 90 bis 100 Punkten, Gelb bei 75 bis 89 Punkten oder einem Befund „hoch“, Rot unter 75 Punkten oder bei einem Befund „kritisch“.
+Die Ampel: Grün bei 90 bis 100 Punkten, Gelb bei 75 bis 89 Punkten oder einem Befund „hoch“, Rot unter 75 Punkten oder bei einem Befund „kritisch“. Sie färbt das Schild, in dem die Punktzahl steht.
 
-Die Punktzahl startet bei 100. Jede Stufe kann höchstens ihr Kontingent kosten: kritisch 50, hoch 30, mittel 15, niedrig 5. Jeder Befund kostet ein Fünftel davon, also 10, 6, 3 oder 1 Punkt. Nach fünf Befunden ist eine Stufe ausgeschöpft. Hinweise kosten nichts. Die Zahl hängt nur von den Befunden ab und ist deshalb zwischen Anlagen vergleichbar, wenn der Umfang der Prüfung gleich war.
+Der Abzug: Jede Stufe kann höchstens ihr Kontingent kosten: kritisch 50, hoch 30, mittel 15, niedrig 5. Jeder Befund kostet ein Fünftel davon, also 10, 6, 3 oder 1 Punkt. Nach fünf Befunden ist eine Stufe ausgeschöpft. Hinweise kosten nichts. Die Zahl hängt nur von den Befunden ab und ist deshalb zwischen Anlagen vergleichbar, wenn der Umfang der Prüfung gleich war.
 
-Neben dem Gesamtwert zeigt der Bericht zwei Teilwerte mit eigener Ampel, berechnet nach demselben Schema:
+Der Bericht zeigt zwei Teilwerte mit eigener Ampel. Jeder ist 100 minus sein Abzug:
 
 - **Extern**: was durch den Router oder über Dienste im Internet erreichbar ist. Dazu zählen Fernzugriff, externe Adresse, Portfreigaben, Router-Firmware, Proxy- und Browser-Schutz, Sprachassistenten, KI-Dienste und Hersteller-Clouds.
 - **Intern**: was ein Gerät oder eine App im Heimnetz ausnutzen kann. Dazu zählen Konten und Anmeldung, Apps, Integrationen, Zugangsdaten in YAML, offene Ports und Geräte im Heimnetz.
+
+Der Gesamtwert verbindet beide: Extern-Wert in Prozent mal 100 minus den halben Abzug aus Intern, Backups, Diagnosedaten und Umfang der Anlage. Beispiel: Extern 98, Intern 61 ergibt 98 % von 80,5, also 79. Ist Extern nicht vollständig geprüft, zählen drei Viertel dieses Abzugs statt der Hälfte. Ist Extern grün und vollständig geprüft, wirkt ein interner Befund auf die Ampel des Gesamtwerts eine Stufe milder: „kritisch“ macht Gelb, „hoch“ allein ändert sie nicht.
 
 Backups, Diagnosedaten und der Umfang der Anlage zählen nur im Gesamtwert. Jeder Befund trägt das Etikett „extern“ oder „intern“. Grün ist eine Kachel nur, wenn alle ihre Punkte geprüft wurden. Fehlt ein Teil, zum Beispiel die Router-Abfrage, ist die Ampel grau und die Kachel nennt, wie viele Punkte fehlen. Gelb und Rot gelten immer.
 

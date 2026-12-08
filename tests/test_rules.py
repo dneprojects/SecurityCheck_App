@@ -27,7 +27,8 @@ def test_weak_instance_reproduces_manual_findings(config, scan, rules):
     assert result.keys("CFG-06") == {"unmanaged": "info"}
     assert result.keys("CFG-07") == {"no_verify": "low"}
     assert summary["counts"] == {"critical": 1, "high": 2, "medium": 3, "low": 2, "info": summary["counts"]["info"]}
-    assert summary["score"] == 100 - 10 - 2 * 6 - 3 * 3 - 2 * 1
+    # outside 100, but not checked completely: three quarters of the 33 points count
+    assert (summary["score"], summary["inside_factor"]) == (75, 0.75)
     assert summary["checks_not_checked"] == 23
     assert summary["checks_total"] == 51
 
@@ -45,7 +46,7 @@ def test_each_side_has_its_own_score_and_light(rules):
         item("BAK-01", "medium", ""),
     ]
     summary = summarize(found, 49, rules["score_budgets"])
-    assert (summary["score"], summary["light"], summary["findings"]) == (81, "red", 3)
+    assert (summary["score"], summary["light"], summary["findings"]) == (85, "red", 3)  # 94 % of 100 - 0.75 * 13
     outside, inside = summary["sides"]["outside"], summary["sides"]["inside"]
     assert (outside["score"], outside["light"], outside["findings"]) == (94, "yellow", 1)
     assert (outside["checks_total"], outside["checks_not_checked"], outside["complete"], inside["complete"]) == (2, 1, False, True)
@@ -82,6 +83,7 @@ def test_score_uses_a_budget_per_severity(rules):
             for _ in range(count):
                 item = Finding.__new__(Finding)
                 item.severity, item.weight, item.status, item.check_id = severity, rules["weights"][severity], "finding", "X"
+                item.side = "outside"  # one side alone: the total is the score of that side
                 items.append(item)
         return items
 
@@ -110,6 +112,40 @@ def test_score_uses_a_budget_per_severity(rules):
     assert light(critical=1) == ("red", "severity")  # 90 points, still red
     # the scope of the run does not matter, only the findings
     assert summarize(findings(high=2), 10, budgets)["score"] == summarize(findings(high=2), 49, budgets)["score"]
+
+
+def test_total_is_outside_times_the_relieved_rest(rules):
+    from security_check.model.finding import Finding
+
+    def item(severity, side, status="finding", check_id="X"):
+        return Finding(check_id=check_id, status=status, severity=severity, side=side, weight=rules["weights"][severity])
+
+    def total(*items):
+        result = summarize(list(items), 51, rules["score_budgets"])
+        return result["score"], result["light"], result["light_reason"], result["inside_factor"]
+
+    def many(count, severity, side):
+        return [item(severity, side) for _ in range(count)]
+
+    inside = many(1, "critical", "inside") + many(2, "high", "inside") + many(5, "medium", "inside") + many(2, "low", "inside")  # 61
+    outside = many(2, "low", "outside")  # 98
+    open_check = item("info", "outside", status="not_checked", check_id="RTR-02")
+    # outside 98 and green: half of the 39 points count, the critical finding inside makes yellow
+    assert total(*inside, *outside) == (79, "yellow", "relieved", 0.5)
+    # a backup counts like the inside
+    assert total(*inside, *outside, item("low", ""))[0] == 78
+    # outside not checked completely: three quarters count and the light is as strict as before
+    assert total(*inside, *outside, open_check) == (69, "red", "severity", 0.75)
+    # two weak sides: 50 % of 100 - 40 / 2
+    assert total(*many(5, "critical", "outside"), *many(4, "critical", "inside")) == (40, "red", "severity", 0.5)
+    # a high finding inside alone leaves a safe outside green
+    assert total(item("high", "inside")) == (97, "green", "relieved", 0.5)
+    assert total(item("high", "inside"), open_check) == (96, "yellow", "severity", 0.75)
+    # findings outside count as before
+    assert total(item("high", "outside")) == (94, "yellow", "severity", 0.5)
+    assert total(item("high", "outside"), item("critical", "inside")) == (89, "red", "severity", 0.5)
+    assert total(item("critical", "outside")) == (90, "red", "severity", 0.5)
+    assert total() == (100, "green", "severity", 0.5)
 
 
 def test_hardened_instance_is_green(hardened, scan, rules):

@@ -171,7 +171,7 @@
     "side_not_checked": "{n} von {total} Punkten nicht geprüft.",
     "tag_outside": "extern",
     "tag_inside": "intern",
-    "method_sides": "Die zwei Teilwerte nutzen dasselbe Punkteschema wie der Gesamtwert. Extern zählt, was durch den Router oder über Dienste im Internet erreichbar ist: Fernzugriff, Portfreigaben, externe Adresse, Sprachassistenten und Hersteller-Clouds. Intern zählt, was ein Gerät oder eine App im Heimnetz ausnutzen kann: Konten und Anmeldung, Apps, Integrationen, offene Ports und Geräte. Backups und allgemeine Punkte zählen nur im Gesamtwert.",
+    "method_sides": "Die zwei Teilwerte nutzen dasselbe Punkteschema wie der Gesamtwert. Extern zählt, was durch den Router oder über Dienste im Internet erreichbar ist: Fernzugriff, Portfreigaben, externe Adresse, Sprachassistenten und Hersteller-Clouds. Intern zählt, was ein Gerät oder eine App im Heimnetz ausnutzen kann: Konten und Anmeldung, Apps, Integrationen, offene Ports und Geräte. Der Gesamtwert ist der Extern-Wert in Prozent mal 100 minus den halben Abzug aus Intern, Backups und allgemeinen Punkten. Ist Extern nicht vollständig geprüft, zählen drei Viertel dieses Abzugs. Ist Extern grün und vollständig geprüft, wirkt ein interner Befund auf die Ampel des Gesamtwerts eine Stufe milder.",
     "light_grey": "Unvollständig",
     "light_grey_text": "Kein Befund, aber nicht alles geprüft",
     "kind_media": "Unterhaltungsgerät",
@@ -180,7 +180,12 @@
     "accepted": "Zählt nicht",
     "all_accepted": "Alle Einträge sind als unproblematisch markiert.",
     "accepted_note": "Als unproblematisch markiert und nicht gezählt: {n}.",
-    "not_counted": "Nicht mitgezählt: {names}."
+    "not_counted": "Nicht mitgezählt: {names}.",
+    "light_yellow_relieved_text": "Kritische Befunde nur intern",
+    "light_green_relieved_text": "Hohe Befunde nur intern",
+    "total_half": "Gesamtwert: Extern mal Intern. Interne Befunde zählen zur Hälfte.",
+    "total_open": "Gesamtwert: Extern mal Intern. Interne Befunde zählen zu drei Vierteln, weil Extern nicht vollständig geprüft ist.",
+    "total": "Gesamtwert"
   },
   "severity": {
     "critical": "Kritisch",
@@ -1363,7 +1368,7 @@
     "download": "Herunterladen",
     "delete": "Löschen",
     "back": "Zurück",
-    "print": "Drucken oder als PDF sichern",
+    "print": "Drucken",
     "tr064": "Router mit Zugangsdaten abfragen",
     "tr064_text": "Liest die vollständige Liste der Portfreigaben und die Namen der Geräte über TR-064 aus dem Router {host} (Fritz!Box). Verwendet werden die Zugangsdaten aus den Einstellungen.",
     "tr064_user": "Benutzername",
@@ -1460,9 +1465,7 @@
     "nav_settings": "Einstellungen",
     "nav_rules": "Regelwerk",
     "footer": "Security Check {version} · Alle Daten bleiben auf diesem Gerät.",
-    "last_run": "Letzte Prüfung",
     "open_report": "Bericht öffnen",
-    "new_run": "Neue Prüfung",
     "answers_count": "{n} von {total} Fragen beantwortet",
     "change_settings": "Einstellungen ändern",
     "settings_lead": "Angaben und Umfang gelten für jede Prüfung, bis sie hier geändert werden.",
@@ -1527,7 +1530,12 @@
     "accept_text": "Angehakte Einträge zählen nicht mehr. Der Bericht führt sie unter „Zählt nicht“ weiter auf. Ohne Haken zählen sie wieder.",
     "accept_save": "Speichern",
     "accept_saved": "Gespeichert. Der Bericht ist neu bewertet.",
-    "accept_needs_scan": "Einzelne Geräte lassen sich nach einer neuen Prüfung als unproblematisch markieren."
+    "accept_needs_scan": "Einzelne Geräte lassen sich nach einer neuen Prüfung als unproblematisch markieren.",
+    "print_hint": "Drucken oder als PDF sichern",
+    "score_title": "Security Score",
+    "run_from": "Prüfung vom {created}",
+    "no_run": "Noch keine Prüfung gelaufen.",
+    "about_result": "Zu diesem Ergebnis"
   },
   "fixes": {
     "reasons": {

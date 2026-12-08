@@ -45,13 +45,62 @@ def _rate(findings: list[Finding], budgets: dict[str, int], green_min: int, yell
     }
 
 
-def summarize(
-    findings: list[Finding], total_checks: int, budgets: dict[str, int], *, green_min: int = 90, yellow_min: int = 75
+def _total(
+    open_items: list[Finding],
+    outside: dict[str, Any],
+    budgets: dict[str, int],
+    green_min: int,
+    yellow_min: int,
+    factors: tuple[float, float],
 ) -> dict[str, Any]:
-    """Score (100 minus the points lost in each severity) and traffic light, for the whole and for each side.
+    """The whole: outside score as a share, times 100 minus a part of what the rest costs.
 
-    Red: a critical finding or fewer than yellow_min points. Yellow: a high finding or fewer than green_min points.
-    A side (outside, inside) is rated like the whole, from the checks the catalog assigns to it.
+    factors: part of the deduction that counts when the outside was checked completely, and when not.
+    With a green, complete outside a finding of the rest moves the light one step less.
+    """
+    rest = [f for f in open_items if f.side != "outside"]
+    counts = {sev: sum(1 for f in open_items if f.severity == sev) for sev in SEVERITIES}
+    inner = {sev: sum(1 for f in rest if f.severity == sev) for sev in ("critical", "high")}
+    factor = factors[0] if outside["complete"] else factors[1]
+    score = int(outside["score"] / 100 * (100 - factor * deduction(rest, budgets)) + 0.5)
+    calm = outside["light"] == "green" and outside["complete"]
+    if outside["counts"]["critical"] or (inner["critical"] and not calm):
+        light, reason = "red", "severity"
+    elif score < yellow_min:
+        light, reason = "red", "score"
+    elif inner["critical"]:
+        light, reason = "yellow", "relieved"
+    elif outside["counts"]["high"] or (inner["high"] and not calm):
+        light, reason = "yellow", "severity"
+    elif score < green_min:
+        light, reason = "yellow", "score"
+    else:
+        light, reason = "green", "relieved" if inner["high"] else "severity"
+    return {
+        "score": score,
+        "light": light,
+        "light_reason": reason,
+        "counts": counts,
+        "findings": sum(counts[s] for s in SEVERITIES[:4]),
+        "inside_factor": factor,
+    }
+
+
+def summarize(
+    findings: list[Finding],
+    total_checks: int,
+    budgets: dict[str, int],
+    *,
+    green_min: int = 90,
+    yellow_min: int = 75,
+    inside_factor: float = 0.5,
+    inside_factor_open: float = 0.75,
+) -> dict[str, Any]:
+    """Score and traffic light, for each side and for the whole.
+
+    A side (outside, inside): 100 minus the points lost in each severity. Red: a critical finding or fewer than
+    yellow_min points. Yellow: a high finding or fewer than green_min points.
+    The whole: see _total.
     """
     open_items = [f for f in findings if f.status == "finding"]
     by_status = {
@@ -71,7 +120,7 @@ def summarize(
             "complete": open_checks == 0,
         }
     return {
-        **_rate(findings, budgets, green_min, yellow_min),
+        **_total(open_items, sides["outside"], budgets, green_min, yellow_min, (inside_factor, inside_factor_open)),
         "sides": sides,
         "checks_total": total_checks,
         "checks_with_finding": with_finding,
