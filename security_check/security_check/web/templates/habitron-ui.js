@@ -1,5 +1,5 @@
 /*!
- * Habitron UI 0.29.0 - shared behaviour of Smart Configurator, SEA and Security Check.
+ * Habitron UI 0.32.0 - shared behaviour of Smart Configurator, SEA and Security Check.
  * Single source: repo Habitron_UI. Apps hold a copy; never edit the copy.
  *
  * - Context help: F1 and the "?" in the header (.hb-helpbtn) open the help for
@@ -68,6 +68,33 @@
  *   has changes; without such a part, until any part has. The button shows
  *   it: in the action bar a disabled .hb-primary looks like a plain button.
  *   Without the script it always works.
+ * - Page paging: scroll past the end of a page -> next page of the menu,
+ *   past the start -> the previous one (wheel, finger, arrow keys at the
+ *   edge). The page gives a little at the edge and turns after a longer
+ *   pull. Order = .hb-nav a[href] top to bottom; a link with its own
+ *   display:none or data-hb-nopagenav is left out. Only a page whose link is
+ *   .active / aria-current pages; no wrap at the ends. Going back lands at
+ *   the bottom of the previous page. The turn is a click on the menu link,
+ *   so the app's handler and the unsaved-changes question apply.
+ *   Off: a dialog or the help is open, the drawer is open, .hb-content has
+ *   aria-busy="true", the page is zoomed, the gesture starts in the nav, a
+ *   text area, select or slider, or [data-hb-nopagenav]; the whole page:
+ *   any element with data-hb-pagenav="off" (e.g. step pages). The app may
+ *   add its own rule: HabitronUI.pageNavBlocked = () => true|false.
+ *   An iframe in .hb-content (same origin) pages too; one added later:
+ *   HabitronUI.pageNavFrame(iframe).
+ * - Show / hide a password: <button type="button" class="hb-btn hb-reveal">
+ *   right after the field (or aria-controls="<id>"). The script toggles the
+ *   field between password and text and sets aria-pressed and the label;
+ *   the lib draws the eye. Texts: HabitronUI.text.reveal = { show, hide }.
+ * - Choice with own file: <div class="hb-fieldrow hb-filepick"> holding a
+ *   select (placeholder option value="", the bundled files, last an option
+ *   data-hb-own "Eigene Datei …"), a hidden input[type=file] and the action
+ *   button. Choosing the own option opens the file dialog; the picked file
+ *   becomes a selected option data-hb-file (value = file name); a cancel keeps
+ *   the previous choice. The button is enabled only while a real entry is
+ *   chosen. The app reads select.selectedOptions[0].hasAttribute("data-hb-file")
+ *   to send the file instead of a bundled entry.
  */
 (function () {
   "use strict";
@@ -456,6 +483,8 @@
       const go = chip.querySelector(":scope > a, :scope > button");
       if (go) { go.click(); return; }
     }
+    const rv = t.closest(".hb-reveal");
+    if (rv) { e.preventDefault(); reveal(rv, rv.getAttribute("aria-pressed") !== "true"); return; }
     if (t.closest(".hb-helpbtn")) { e.preventDefault(); if (!ui.closeHelp()) ui.openHelp(); return; }
     if (t.closest(".hb-helpclose")) { ui.closeHelp(); return; }
     if (t.closest(".hb-discard-go")) { e.preventDefault(); leave(); return; }
@@ -480,6 +509,244 @@
     if (t.classList.contains("hb-backdrop") || t.closest(".hb-nav a")) setNav(false);
   });
 
+  // ---- page paging: scroll past the end of a page -> next page of the menu ----
+  // Order = the menu (.hb-nav a[href], top to bottom, links hidden by their
+  // own display:none or marked data-hb-nopagenav left out). Only a page that
+  // is itself a menu entry pages (its link is .active or aria-current). The
+  // page gives a little at the edge (rubber band) and turns only after a
+  // longer pull, so a normal scroll never turns it by mistake.
+  const PN = { wheel: 450, touch: 200, peek: 96, snap: 170, rest: 620, flag: "hb-pagenav" };
+  let pnBusy = false, pnOver = 0, pnPeek = 0, pnSnap = 0;
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  function pnLinks() {
+    return [...document.querySelectorAll(".hb-nav a[href]")].filter((a) =>
+      !a.closest("[hidden], [data-hb-nopagenav]") && getComputedStyle(a).display !== "none");
+  }
+  // the link of this page: the deepest active one (module below "Module")
+  function pnHere(links) {
+    const act = links.filter((a) => a.classList.contains("active") || a.getAttribute("aria-current") === "page");
+    if (act.length) return links.indexOf(act[act.length - 1]);
+    // the active entry may be marked data-hb-nopagenav: this page does not page
+    return -1;
+  }
+  function pnOff() {
+    return document.body.classList.contains("hb-embed") || !!document.querySelector('[data-hb-pagenav="off"]');
+  }
+  function pnBlocked(t) {
+    if (pnOff() || pnBusy) return true;
+    if (shownDialogs().length || helpShown() || document.body.classList.contains("hb-nav-open")) return true;
+    if (document.querySelector(".hb-content[aria-busy='true']")) return true;
+    const vv = window.visualViewport;
+    if (vv && vv.scale > 1.05) return true;
+    if (typeof ui.pageNavBlocked === "function" && ui.pageNavBlocked()) return true;
+    return !!(t instanceof Element && t.closest("textarea, select, input[type=range], .hb-nav, [data-hb-nopagenav]"));
+  }
+  function pnTarget(dir) {
+    const links = pnLinks();
+    const i = pnHere(links);
+    if (i < 0) return null;
+    return links[i + dir] || null;
+  }
+  function pnContent() { return document.querySelector(".hb-content"); }
+  function pnSetPeek(px, animate) {
+    pnPeek = px;
+    const c = pnContent();
+    if (!c || reduced.matches) return;
+    c.style.transition = animate ? "transform .28s cubic-bezier(.2,.8,.2,1)" : "none";
+    c.style.transform = px ? "translateY(" + px + "px)" : "";
+  }
+  function pnReset(animate) { pnOver = 0; clearTimeout(pnSnap); if (pnPeek) pnSetPeek(0, animate); }
+  // the new page slides in from the side it came from
+  function pnArrive(dir) {
+    const c = pnContent();
+    if (!c || reduced.matches) return;
+    c.classList.remove("hb-page-in", "hb-page-in-back");
+    void c.offsetWidth;
+    c.classList.add(dir < 0 ? "hb-page-in-back" : "hb-page-in");
+    setTimeout(() => c.classList.remove("hb-page-in", "hb-page-in-back"), 400);
+  }
+  function pnToBottom() {
+    const go = () => window.scrollTo(0, document.documentElement.scrollHeight);
+    go(); setTimeout(go, 60); setTimeout(go, 260);   // content that loads late
+  }
+  function pnGo(dir) {
+    const a = pnTarget(dir);
+    pnReset(false);
+    if (!a) return;
+    pnBusy = true;
+    // for the next page if this one reloads: where it came from, and when
+    try { sessionStorage.setItem(PN.flag, JSON.stringify({ dir: dir, t: Date.now() })); } catch (_) { /* private mode */ }
+    // the link itself: the app's own handler and the unsaved-changes question apply
+    a.click();
+    setTimeout(() => {
+      // a page built in the browser (no reload) has changed by now
+      if (a.classList.contains("active") || a.getAttribute("aria-current") === "page") {
+        try { sessionStorage.removeItem(PN.flag); } catch (_) { /* */ }
+        if (dir < 0) pnToBottom(); else window.scrollTo(0, 0);
+        pnArrive(dir);
+      }
+    }, 0);
+    setTimeout(() => { pnBusy = false; }, PN.rest);
+  }
+  // a reloaded page after paging: where it came from
+  function pnLanded() {
+    let f = null;
+    try { f = JSON.parse(sessionStorage.getItem(PN.flag) || "null"); sessionStorage.removeItem(PN.flag); } catch (_) { /* */ }
+    // only right after the turn (not a later visit after a stopped one)
+    if (!f || !f.dir || Date.now() - f.t > 4000) return;
+    const dir = f.dir;
+    pnBusy = true;                                   // the rest of the same spin
+    setTimeout(() => { pnBusy = false; }, PN.rest);
+    if (dir < 0) pnToBottom();
+    pnArrive(dir);
+  }
+  // the scrolling of one document (the page, or a page embedded in it)
+  function pnEdges(win) {
+    const own = (w) => {
+      const d = w.document.documentElement;
+      // 2 px leeway at both ends: a page 1 px taller than the window (rounding
+      // at a device pixel ratio of 1.5) counts as standing at both edges
+      return { top: w.scrollY <= 2, bottom: w.innerHeight + w.scrollY >= d.scrollHeight - 2 };
+    };
+    const e = own(win);
+    // an embedded page (report in an iframe, often as tall as its content and
+    // never scrolling itself) is at an edge only when this page is there too
+    if (win !== window) {
+      const p = own(window);
+      e.top = e.top && p.top;
+      e.bottom = e.bottom && p.bottom;
+    }
+    return e;
+  }
+  function pnWheel(win, e) {
+    if (pnBlocked(e.target) || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    const dy = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? win.innerHeight : 1);
+    const edge = pnEdges(win);
+    if (dy > 0 && edge.bottom && pnTarget(1)) pnOver = Math.max(0, pnOver) + dy;
+    else if (dy < 0 && edge.top && pnTarget(-1)) pnOver = Math.min(0, pnOver) + dy;
+    else { pnReset(true); return; }
+    if (Math.abs(pnOver) > PN.wheel) { pnGo(pnOver > 0 ? 1 : -1); return; }
+    pnSetPeek(-Math.sign(pnOver) * Math.min(Math.abs(pnOver) / PN.wheel, 1) * PN.peek, false);
+    clearTimeout(pnSnap);
+    pnSnap = setTimeout(() => pnReset(true), PN.snap);
+  }
+  function pnWire(win) {
+    let lastY = null;
+    win.addEventListener("wheel", (e) => pnWheel(win, e), { passive: true });
+    win.addEventListener("touchstart", (e) => {
+      lastY = e.touches.length === 1 ? e.touches[0].clientY : null;
+      pnOver = 0;
+    }, { passive: true });
+    win.addEventListener("touchmove", (e) => {
+      if (lastY === null || e.touches.length !== 1 || pnBlocked(e.target)) { lastY = null; return; }
+      const y = e.touches[0].clientY, dy = lastY - y;   // finger up = forward
+      lastY = y;
+      const edge = pnEdges(win);
+      if (dy > 0 && edge.bottom && pnTarget(1)) pnOver = Math.max(0, pnOver) + dy;
+      else if (dy < 0 && edge.top && pnTarget(-1)) pnOver = Math.min(0, pnOver) + dy;
+      else { pnReset(true); return; }
+      if (Math.abs(pnOver) > PN.touch) { lastY = null; pnGo(pnOver > 0 ? 1 : -1); return; }
+      pnSetPeek(-Math.sign(pnOver) * Math.min(Math.abs(pnOver) / PN.touch, 1) * PN.peek, false);
+    }, { passive: true });
+    const end = () => { lastY = null; pnReset(true); };
+    win.addEventListener("touchend", end, { passive: true });
+    win.addEventListener("touchcancel", end, { passive: true });
+    // arrow keys at the edge (reading with the arrows keeps working)
+    win.addEventListener("keydown", (e) => {
+      if (e.repeat || e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
+      if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+      const t = e.target;
+      if (t instanceof Element && t.closest("input, select, textarea, [contenteditable]")) return;
+      if (pnBlocked(t)) return;
+      const edge = pnEdges(win);
+      if (e.key === "ArrowDown" && edge.bottom && pnTarget(1)) pnGo(1);
+      else if (e.key === "ArrowUp" && edge.top && pnTarget(-1)) pnGo(-1);
+    });
+  }
+  // a page embedded in the content (report in an iframe) takes the gestures
+  // over it: watch its scrolling too
+  function pnFrame(f) {
+    if (f.closest(".hb-helppanel") || !f.closest(".hb-content")) return;
+    const attach = () => {
+      let win;
+      try { win = f.contentWindow; if (!win || !win.document || win.__hbPageNav) return; } catch (_) { return; }
+      win.__hbPageNav = true;
+      pnWire(win);
+    };
+    f.addEventListener("load", attach);
+    try { if (f.contentDocument && f.contentDocument.readyState === "complete") attach(); } catch (_) { /* other origin */ }
+  }
+  ui.pageNavFrame = pnFrame;
+  function pageNavInit() {
+    if (document.body.classList.contains("hb-embed") || !document.querySelector(".hb-nav")) return;
+    pnWire(window);
+    document.querySelectorAll(".hb-content iframe").forEach(pnFrame);
+    pnLanded();
+  }
+
+  // ---- choice with own file ----
+  function filePickSync(box) {
+    const sel = box.querySelector("select"), btn = box.querySelector(".hb-btn");
+    const o = sel && sel.selectedOptions[0];
+    if (btn) btn.disabled = !o || o.value === "" || o.hasAttribute("data-hb-own");
+  }
+  function filePickInit(box) {
+    if (box.__hbFilePick) return;
+    box.__hbFilePick = true;
+    const sel = box.querySelector("select"), file = box.querySelector("input[type=file]");
+    if (!sel || !file) return;
+    let prev = sel.value;
+    sel.addEventListener("change", () => {
+      const o = sel.selectedOptions[0];
+      if (o && o.hasAttribute("data-hb-own")) {
+        sel.value = prev;            // stays on the old choice until a file is picked
+        filePickSync(box);
+        file.click();
+        return;
+      }
+      prev = sel.value;
+      filePickSync(box);
+    });
+    file.addEventListener("change", () => {
+      const f = file.files && file.files[0];
+      if (!f) return;
+      let o = sel.querySelector("option[data-hb-file]");
+      if (!o) {
+        o = document.createElement("option");
+        o.setAttribute("data-hb-file", "");
+        sel.insertBefore(o, sel.querySelector("option[data-hb-own]"));
+      }
+      o.value = f.name;
+      o.textContent = f.name;
+      sel.value = f.name;
+      prev = sel.value;
+      filePickSync(box);
+      sel.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    filePickSync(box);
+  }
+  ui.filePick = filePickInit;
+
+  // ---- show / hide a password ----
+  // the field: aria-controls / data-hb-reveal names its id, else the field just before the button
+  function revealField(b) {
+    const id = b.getAttribute("aria-controls") || b.dataset.hbReveal;
+    if (id) return document.getElementById(id);
+    let el = b.previousElementSibling;
+    while (el && !el.matches("input")) el = el.previousElementSibling;
+    return el;
+  }
+  function reveal(b, show) {
+    const f = revealField(b);
+    const text = Object.assign({ show: "Passwort anzeigen", hide: "Passwort verbergen" }, (ui.text || {}).reveal);
+    if (f) f.type = show ? "text" : "password";
+    b.setAttribute("aria-pressed", String(show));
+    b.setAttribute("aria-label", show ? text.hide : text.show);
+    b.title = b.getAttribute("aria-label");
+  }
+  ui.reveal = reveal;
+
   function init() {
     syncSave();
     syncBar();
@@ -490,6 +757,9 @@
     document.querySelectorAll(".hb-helpbtn").forEach((b) => b.setAttribute("aria-expanded", "false"));
     document.querySelectorAll("iframe").forEach(hookFrame);   // loaded before this script
     ui.labelTables();
+    document.querySelectorAll(".hb-filepick").forEach(filePickInit);
+    document.querySelectorAll(".hb-reveal").forEach((b) => { if (!b.type) b.type = "button"; reveal(b, b.getAttribute("aria-pressed") === "true"); });
+    pageNavInit();
   }
 
   // Phone list of a table of fields: each cell names its column. Taken from

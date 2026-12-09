@@ -1,5 +1,6 @@
 {% extends "base.html.j2" %}
 {% block help %}bericht{% endblock %}
+{% block state %}{% if nav != "report" %} data-hb-pagenav="off"{% endif %}{% endblock %}
 {% block content %}
 <div class="hb-pagehead"><h1>{{ t("web.report_from", created=created) }}</h1></div>
 <iframe class="report" id="report" data-help="bericht" src="../report/{{ report_id }}?embed=1{% if go %}#go-{{ go }}{% endif %}" title="{{ t("ui.product") }}"></iframe>

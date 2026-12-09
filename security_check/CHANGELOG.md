@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.2
+
+- Blättern: Die Seite gibt am Rand nach und blättert erst nach längerem Zug, ein kurzer Zug federt zurück. Rückwärts landet man am Ende der vorigen Seite, die neue Seite gleitet herein.
+
 ## 0.8.1
 
 - Bericht: Die Zählsätze und „Am wichtigsten“ der Zusammenfassung stehen getrennt unter den Karten Extern und Intern. Backups und Allgemeines haben eine eigene Zeile darunter.

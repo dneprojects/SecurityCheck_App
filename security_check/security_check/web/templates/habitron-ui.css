@@ -1,5 +1,5 @@
 /*!
- * Habitron UI 0.29.0 - shared look of Smart Configurator, SEA and Security Check.
+ * Habitron UI 0.32.0 - shared look of Smart Configurator, SEA and Security Check.
  * Single source: repo Habitron_UI. Apps hold a copy; never edit the copy,
  * change it here and run tools/sync.py.
  *
@@ -290,6 +290,8 @@ html:has(> body.hb) { background: var(--hb-bg); scrollbar-gutter: stable; }   /*
 /* blocks side by side in a card (table, form, note, pairs, tiles) keep their distance */
 :is(.hb-card, .hb-subcard) > :is(.hb-tablewrap, .hb-form, .hb-kv, .hb-note, .hb-tiles, .hb-choices, .hb-option, .hb-grid, .hb-meter, .hb-fieldrow)
   + :is(.hb-tablewrap, .hb-form, .hb-kv, .hb-note, .hb-tiles, .hb-choices, .hb-grid, p) { margin-top: var(--hb-s4); }
+/* text in a card followed by a block (intro line above a table) */
+:is(.hb-card, .hb-subcard) > p:not(.hb-sub) + :is(.hb-tablewrap, .hb-form, .hb-kv, .hb-note, .hb-tiles, .hb-choices, .hb-grid, .hb-meter, .hb-fieldrow) { margin-top: var(--hb-s3); }
 
 /* segmented choice */
 .hb-seg { display: inline-flex; border: 1px solid var(--hb-field); border-radius: var(--hb-r-sm); overflow: hidden; }
@@ -513,6 +515,11 @@ details.hb-subcard[open] > summary::before { transform: rotate(45deg); }
 .hb-fieldrow > input[type=file] { flex-basis: 18em; }
 .hb-fieldrow > .hb-btn { flex: none; }
 .hb-fieldrow + .hb-fieldrow { margin-top: var(--hb-s2); }
+/* choice with own file: select grows, the file input stays hidden */
+.hb-filepick > select { flex: 1 1 0; min-width: 0; }
+.hb-filepick > input[type=file] { display: none; }
+/* forced line break inside a field row: <span class="hb-break"></span> */
+.hb-fieldrow > .hb-break { flex: 0 0 100%; height: 0; }
 /* even rows: every field, choice, state and button of the rows is one width,
    so they stand in columns (tool pages with many short actions); on a
    phone two fit in a line and a third wraps below the first */
@@ -554,6 +561,17 @@ details.hb-subcard[open] > summary::before { transform: rotate(45deg); }
 .hb-kv > dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; min-width: 0; }
 /* values that are sentences (evidence, measure): normal weight */
 .hb-kv.hb-plain > dd { font-weight: 400; }
+/* a row that belongs to the one above (firmware under a device): indented */
+.hb-kv > dt.hb-sub { padding-left: var(--hb-s4); }
+.hb .hb-form > label.hb-sub { padding-left: calc(var(--hb-s3) + var(--hb-s4)); }
+/* show / hide a password: button.hb-btn.hb-reveal beside the field (habitron-ui.js) */
+.hb-btn.hb-reveal { flex: none; width: var(--hb-ctl-h); min-width: 0; padding: 0; justify-content: center; }
+.hb-btn.hb-reveal::before {
+  content: ""; width: 18px; height: 18px; background: currentColor;
+  -webkit-mask: var(--hb-eye) center / contain no-repeat; mask: var(--hb-eye) center / contain no-repeat;
+}
+.hb-btn.hb-reveal { --hb-eye: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E"); }
+.hb-btn.hb-reveal[aria-pressed="true"] { --hb-eye: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17.94 17.94A10.1 10.1 0 0 1 12 19c-7 0-11-7-11-7a18.5 18.5 0 0 1 5.06-5.94M9.9 4.24A9.1 9.1 0 0 1 12 4c7 0 11 7 11 7a18.6 18.6 0 0 1-2.16 3.19M14.12 14.12a3 3 0 1 1-4.24-4.24M1 1l22 22'/%3E%3C/svg%3E"); }
 .hb .hb-invalid { border-color: var(--hb-bad) !important; }
 .hb :is(input, select).hb-short { width: 110px; }
 .hb-form .hb-unit { color: var(--hb-muted); margin-left: 6px; }
@@ -749,6 +767,9 @@ body.hb.hb-embed img { max-width: 100%; height: auto; }   /* screenshots in the 
   .hb-apptitle { font-size: 17px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .hb-apptitle small { display: none; }
   .hb-pagehead .hb-thumb.hb-end { width: 64px; height: 64px; }
+  /* a file field takes the whole line (the browser's "no file chosen" is not cut), its button right below */
+  .hb-fieldrow > input[type=file] { flex: 1 1 100%; }
+  .hb-fieldrow > input[type=file] ~ .hb-btn { margin-left: auto; }
   .hb-header-end { flex: none; }
 
   .hb-nav {
@@ -830,9 +851,16 @@ body.hb.hb-embed img { max-width: 100%; height: auto; }   /* screenshots in the 
   .hb-card { box-shadow: none; break-inside: avoid; }
 }
 
+/* page paging (habitron-ui.js): the new page comes in from the side it was pulled from */
+@keyframes hb-page-in { from { transform: translateY(48px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes hb-page-in-back { from { transform: translateY(-48px); opacity: 0; } to { transform: none; opacity: 1; } }
+.hb-content.hb-page-in { animation: hb-page-in .32s cubic-bezier(.2,.8,.2,1); }
+.hb-content.hb-page-in-back { animation: hb-page-in-back .32s cubic-bezier(.2,.8,.2,1); }
+
 /* less motion asked for: no sliding, lifting or growing */
 @media (prefers-reduced-motion: reduce) {
   .hb-nav, .hb-tile, .hb-btn, .hb-progress > span, .hb-helppanel,
   :is(details.hb-card, details.hb-subcard) > summary::before { transition: none; }
   .hb-tile:hover { transform: none; }
+  .hb-content.hb-page-in, .hb-content.hb-page-in-back { animation: none; }
 }

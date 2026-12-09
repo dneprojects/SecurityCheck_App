@@ -51,7 +51,7 @@
 {{ entry("help", "help", "book") }}
     <div class="hb-nav-foot"><img src="{{ root }}static/logo.png" alt="habitron"></div>
   </nav>
-  <main class="hb-content"{% block busy %}{% endblock %}>
+  <main class="hb-content"{% block state %}{% endblock %}>
     {% if message %}<div class="hb-note{{ " hb-bad" if message_is_error }}">{{ message }}</div>{% endif %}
     {% if pending and nav != "changes" %}<div class="hb-note hb-bad">{{ t("web.fix_pending") }} <a href="{{ root }}fixes">{{ t("web.fix_log") }}</a></div>{% endif %}
 {% block content %}{% endblock %}
@@ -70,7 +70,6 @@ HabitronUI.text = { help: {{ t("web.help")|tojson }}, close: {{ t("web.close")|t
   discard: { title: {{ t("web.discard_title")|tojson }}, body: {{ t("web.discard_text")|tojson }}, go: {{ t("web.discard_go")|tojson }}, stay: {{ t("web.back")|tojson }} } };
 HabitronUI.help = { url: function (topic) { return '{{ root }}help?embed=1#' + topic; } };
 </script>
-<script>{% include "page-nav.js" %}</script>
 {% block script %}{% endblock %}
 {% endif %}
 </body>

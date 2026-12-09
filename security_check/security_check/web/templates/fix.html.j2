@@ -1,5 +1,6 @@
 {% extends "base.html.j2" %}
 {% block help %}beheben{% endblock %}
+{% block state %} data-hb-pagenav="off"{% endblock %}
 {% block content %}
 <div class="hb-pagehead"><h1>{{ t("web.fix_title") if fix else guide.title }}</h1></div>
 <section class="hb-card">

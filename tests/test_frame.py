@@ -66,8 +66,8 @@ def test_help_page_is_built_from_the_documentation_of_the_app(config, tmp_path):
             for section in sections:
                 assert f'<section class="hb-card hb-prose" id="{section["anchor"]}">' in html and section["html"] in html
             assert '<h3 id="regelwerk-aktualisieren">' in html and "nav_" not in html
-            # nothing but the three scripts of the frame, no style attribute
-            assert html.count("<script") == 3 and " style=" not in html and not re.search(r"<[a-z][^>]* on[a-z]+=", html)
+            # nothing but the two scripts of the frame, no style attribute
+            assert html.count("<script") == 2 and " style=" not in html and not re.search(r"<[a-z][^>]* on[a-z]+=", html)
             # the help link uses the same relative root as every other link of the page
             for path in ("/", "/settings"):
                 other = await (await client.get(path)).text()
@@ -93,7 +93,8 @@ def test_shared_files_are_one_version_and_fit_into_the_page():
     assert f"Habitron UI {version}" in script
     # both are written into the page as they are
     assert "</style" not in css.lower() and "</script" not in script.lower()
-    assert "url(" not in css and "@import" not in css  # nothing fetched from the style
+    # nothing fetched from the style: a picture stands in the style itself
+    assert css.count("url(") == css.count('url("data:image/svg+xml,') and "@import" not in css
 
 
 def test_form_rows_carry_the_row_class_of_the_shared_style():
