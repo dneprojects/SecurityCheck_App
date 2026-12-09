@@ -1,5 +1,5 @@
 /*!
- * Habitron UI 0.50.7 - shared look of Smart Configurator, SEA and Security Check.
+ * Habitron UI 0.52.1 - shared look of Smart Configurator, SEA and Security Check.
  * Single source: repo Habitron_UI. Apps hold a copy; never edit the copy,
  * change it here and run tools/sync.py.
  *
@@ -531,6 +531,9 @@ details.hb-legend > .hb-kv > dd { font-weight: 400; text-align: left; max-width:
   display: grid; grid-template-columns: minmax(160px, var(--hb-label-w, 240px)) minmax(0, 1fr);
   gap: var(--hb-s3) var(--hb-s4); align-items: center;
 }
+/* a field keeps its own width (about 20 characters, or its class); a grid
+   would stretch it over the whole column. Notes (textarea) take the column. */
+.hb-form > :is(input:not([type=checkbox], [type=radio], [type=file]), select) { justify-self: start; }
 /* long questions on the left, the answer on the right */
 .hb-form.hb-wide { grid-template-columns: minmax(0, 1fr) minmax(160px, max-content); }
 /* the answers stand in one column of equal width */
@@ -650,6 +653,21 @@ details.hb-legend > .hb-kv > dd { font-weight: 400; text-align: left; max-width:
 .hb-fieldrow > input.hb-num { flex: 0 0 80px; }
 .hb-table td:has(> input.hb-num) { white-space: nowrap; }
 .hb :is(.hb-form, .hb-table, .hb-fieldrow) .hb-unit { color: var(--hb-muted); margin-left: 6px; }
+/* a field with a fixed part in front or behind (type of a serial number):
+   <div class="hb-affix"><label for="sn">LE2-</label><input id="sn" size="10"></div>
+   looks like one field; the fixed part is grey, cannot be picked, a click on
+   it goes to the field; the typed part starts right where it ends */
+.hb-affix {
+  display: inline-flex; align-items: center; height: var(--hb-ctl-h); max-width: 100%;
+  justify-self: start; vertical-align: middle; padding: 0 10px;
+  border: 1px solid var(--hb-field); border-radius: var(--hb-r-sm);
+  background: var(--hb-surface); font: var(--hb-fs) var(--hb-font); cursor: text;
+}
+.hb-affix:focus-within { border-color: var(--hb-sel-mark); }
+.hb-affix > :not(input, select) { color: var(--hb-muted); white-space: pre; user-select: none; cursor: text; }
+:is(.hb-card, .hb-modal, .hb-form, .hb-table, .hb-helppanel) .hb-affix > input {
+  flex: 1 1 auto; width: auto; min-width: 0; height: 100%; padding: 0; border: 0; border-radius: 0; background: none;
+}
 .hb-choices { display: flex; flex-wrap: wrap; gap: 6px 18px; }
 
 /* info button: the bare (i) next to a label */
@@ -724,16 +742,16 @@ details.hb-legend > .hb-kv > dd { font-weight: 400; text-align: left; max-width:
 /* sortable columns (aria-sort, or role=columnheader as tablesort.js marks
    them): one drawn triangle beside the label; faint on hover, solid once
    sorted (up = ascending, down = descending) */
-.hb-table th:is([aria-sort], [role=columnheader]:not(.no-sort)) { cursor: pointer; }
-.hb-table th:is([aria-sort], [role=columnheader]:not(.no-sort))::after {
+.hb-table th:is([aria-sort], [role=columnheader]:not(.no-sort, [data-sort-method=none])) { cursor: pointer; }
+.hb-table th:is([aria-sort], [role=columnheader]:not(.no-sort, [data-sort-method=none]))::after {
   content: ""; display: inline-block; vertical-align: middle; float: none;
   margin: -2px 0 0 7px; width: 0; height: 0;
   border-style: solid; border-color: currentColor transparent; border-width: 7px 6px 0;
   visibility: visible; opacity: 1; transition: opacity .12s;
 }
-.hb-table th[aria-sort="ascending"]:not(.no-sort)::after { border-width: 0 6px 7px; }
-.hb-table th:is([aria-sort], [role=columnheader]:not(.no-sort)):not([aria-sort="ascending"], [aria-sort="descending"])::after { opacity: 0; }
-.hb-table th:is([aria-sort], [role=columnheader]:not(.no-sort)):not([aria-sort="ascending"], [aria-sort="descending"]):hover::after { opacity: .45; }
+.hb-table th[aria-sort="ascending"]:not(.no-sort, [data-sort-method=none])::after { border-width: 0 6px 7px; }
+.hb-table th:is([aria-sort], [role=columnheader]:not(.no-sort, [data-sort-method=none])):not([aria-sort="ascending"], [aria-sort="descending"])::after { opacity: 0; }
+.hb-table th:is([aria-sort], [role=columnheader]:not(.no-sort, [data-sort-method=none])):not([aria-sort="ascending"], [aria-sort="descending"]):hover::after { opacity: .45; }
 
 /* ---------- status ---------- */
 .hb-note {
@@ -1033,7 +1051,7 @@ body.hb-docframed.hb-toc-open .hb-toc { top: calc(var(--hb-header-h) + var(--hb-
   /* a long column label may wrap, so the table need not scroll sideways */
   .hb-table th { white-space: normal; }
   /* the hidden triangle of an unsorted column must not push its label onto two lines */
-  .hb-table th:is([aria-sort], [role=columnheader]:not(.no-sort)):not([aria-sort="ascending"], [aria-sort="descending"])::after { display: none; }
+  .hb-table th:is([aria-sort], [role=columnheader]:not(.no-sort, [data-sort-method=none])):not([aria-sort="ascending"], [aria-sort="descending"])::after { display: none; }
   /* phone: the picture at its own size, moved with the finger */
   .hb-lightbox { place-items: start; padding: var(--hb-s2); }
   .hb-lightbox img { max-width: none; max-height: none; }
@@ -1092,6 +1110,7 @@ body.hb-docframed.hb-toc-open .hb-toc { top: calc(var(--hb-header-h) + var(--hb-
   /* a field fills the line; a number stays short (a count, a threshold) */
   .hb-form > :is(input:not([type=checkbox], [type=radio], [type=file], [type=number]), select, textarea) { width: calc(100% - var(--hb-s3)); }
   .hb-form > div > :is(input:not([type=checkbox], [type=radio], [type=file], [type=number]), select, textarea):only-child { width: 100%; }
+  .hb-form > .hb-affix { width: calc(100% - var(--hb-s3)); }
   /* a long value wraps instead of squeezing the names */
   .hb-kv { grid-template-columns: minmax(0, 1fr) minmax(0, max-content); }
   .hb-kv > dd { text-align: right; max-width: 45vw; }

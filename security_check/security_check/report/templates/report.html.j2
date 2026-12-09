@@ -170,13 +170,13 @@
   <details class="hb-subcard">
     <summary>{{ t("ui.accounts") }} ({{ facts.accounts|length }})</summary>
     <div class="hb-tablewrap">
-    <table class="hb-table hb-roomy">
+    <table class="hb-table hb-roomy" data-hb-sort="sc-accounts">
       <thead><tr><th>{{ t("ui.account") }}</th><th>{{ t("ui.role") }}</th><th>{{ t("ui.mfa") }}</th><th>{{ t("ui.local_only") }}</th><th>{{ t("ui.active") }}</th></tr></thead>
       <tbody>
       {% for a in facts.accounts %}
       <tr>
         <td>{{ a.name }}</td>
-        <td>{{ t("ui.role_owner") if a.is_owner else (t("ui.role_admin") if a.is_admin else t("ui.role_user")) }}</td>
+        <td data-sort="{{ 1 if a.is_owner else (2 if a.is_admin else 3) }}">{{ t("ui.role_owner") if a.is_owner else (t("ui.role_admin") if a.is_admin else t("ui.role_user")) }}</td>
         <td>{{ yn(a.mfa) }}</td><td>{{ yn(a.local_only) }}</td><td>{{ yn(a.is_active) }}</td>
       </tr>
       {% endfor %}
@@ -205,11 +205,11 @@
   <details class="hb-subcard">
     <summary>{{ t("ui.devices") }} ({{ facts.devices.total }})</summary>
     <div class="hb-tablewrap">
-    <table class="hb-table hb-roomy">
+    <table class="hb-table hb-roomy" data-hb-sort="sc-makers">
       <thead><tr><th>{{ t("ui.manufacturer") }}</th><th class="hb-num">{{ t("ui.count") }}</th></tr></thead>
       <tbody>
       {% for m in facts.devices.by_manufacturer %}<tr><td>{{ m.manufacturer }}</td><td class="hb-num">{{ m.count }}</td></tr>{% endfor %}
-      {% if facts.devices.other_manufacturers %}<tr><td class="hb-muted">{{ facts.devices.other_manufacturers }} {{ t("ui.others") }}</td><td></td></tr>{% endif %}
+      {% if facts.devices.other_manufacturers %}<tr data-hb-fixed><td class="hb-muted">{{ facts.devices.other_manufacturers }} {{ t("ui.others") }}</td><td></td></tr>{% endif %}
       </tbody>
     </table>
     </div>
@@ -234,14 +234,14 @@
   <details class="hb-subcard">
     <summary>{{ t("ui.addons") }} ({{ facts.addons|length }})</summary>
     <div class="hb-tablewrap">
-    <table class="hb-table hb-roomy">
+    <table class="hb-table hb-roomy" data-hb-sort="sc-apps">
       <thead><tr><th>{{ t("ui.addon") }}</th><th>{{ t("ui.version") }}</th><th>{{ t("ui.state") }}</th><th class="hb-num">{{ t("ui.rating") }}</th><th>{{ t("ui.rights") }}</th></tr></thead>
       <tbody>
       {% for a in facts.addons %}
       <tr>
         <td>{{ a.name }}</td><td>{{ a.version }}</td>
         <td>{{ t("ui.state_started") if a.state == "started" else t("ui.state_other") }}</td>
-        <td class="hb-num">{{ a.rating if a.rating is not none else "-" }}</td>
+        <td class="hb-num" data-sort="{{ a.rating if a.rating is not none else "" }}">{{ a.rating if a.rating is not none else "-" }}</td>
         <td>{% set flags = [] %}{% if a.host_network %}{% set _ = flags.append(t("ui.flag_host_network")) %}{% endif %}{% if a.full_access %}{% set _ = flags.append(t("ui.flag_full_access")) %}{% endif %}{% if a.docker_api %}{% set _ = flags.append(t("ui.flag_docker_api")) %}{% endif %}{% if not a.protected %}{% set _ = flags.append(t("ui.flag_unprotected")) %}{% endif %}{% if a.update_available %}{% set _ = flags.append(t("ui.flag_update")) %}{% endif %}{{ flags|join(", ") }}</td>
       </tr>
       {% endfor %}
@@ -279,7 +279,7 @@
     <p class="hb-sub">{{ t("ui.lan_line", hosts=facts.lan.hosts|length, subnet=facts.lan.subnet) }}</p>
     {% if facts.lan.hosts %}
     <div class="hb-tablewrap">
-    <table class="hb-table hb-roomy">
+    <table class="hb-table hb-roomy" data-hb-sort="sc-lan">
       <thead><tr><th>{{ t("ui.address") }}</th><th>{{ t("ui.name") }}</th><th>{{ t("ui.vendor_id") }}</th><th>{{ t("ui.known") }}</th><th>{{ t("ui.open_ports") }}</th></tr></thead>
       <tbody>
       {% for h in facts.lan.hosts %}

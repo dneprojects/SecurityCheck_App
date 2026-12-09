@@ -130,6 +130,25 @@ def test_html_escapes_names(config):
     assert "&lt;script&gt;" in html
 
 
+def test_inventory_tables_are_marked_for_sorting(config):
+    rules = load_rules()
+    facts = collect(config, rules, now=NOW)
+    facts["devices"] = {"total": 9, "by_manufacturer": [{"manufacturer": "Beispiel", "count": 4}], "other_manufacturers": 2}
+    facts["addons"] = [{"name": "A", "version": "1.0", "state": "started", "rating": None}, {"name": "B", "version": "2", "state": "stopped", "rating": 6}]
+    facts["lan"] = {"hosts": [{"ip": "192.168.1.3", "name": "x", "known": True, "ports": [{"port": 80}], "domains": []}]}
+    texts = Texts("de")
+    html = render_html(build_report(facts, run(facts, rules, texts, NOW), rules), facts, texts)
+    for name in ("sc-accounts", "sc-makers", "sc-apps", "sc-lan"):
+        assert html.count(f'<table class="hb-table hb-roomy" data-hb-sort="{name}">') == 1, name
+    assert html.count("data-hb-sort=") == 4
+    # keys where the text does not do: the role by rank, no rating last, the rest line stays below
+    assert re.search(r'<td data-sort="[123]">(Eigentümer|Administrator|Benutzer)</td>', html)
+    assert '<td class="hb-num" data-sort="">-</td>' in html and '<td class="hb-num" data-sort="6">6</td>' in html
+    assert '<tr data-hb-fixed><td class="hb-muted">2 ' in html
+    # the file itself sorts nothing: its only script is the report's own
+    assert html.count("<script>") == 1 and "HabitronUI" not in html and " aria-sort=" not in html
+
+
 def test_sections_and_findings_fold(config):
     rules = load_rules()
     facts = collect(config, rules, now=NOW)

@@ -130,6 +130,8 @@ Der Bericht besteht aus Abschnitten. Ein Klick auf die Überschrift klappt einen
 | Inventar | Konten, Integrationen, Geräte, Apps, Ports, Heimnetz, Portfreigaben |
 | Methodik und Grenzen | Stand von Programm und Regelwerk, Umfang, was die Prüfungen nicht erkennen |
 
+Im Inventar lassen sich die Tabellen Konten, Geräte, Apps und Geräte im Heimnetz sortieren: Ein Klick auf eine Spaltenüberschrift (oder Enter) sortiert, ein zweiter dreht die Reihenfolge um. Das geht nur in der App, nicht in der heruntergeladenen HTML-Datei.
+
 ### Ein Befund
 
 <!-- bild: befund | Karte eines Befunds -->

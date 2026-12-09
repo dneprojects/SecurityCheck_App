@@ -75,7 +75,7 @@ _DOC_PICTURE = re.compile(r"doc-[a-z0-9-]+\.png")
 _EMBED_CSS = """<style>@media screen {
 .sc-report .hb-pagehead { display: none; }
 .sc-report .hb-pagehead + .hb-lead { display: none; }
-.sc-report .hb-content { max-width: none; padding: 0 2px var(--hb-s2); }
+body.hb.sc-report .hb-content { max-width: none; padding: 0 2px var(--hb-s2); }
 }</style>"""
 SCOPE_KEYS = ("lan", "router", "anonymize")
 MARKABLE = ("LAN-02", "LAN-03", "LAN-05")  # findings whose devices the user can mark as harmless
@@ -610,6 +610,10 @@ async def report(request: web.Request) -> web.Response:
     html = await _report_html(request.app[APP], request.match_info["report_id"], buttons=embed)
     if embed:
         html = html.replace("</head>", _EMBED_CSS + "</head>", 1)
+        # the shared script sorts the inventory tables; the download carries none
+        head, end, tail = html.rpartition("</body>")
+        if end:
+            html = f'{head}<script>{request.app[APP]["hb_js"]}</script>{end}{tail}'
     return web.Response(text=html, content_type="text/html")
 
 

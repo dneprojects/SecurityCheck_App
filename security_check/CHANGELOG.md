@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.6
+
+- Bericht in der App: Die Tabellen Konten, Geräte, Apps und Geräte im Heimnetz lassen sich über die Kopfzeile sortieren.
+
 ## 0.8.5
 
 - Tabellen: Die Kopfzeile in normaler Schriftstärke und etwas größer.

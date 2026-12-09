@@ -1,5 +1,5 @@
 /*!
- * Habitron UI 0.50.7 - shared behaviour of Smart Configurator, SEA and Security Check.
+ * Habitron UI 0.52.1 - shared behaviour of Smart Configurator, SEA and Security Check.
  * Single source: repo Habitron_UI. Apps hold a copy; never edit the copy.
  *
  * - Context help: F1 and the "?" in the header (.hb-helpbtn) open the help for
@@ -110,6 +110,15 @@
  *   list (a row or its radio): arrow up / down, Home / End pick a row, Enter
  *   presses the button. Rows without a control get one tab stop; a table
  *   built later: HabitronUI.listKeys(table).
+ * - Sortable table: <table class="hb-table" data-hb-sort="name">. A click
+ *   (Enter, Space) on a head cell sorts, again the other way round; th.no-sort
+ *   stays put. Key: td[data-sort] (plain number or text), else the value of a
+ *   field in the cell (input, select), else the text (German
+ *   numbers with unit count as numbers). tfoot, tr[data-hb-fixed] and rows
+ *   without td keep their place; each tbody sorts on its own. Start order:
+ *   th[aria-sort="descending"]. The name keeps the choice in the browser
+ *   (leave it empty to keep nothing). Rebuilt rows sort again by themselves;
+ *   from code: HabitronUI.sortTable(table).
  * - Show / hide a password: <button type="button" class="hb-btn hb-reveal">
  *   right after the field (or aria-controls="<id>"). The script toggles the
  *   field between password and text and sets aria-pressed and the label;
@@ -905,6 +914,148 @@
     if (next) listFocus(next);
   });
 
+  // ---- sortable tables ----
+  // <table data-hb-sort[="name"]>: the cells of the last head row sort the
+  // rows (click, Enter, Space); again: the other way round. th.no-sort stays
+  // put. Key: the cell's data-sort (a plain number or text), else the value
+  // of a field in it (input, select; read at the click, typing never moves a
+  // row), else its text:
+  // a German number with unit ("1.234,5 kWh", "18,83 €") counts as a number
+  // when every filled cell of the column is one, other text goes in German
+  // order. Empty cells always last. Each tbody sorts on its own; tfoot,
+  // rows without td (group heads) and tr[data-hb-fixed] keep their place:
+  // before the first moving row they stay on top, after it at the bottom.
+  // Start: aria-sort="ascending|descending" on a head cell. With a name, the
+  // browser keeps the choice. Rebuilt rows are sorted again by themselves.
+  const SORT_TABLE = "table[data-hb-sort]";
+  let sortObs = null;
+  const sortCollator = new Intl.Collator("de", { numeric: true, sensitivity: "base" });
+  function sortHeads(table) {
+    const head = table.tHead && table.tHead.rows[table.tHead.rows.length - 1];
+    if (!head) return [];
+    const out = [];
+    let col = 0;
+    for (const th of head.cells) {
+      if (!th.classList.contains("no-sort") && th.getAttribute("data-sort-method") !== "none") out.push({ th, col });
+      col += th.colSpan;
+    }
+    return out;
+  }
+  function sortCellAt(row, col) {
+    let c = 0;
+    for (const cell of row.cells) { if (c === col) return cell; c += cell.colSpan; if (c > col) return null; }
+    return null;
+  }
+  function sortGerman(text) {
+    const m = text.replace(/[\s  ]+/g, " ").trim().match(/^([-−+]?)(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d+))?(?:\s?[^\d\s][^\d]*)?$/);
+    if (!m) return null;
+    const n = Number(m[2].replace(/\./g, "") + (m[3] ? "." + m[3] : ""));
+    return m[1] === "-" || m[1] === "−" ? -n : n;
+  }
+  function sortFixed(row) { return row.hasAttribute("data-hb-fixed") || !row.querySelector(":scope > td"); }
+  function sortName(table) { const n = table.getAttribute("data-hb-sort"); return n ? "hb-sort:" + n : ""; }
+  function sortState(table) {
+    const heads = sortHeads(table);
+    const on = heads.find((h) => /^(ascending|descending)$/.test(h.th.getAttribute("aria-sort") || ""));
+    return on ? { col: on.col, dir: on.th.getAttribute("aria-sort") } : null;
+  }
+  function sortMark(table, state) {
+    for (const { th, col } of sortHeads(table)) {
+      th.setAttribute("aria-sort", state && state.col === col ? state.dir : "none");
+      if (!th.hasAttribute("tabindex")) th.tabIndex = 0;
+    }
+  }
+  function sortRows(table, state) {
+    if (!state) return;
+    for (const body of table.tBodies) {
+      const rows = [...body.rows];
+      const moving = rows.filter((r) => !sortFixed(r));
+      if (moving.length < 2) continue;
+      const first = rows.indexOf(moving[0]);
+      const top = rows.slice(0, first).filter(sortFixed);
+      const bottom = rows.slice(first).filter(sortFixed);
+      const keys = moving.map((r, i) => {
+        const cell = sortCellAt(r, state.col);
+        const field = cell && !cell.hasAttribute("data-sort")
+          ? cell.querySelector(":scope > :is(input:not([type=checkbox], [type=radio], [type=hidden], [type=button], [type=submit]), select)") : null;
+        const raw = !cell ? "" : cell.hasAttribute("data-sort") ? cell.getAttribute("data-sort") : field ? field.value : cell.textContent;
+        return { r, i, raw: raw.trim(), own: !!(cell && (cell.hasAttribute("data-sort") || field)) };
+      });
+      const filled = keys.filter((k) => k.raw !== "");
+      const asNum = (k) => (k.own ? (k.raw !== "" && isFinite(Number(k.raw)) ? Number(k.raw) : null) : sortGerman(k.raw));
+      const numeric = filled.length > 0 && filled.every((k) => asNum(k) !== null);
+      const sign = state.dir === "descending" ? -1 : 1;
+      keys.sort((a, b) => {
+        if ((a.raw === "") !== (b.raw === "")) return a.raw === "" ? 1 : -1;
+        const d = a.raw === "" ? 0 : numeric ? asNum(a) - asNum(b) : sortCollator.compare(a.raw, b.raw);
+        return d ? sign * d : a.i - b.i;
+      });
+      const order = [...top, ...keys.map((k) => k.r), ...bottom];
+      if (order.every((r, i) => r === rows[i])) continue;   // no change, no mutation
+      order.forEach((r) => body.appendChild(r));
+      // the moves just made are no news for the observer; keep the rest
+      const moved = new Set(order);
+      const rest = sortObs ? sortObs.takeRecords().filter((m) => !(m.target === body
+        && [...m.addedNodes, ...m.removedNodes].every((n) => moved.has(n)))) : [];
+      if (rest.length) queueMicrotask(() => sortSeen(rest));
+    }
+  }
+  function sortTable(table) {
+    if (!table || !table.matches(SORT_TABLE)) return;
+    let state = sortState(table);
+    const name = sortName(table);
+    if (name && !table.hbSortRead) {
+      table.hbSortRead = true;
+      try {
+        const kept = JSON.parse(localStorage.getItem(name) || "null");
+        if (kept && sortHeads(table).some((h) => h.col === kept.col)) state = kept;
+      } catch (_) { /* no storage */ }
+    }
+    sortMark(table, state);
+    sortRows(table, state);
+  }
+  ui.sortTable = sortTable;
+  function sortBy(th) {
+    const table = th.closest(SORT_TABLE);
+    const h = sortHeads(table).find((x) => x.th === th);
+    if (!h) return;
+    const state = { col: h.col, dir: th.getAttribute("aria-sort") === "ascending" ? "descending" : "ascending" };
+    const name = sortName(table);
+    if (name) try { localStorage.setItem(name, JSON.stringify(state)); } catch (_) { /* no storage */ }
+    sortMark(table, state);
+    sortRows(table, state);
+  }
+  document.addEventListener("click", (e) => {
+    const th = e.target.closest && e.target.closest(SORT_TABLE + " > thead th");
+    if (th && !e.target.closest(CONTROLS)) sortBy(th);
+  });
+  document.addEventListener("keydown", (e) => {
+    if ((e.key !== "Enter" && e.key !== " ") || e.altKey || e.ctrlKey || e.metaKey) return;
+    const th = e.target.matches && e.target.matches(SORT_TABLE + " > thead th") ? e.target : null;
+    if (th) { e.preventDefault(); sortBy(th); }
+  });
+  // rows or tables the app builds later: sorted as the table is set. Only
+  // new or removed rows count: a value changing in a cell never moves a row.
+  const sortDue = new Set();
+  const sortRowish = (n) => n.nodeType === 1 && (/^(TR|TBODY|THEAD|TFOOT)$/.test(n.tagName) || !!n.querySelector("tr"));
+  function sortSeen(list) {
+    for (const m of list) {
+      const t = m.target.closest ? m.target.closest(SORT_TABLE) : null;
+      if (t && ([...m.addedNodes].some(sortRowish) || [...m.removedNodes].some(sortRowish))) sortDue.add(t);
+      for (const n of m.addedNodes) {
+        if (n.nodeType !== 1) continue;
+        if (n.matches(SORT_TABLE)) sortDue.add(n);
+        n.querySelectorAll(SORT_TABLE).forEach((x) => sortDue.add(x));
+      }
+    }
+    if (!sortDue.size) return;
+    const due = [...sortDue];
+    sortDue.clear();
+    due.forEach((t) => { if (t.isConnected) sortTable(t); });
+  }
+  sortObs = new MutationObserver(sortSeen);
+  sortObs.observe(document.documentElement, { childList: true, subtree: true });
+
   // ---- choice with own file ----
   function filePickSync(box) {
     const sel = box.querySelector("select"), btn = box.querySelector(".hb-btn");
@@ -1537,6 +1688,7 @@
     ui.labelTables();
     document.querySelectorAll(".hb-filepick").forEach(filePickInit);
     document.querySelectorAll("table[data-hb-open]").forEach(listKeys);
+    document.querySelectorAll(SORT_TABLE).forEach(sortTable);
     document.querySelectorAll(".hb-reveal").forEach((b) => { if (!b.type) b.type = "button"; reveal(b, b.getAttribute("aria-pressed") === "true"); });
     pageNavInit();
     docInit();

@@ -350,6 +350,10 @@ def test_ui_offline_run(config, tmp_path):
             assert "Security Check" in report and "Nicht geprüft" in report and ".sc-report .hb-pagehead { display: none; }" not in report
             embedded = await (await client.get(f"/report/{report_id}?embed=1")).text()
             assert ".sc-report .hb-pagehead { display: none; }" in embedded and embedded.count("</head>") == 1
+            # sortable inventory tables: the script only inside the app
+            assert "HabitronUI" in embedded and "HabitronUI" not in report
+            assert embedded.split("</script>")[-1].split() == ["</body>", "</html>"]
+            assert "HabitronUI" not in await (await client.get(f"/download/{report_id}/html")).text()
             download = await client.get(f"/download/{report_id}/json")
             assert "attachment" in download.headers["Content-Disposition"]
             doc = json.loads(await download.text())
