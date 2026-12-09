@@ -24,6 +24,8 @@ Das Menü an der Seite:
 
 Auf dem Handy klappt das Menü über die drei Striche in der Kopfleiste auf.
 
+Blättern ohne Menü: Am Ende einer Seite führt Weiterscrollen zur nächsten Seite des Menüs, am Anfang zur vorigen. Am Handy geht das mit einem Wisch nach oben oder unten, an der Tastatur mit den Pfeiltasten.
+
 **?** in der Kopfleiste oder die Taste F1 zeigt diese Beschreibung neben der Seite, an der Stelle, die zur Seite oder Karte passt. Ein weiterer Druck auf **?** oder ein Klick neben die Hilfe schließt sie wieder.
 
 ## Umfang
@@ -71,7 +73,7 @@ Der Bericht besteht aus Abschnitten. Ein Klick auf die Überschrift klappt einen
 
 | Abschnitt | Inhalt |
 |---|---|
-| Zusammenfassung | Gesamtwert, Teilwerte Extern und Intern, Zahl der Befunde je Schweregrad, die wichtigsten Befunde |
+| Zusammenfassung | Gesamtwert und Zahl der Befunde je Schweregrad, darunter je Seite (Extern, Intern) Teilwert, Zahlen und die wichtigsten Befunde |
 | Befunde | je Befund eine Karte mit Beleg, Risiko und Maßnahme |
 | Hinweise | Auffälligkeiten ohne Abzug |
 | Maßnahmen | alle Maßnahmen zum Abhaken: sofort, diese Woche, dieses Quartal |

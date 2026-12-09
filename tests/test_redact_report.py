@@ -154,6 +154,26 @@ def test_sections_and_findings_fold(config):
     )
     # the summary rates both sides, every finding of a side carries its tag
     assert html.count('<div class="hb-subcard side">') == 2 and '<div class="side-h">Extern<' in html and '<div class="side-h">Intern<' in html
+    # below each side its own counts and top findings, the checks of no side in a line of their own
+    marked = {
+        side: [f for f in report["findings"] if f["status"] == "finding" and f["severity"] != "info" and f["side"] == side]
+        for side in ("outside", "inside", "")
+    }
+    for side in ("outside", "inside"):
+        own = marked[side]
+        sentence = texts.t(
+            "ui.sum_findings",
+            n=len(own),
+            critical=sum(f["severity"] == "critical" for f in own),
+            high=sum(f["severity"] == "high" for f in own),
+        )
+        assert f"<p>{sentence if own else 'Keine Befunde in den geprüften Punkten.'}</p>" in html
+    assert html.count("<p><strong>Am wichtigsten</strong></p>") == bool(marked["outside"]) + bool(marked["inside"]) > 0
+    assert html.count("Punkten des Prüfkatalogs") >= 2
+    assert html.index('<div class="side-h">Extern<') < html.index("geprüften Punkten") < html.index('<div class="side-h">Intern<')
+    assert ("<strong>Backups und Allgemeines:</strong>" in html) == bool(
+        marked[""] or any(f["status"] == "not_checked" and f["side"] == "" for f in report["findings"])
+    )
     # green needs a complete check: without the router the outside is shown grey
     outside = report["summary"]["sides"]["outside"]
     assert (outside["light"], outside["complete"]) == ("green", False) and html.count('class="shield grey small"') == 1

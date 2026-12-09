@@ -168,7 +168,7 @@
     "side_inside": "Intern",
     "side_outside_text": "Router, Fernzugriff, Cloud",
     "side_inside_text": "Heimnetz, Konten, Apps, Geräte",
-    "side_not_checked": "{n} von {total} Punkten nicht geprüft.",
+    "side_rest": "Backups und Allgemeines",
     "tag_outside": "extern",
     "tag_inside": "intern",
     "method_sides": "Die zwei Teilwerte nutzen dasselbe Punkteschema wie der Gesamtwert. Extern zählt, was durch den Router oder über Dienste im Internet erreichbar ist: Fernzugriff, Portfreigaben, externe Adresse, Sprachassistenten und Hersteller-Clouds. Intern zählt, was ein Gerät oder eine App im Heimnetz ausnutzen kann: Konten und Anmeldung, Apps, Integrationen, offene Ports und Geräte. Der Gesamtwert ist der Extern-Wert in Prozent mal 100 minus den halben Abzug aus Intern, Backups und allgemeinen Punkten. Ist Extern nicht vollständig geprüft, zählen drei Viertel dieses Abzugs. Ist Extern grün und vollständig geprüft, wirkt ein interner Befund auf die Ampel des Gesamtwerts eine Stufe milder.",

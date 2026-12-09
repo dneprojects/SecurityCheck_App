@@ -51,7 +51,7 @@
       <label for="router-secret">{{ t("web.tr064_secret") }}</label>
       <div><input id="router-secret" type="password" name="secret" maxlength="256" autocomplete="new-password"{% if router_login %} placeholder="{{ t("web.router_login_keep") }}"{% endif %}></div>
     </div>
-    <div class="hb-buttons"><button type="submit" name="action" value="save" class="hb-btn">{{ t("web.router_login_save") }}</button>
+    <div class="hb-buttons"><button type="submit" name="action" value="save" class="hb-btn" data-hb-save>{{ t("web.router_login_save") }}</button>
       <button type="submit" name="action" value="test" class="hb-btn">{{ t("web.router_login_test") }}</button>
       {% if router_login %}<button type="submit" name="action" value="clear" class="hb-btn hb-danger" data-hb-ask="clear-ask">{{ t("web.router_login_clear") }}</button>{% endif %}</div>
   </section>
@@ -68,7 +68,7 @@
 </section>
 {% endblock %}
 {% block actions %}
-    <button type="submit" form="settings" class="hb-btn hb-primary">{{ t("web.settings_save") }}</button>
+    <button type="submit" form="settings" class="hb-btn hb-primary" data-hb-save>{{ t("web.settings_save") }}</button>
 {% endblock %}
 {% block dialogs %}
 {% if router_login %}

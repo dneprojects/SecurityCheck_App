@@ -25,8 +25,11 @@ a.chip:hover { filter: brightness(.92); }
 .chip.sev-high, .chip.sev-medium { color: #26272a; }
 
 /* the same rating again for each direction of attack */
-.sides { display: grid; grid-template-columns: 1fr 1fr; gap: var(--hb-s3); margin: 14px 0 var(--hb-s4); }
+/* each side is a column: its card, below it its counts */
+.sides { display: grid; grid-auto-flow: column; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto; gap: var(--hb-s3); margin: 14px 0 var(--hb-s4); }
 .sides > .side { margin: 0; min-width: 0; }
+.sides > .hb-prose { min-width: 0; padding: 0 var(--hb-s1); }
+.rest { margin: 0 0 var(--hb-s4); padding: 0 var(--hb-s1); }
 .side-h { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 10px; }
 .side-h span { display: block; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--hb-muted); }
 .side .verdict { gap: 12px; flex-wrap: nowrap; }
@@ -34,8 +37,7 @@ a.chip:hover { filter: brightness(.92); }
 .side .sub { font-size: 13px; }
 .side .chips { margin: 10px 0 0; gap: 6px; }
 .side .chip { padding: 2px 12px; }
-.side p { margin: var(--hb-s2) 0 0; font-size: 13px; }
-@media (max-width: 520px) { .sides { grid-template-columns: 1fr; } }
+@media (max-width: 520px) { .sides { grid-auto-flow: row; grid-template-columns: 1fr; grid-template-rows: none; } }
 
 /* the report as a document */
 .sc-report .hb-content { margin: 0 auto; padding-bottom: var(--hb-s5); }

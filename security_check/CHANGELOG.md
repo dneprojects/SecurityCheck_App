@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.1
+
+- Bericht: Die Zählsätze und „Am wichtigsten“ der Zusammenfassung stehen getrennt unter den Karten Extern und Intern. Backups und Allgemeines haben eine eigene Zeile darunter.
+- Übersicht: „Einstellungen ändern“ ist ein Knopf.
+- Einstellungen und „Als unproblematisch markieren“: „Speichern“ ist erst nach einer Änderung bedienbar.
+- Blättern: Am Ende einer Seite führt Weiterscrollen zur nächsten Seite des Menüs, am Anfang zur vorigen. Am Telefon per Wisch, an der Tastatur mit den Pfeiltasten.
+
 ## 0.8.0
 
 - Einheitliche Oberfläche Habitron UI: Kopf, Menü, Karten, Tabellen, Formulare und Knöpfe auf allen Seiten und im Bericht.

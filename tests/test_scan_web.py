@@ -312,7 +312,7 @@ def test_ui_offline_run(config, tmp_path):
             assert "0 von 4 Fragen beantwortet" in html and 'href="./archive"' in html and "nav_" not in html
             settings = await (await client.get("/settings")).text()
             assert 'name="consent_lan" value="1" disabled' in settings
-            assert '<button type="submit" form="settings" class="hb-btn hb-primary">Speichern</button>' in settings
+            assert '<button type="submit" form="settings" class="hb-btn hb-primary" data-hb-save>Speichern</button>' in settings
 
             denied = await client.post("/scan", data={"csrf": "wrong"}, allow_redirects=False)
             assert denied.status == 303 and "err_form" in denied.headers["Location"]
@@ -552,6 +552,7 @@ def test_reports_are_stored_as_data_and_drawn_on_every_view(config, tmp_path, mo
             (reports / f"{report_id}.json").write_text(json.dumps(doc), encoding="utf-8")
             old = await (await client.get(f"/report/{report_id}?embed=1")).text()
             assert '<details class="hb-card" data-help="punktzahl" open>' in old and '<div class="side-h">' not in old and ".sc-report .hb-pagehead { display: none; }" in old
+            assert old.count("Punkten des Prüfkatalogs") == 1 and "Backups und Allgemeines" not in old
 
             # one that cannot be drawn at all still answers, with a note
             monkeypatch.setattr(Store, "html", lambda self, report_id, texts: 1 / 0)

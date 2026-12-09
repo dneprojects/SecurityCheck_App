@@ -90,16 +90,34 @@ def render_html(
     notes = [f for f in open_all if f["severity"] == "info"]
     summary = report["summary"]
 
-    lines = []
-    if summary["findings"]:
-        lines.append(
-            texts.t("ui.sum_findings", n=summary["findings"], critical=summary["counts"]["critical"], high=summary["counts"]["high"])
-        )
-    else:
-        lines.append(texts.t("ui.sum_no_findings"))
-    checked = summary["checks_ok"] + summary["checks_with_finding"]
-    lines.append(texts.t("ui.sum_checked", ok=summary["checks_ok"], checked=checked))
-    lines.append(texts.t("ui.sum_not_checked", n=summary["checks_not_checked"], total=summary["checks_total"]))
+    def part(side: str | None) -> dict[str, Any]:
+        """Counting sentences and the top findings of one side, of the rest ("") or of the whole (None)."""
+        def mine(f: dict[str, Any]) -> bool:
+            return side is None or f.get("side", "") == side
+
+        own = [f for f in findings if mine(f)]
+        marked = [f for f in open_findings if mine(f)]
+        checks = {status: len({f["check_id"] for f in own if f["status"] == status}) for status in ("ok", "finding", "not_checked")}
+        lines = [
+            texts.t(
+                "ui.sum_findings",
+                n=len(marked),
+                critical=sum(f["severity"] == "critical" for f in marked),
+                high=sum(f["severity"] == "high" for f in marked),
+            )
+            if marked
+            else texts.t("ui.sum_no_findings"),
+            texts.t("ui.sum_checked", ok=checks["ok"], checked=checks["ok"] + checks["finding"]),
+        ]
+        total = summary["checks_total"] if side is None else len({f["check_id"] for f in own})
+        if side != "" or checks["not_checked"]:
+            lines.append(texts.t("ui.sum_not_checked", n=checks["not_checked"], total=total))
+        return {
+            "lines": lines,
+            "accepted": sum(len(f.get("accepted") or []) for f in open_all if mine(f)),
+            "top": marked[:3],
+            "shown": bool(marked or checks["not_checked"]),
+        }
 
     measures = [
         (effort, _merge_measures([f for f in open_findings if f["effort"] == effort]))
@@ -137,8 +155,8 @@ def render_html(
         s=summary,
         severities=SEVERITIES,
         sides=SIDES,
-        summary_lines=lines,
-        top=open_findings[:3],
+        whole=part(None),
+        parts={side: part(side) for side in (*SIDES, "")},
         open_findings=open_findings,
         notes=notes,
         measures=[(effort, items) for effort, items in measures if items],
@@ -152,7 +170,6 @@ def render_html(
         names=names,
         actions=actions or {},
         fixed_count=sum(1 for f in open_all if f.get("fixed")),
-        accepted_count=sum(len(f.get("accepted") or []) for f in open_all),
         day=lambda iso: f"{iso[8:10]}.{iso[5:7]}.{iso[0:4]}",
         service=lambda key: texts.t(f"services.{key}") if texts.get(f"services.{key}") else key,
     )

@@ -1,5 +1,5 @@
 /*!
- * Habitron UI 0.24.0 - shared behaviour of Smart Configurator, SEA and Security Check.
+ * Habitron UI 0.29.0 - shared behaviour of Smart Configurator, SEA and Security Check.
  * Single source: repo Habitron_UI. Apps hold a copy; never edit the copy.
  *
  * - Context help: F1 and the "?" in the header (.hb-helpbtn) open the help for
@@ -63,12 +63,20 @@
  *   not a field marked data-hb-noguard (it only selects, e.g. a row tick).
  *   From code: HabitronUI.setDirty(part, on), HabitronUI.isDirty().
  *   Texts: HabitronUI.text.discard = { title, body, go, stay }.
+ * - Save only after a change: a button with data-hb-save is disabled until
+ *   its guarded part (the data-hb-guard around its form, form= included)
+ *   has changes; without such a part, until any part has. The button shows
+ *   it: in the action bar a disabled .hb-primary looks like a plain button.
+ *   Without the script it always works.
  */
 (function () {
   "use strict";
   const ui = (window.HabitronUI = window.HabitronUI || {});
   let lastUsed = null;
   let panel = null;
+  let panelOut = 0;   // timer that hides the panel once it slid out
+  // open = on screen and not sliding out
+  const helpShown = () => !!panel && !panel.hidden && !panel.classList.contains("hb-out");
 
   // the part in use: last clicked or focused element in the content
   ["pointerdown", "focusin"].forEach((ev) =>
@@ -128,7 +136,7 @@
   // phone: the panel covers the page, its action bar must not act meanwhile
   const phone = window.matchMedia("(max-width: 760px)");
   function lockBar() {
-    const on = !!panel && !panel.hidden && phone.matches;
+    const on = helpShown() && phone.matches;
     document.querySelectorAll(ui.bar || ".hb-actionbar").forEach((bar) => {
       bar.inert = on;
       bar.classList.toggle("hb-bar-locked", on);
@@ -138,7 +146,7 @@
 
   function panelChanged() {
     lockBar();
-    const open = !!panel && !panel.hidden;
+    const open = helpShown();
     document.querySelectorAll(".hb-helpbtn").forEach((b) => b.setAttribute("aria-expanded", String(open)));
   }
 
@@ -146,15 +154,35 @@
     panel = panel || buildPanel();
     // same document with another anchor only scrolls, it does not reload
     panel.querySelector("iframe").src = new URL(url, document.baseURI).href;
-    panel.hidden = false;
+    clearTimeout(panelOut);
+    if (panel.hidden) {
+      // start outside the window, then slide in
+      panel.classList.add("hb-out");
+      panel.hidden = false;
+      void panel.offsetWidth;
+    }
+    panel.classList.remove("hb-out");
+    panel.inert = false;
     panelChanged();
     document.querySelectorAll("iframe").forEach(hookFrame);
     panel.querySelector(".hb-helpclose").focus();
   };
 
   ui.closeHelp = function (keepFocus) {
-    if (!panel || panel.hidden) return false;
-    panel.hidden = true;
+    if (!helpShown()) return false;
+    // slide out, then hide; closed for everything else already now
+    panel.classList.add("hb-out");
+    panel.inert = true;
+    const slides = parseFloat(getComputedStyle(panel).transitionDuration) > 0;
+    const done = () => { clearTimeout(panelOut); if (panel.classList.contains("hb-out")) panel.hidden = true; };
+    if (slides) {
+      panel.addEventListener("transitionend", function end(e) {
+        if (e.target !== panel || e.propertyName !== "transform") return;
+        panel.removeEventListener("transitionend", end);
+        done();
+      });
+      panelOut = setTimeout(done, 400);   // no transitionend (tab hidden)
+    } else done();
     panelChanged();
     if (!keepFocus && visible(lastUsed) && typeof lastUsed.focus === "function") lastUsed.focus();
     return true;
@@ -244,6 +272,35 @@
       // e.g. the tick that marks a row: no change of its own
       if (e.isTrusted && t instanceof Element && t.closest("[data-hb-guard]") && !t.closest("[data-hb-noguard]")) ui.setDirty(t, true);
     }, true));
+  // a save button works only once something changed
+  let submitting = false;
+  function partOf(btn) {
+    const f = btn.form;
+    if (f) return f.closest("[data-hb-guard]") || guards().find((g) => f.contains(g)) || null;
+    return btn.closest("[data-hb-guard]");
+  }
+  function syncSave() {
+    // while a form is being sent its submitter must stay enabled, or its
+    // name and value would be left out of the request
+    if (submitting) return;
+    document.querySelectorAll("[data-hb-save]").forEach((b) => {
+      const g = partOf(b);
+      const off = !(g ? g.hasAttribute("data-hb-dirty") : ui.isDirty());
+      if (b.disabled !== off) b.disabled = off;
+    });
+  }
+  ui.syncSave = syncSave;
+  // a hidden action bar (phone, nothing in it) keeps no room below the page
+  function syncBar() {
+    const bar = document.querySelector(ui.bar || ".hb-actionbar");
+    const off = !bar || getComputedStyle(bar).display === "none";
+    if (document.body && document.body.classList.contains("hb-nobar") !== off) document.body.classList.toggle("hb-nobar", off);
+  }
+  ui.syncBar = syncBar;
+  window.addEventListener("resize", syncBar);
+  // also for parts a page script adds later (pages built in the browser)
+  new MutationObserver(() => { syncSave(); syncBar(); }).observe(document.documentElement,
+    { subtree: true, childList: true, attributes: true, attributeFilter: ["data-hb-dirty", "hidden", "class", "style"] });
   // Sending a form saves (or cancels) its own changes. With a second form on
   // the page that has changes, those would be lost: ask first. A button of
   // the action bar never asks (Speichern, Abbruch, weiter, zurück).
@@ -264,6 +321,8 @@
       ui.openDialog(discardBack, e.submitter || document.activeElement);
       return;
     }
+    submitting = true;
+    setTimeout(() => { submitting = false; syncSave(); }, 0);
     guards().filter(own).forEach((g) => g.removeAttribute("data-hb-dirty"));
   }, true);
   function buildDiscard() {
@@ -350,7 +409,7 @@
   let downWithPanel = false;
   let downOn = null;   // a drag from inside the dialog onto its backdrop is no click beside
   document.addEventListener("pointerdown", (e) => {
-    downWithPanel = !!panel && !panel.hidden;
+    downWithPanel = helpShown();
     downOn = e.target;
     // beside the open panel: close it now, before any handler of the page can
     // stop the click; focus stays where the user clicked. The "?" toggles itself.
@@ -391,10 +450,16 @@
     const beside = downWithPanel;
     downWithPanel = false;
     if (!(t instanceof Element)) return;
+    // a step chip: the whole chip leads to its page, not only its text
+    const chip = t.closest(".hb-steps li");
+    if (chip && !t.closest("a, button")) {
+      const go = chip.querySelector(":scope > a, :scope > button");
+      if (go) { go.click(); return; }
+    }
     if (t.closest(".hb-helpbtn")) { e.preventDefault(); if (!ui.closeHelp()) ui.openHelp(); return; }
     if (t.closest(".hb-helpclose")) { ui.closeHelp(); return; }
     if (t.closest(".hb-discard-go")) { e.preventDefault(); leave(); return; }
-    const away = t.closest(".hb-nav a[href], .hb-header a[href], a[data-hb-leave]");
+    const away = t.closest(".hb-nav a[href], .hb-header a[href], .hb-steps li > a[href], a[data-hb-leave]");
     if (away && ui.isDirty()) {
       e.preventDefault();
       leaveTo = away;
@@ -416,6 +481,8 @@
   });
 
   function init() {
+    syncSave();
+    syncBar();
     document.querySelectorAll(".hb-menubtn").forEach((b) => {
       b.setAttribute("aria-expanded", String(document.body.classList.contains("hb-nav-open")));
       if (!b.hasAttribute("aria-label")) b.setAttribute("aria-label", "Menü");

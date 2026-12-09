@@ -16,6 +16,14 @@
   <text x="50" y="65" text-anchor="middle">{{ value }}</text>
 </svg>
 {% endmacro %}
+{% macro digest(p) %}
+{% for line in p.lines %}<p>{{ line }}</p>{% endfor %}
+{% if p.accepted %}<p>{{ t("ui.accepted_note", n=p.accepted) }}</p>{% endif %}
+{% if p.top %}
+<p><strong>{{ t("ui.sum_top") }}</strong></p>
+<ol>{% for f in p.top %}<li>{{ f.title }}</li>{% endfor %}</ol>
+{% endif %}
+{% endmacro %}
 {% macro finding(f, badge) %}
 <details class="hb-subcard finding" data-sev="{{ f.severity }}" data-side="{{ f.side }}" data-id="{{ f.id }}">
   <summary>{% if badge %}<span class="hb-badge hb-sev-{{ f.severity }}">{{ t("severity." ~ f.severity) }}</span> {% endif %}{{ f.title }} <span class="hb-h2-end"><span class="hb-muted">{{ f.check_id }}</span>{% if f.side %}<span class="hb-badge">{{ t("ui.tag_" ~ f.side) }}</span>{% endif %}{% if badge and f.fixed %}<span class="hb-badge hb-ok">{{ t("ui.fixed_on", date=day(f.fixed.at)) }}</span>{% endif %}</span></summary>
@@ -72,20 +80,14 @@
       <div class="chips">
         {% for sev in severities %}{% if p.counts[sev] %}<a class="chip sev sev-{{ sev }}" href="#go-{{ sev }}-{{ side }}"><b>{{ p.counts[sev] }}</b>{{ t("ui.chip_" ~ sev, n=p.counts[sev]) }}</a>{% endif %}{% endfor %}
       </div>
-      {% if p.checks_not_checked %}<p class="hb-muted">{{ t("ui.side_not_checked", n=p.checks_not_checked, total=p.checks_total) }}</p>{% endif %}
     </div>
+    <div class="hb-prose">{{ digest(parts[side]) }}</div>
     {% endfor %}
   </div>
+  {% if parts[""].shown %}<div class="hb-prose rest"><p><strong>{{ t("ui.side_rest") }}:</strong> {{ parts[""].lines|join(" ") }}</p></div>{% endif %}
   {% endif %}
   {% if fixed_count %}<div class="hb-note hb-warn">{{ t("ui.fixed_note", n=fixed_count) }}</div>{% endif %}
-  <div class="hb-prose">
-    {% for line in summary_lines %}<p>{{ line }}</p>{% endfor %}
-    {% if accepted_count %}<p>{{ t("ui.accepted_note", n=accepted_count) }}</p>{% endif %}
-    {% if top %}
-    <p><strong>{{ t("ui.sum_top") }}</strong></p>
-    <ol>{% for f in top %}<li>{{ f.title }}</li>{% endfor %}</ol>
-    {% endif %}
-  </div>
+  {% if not s.sides %}<div class="hb-prose">{{ digest(whole) }}</div>{% endif %}
 </details>
 
 {% if open_findings %}

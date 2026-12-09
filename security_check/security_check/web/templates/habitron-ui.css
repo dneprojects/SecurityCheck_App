@@ -1,5 +1,5 @@
 /*!
- * Habitron UI 0.24.0 - shared look of Smart Configurator, SEA and Security Check.
+ * Habitron UI 0.29.0 - shared look of Smart Configurator, SEA and Security Check.
  * Single source: repo Habitron_UI. Apps hold a copy; never edit the copy,
  * change it here and run tools/sync.py.
  *
@@ -209,6 +209,9 @@ html:has(> body.hb) { background: var(--hb-bg); scrollbar-gutter: stable; }   /*
 .hb-photo, .hb-thumb { mix-blend-mode: multiply; object-fit: contain; }
 /* picture of the thing the page is about (module photo) */
 .hb-pagehead .hb-thumb { width: 48px; height: 48px; flex: none; }
+/* or larger, at the right edge of the head (overview pages): hb-end */
+.hb-pagehead .hb-thumb.hb-end { order: 9; margin-left: auto; width: 88px; height: 88px; }
+.hb-pagehead:has(> .hb-status) .hb-thumb.hb-end { margin-left: 0; }
 .hb-lead { color: var(--hb-muted); margin: 0 0 var(--hb-s5); }
 .hb-pagehead .hb-lead { margin: 0; }
 /* a lead inside the head (beside a thumb) keeps the lead's distance to the content */
@@ -254,6 +257,8 @@ html:has(> body.hb) { background: var(--hb-bg); scrollbar-gutter: stable; }   /*
   background: #fff; color: var(--hb-brand-deep); border-color: #fff;
 }
 .hb-actionbar .hb-btn.hb-primary:hover:not(:disabled) { background: #f6e3e0; }
+/* nothing to save yet (data-hb-save): the white button turns plain and pale */
+.hb-actionbar .hb-btn.hb-primary:disabled { background: transparent; color: #fff; border-color: rgba(255,255,255,.5); }
 /* locked while the help panel covers the page (phones, set by habitron-ui.js) */
 .hb-bar-locked { pointer-events: none; }
 .hb-bar-locked :is(button, a, input, select) { opacity: .4; }
@@ -436,6 +441,14 @@ details.hb-subcard[open] > summary::before { transform: rotate(45deg); }
 }
 .hb-steps li[data-step], .hb-steps li.hb-clickable { cursor: pointer; }
 .hb-steps li[data-step]:hover, .hb-steps li.hb-clickable:hover { border-color: var(--hb-ink-2); color: var(--hb-ink); }
+/* a chip that leads to its page: a link or a submit button fills the chip */
+.hb-steps li:has(> :is(a, button)) { cursor: pointer; }
+.hb-steps li:has(> :is(a, button)):hover { border-color: var(--hb-ink-2); color: var(--hb-ink); }
+.hb-steps li.active:has(> :is(a, button)):hover, .hb-steps li[aria-current="step"]:has(> :is(a, button)):hover { color: #fff; }
+.hb-steps li > :is(a, button) {
+  all: unset; display: inline; color: inherit; font: inherit; cursor: pointer;
+}
+.hb-steps li > :is(a, button):focus-visible { outline: 2px solid var(--hb-sel-mark); outline-offset: 2px; }
 .hb-steps li::before {
   content: counter(hbstep);
   width: 18px; height: 18px; border-radius: 50%; margin: -2px 6px 0 0; vertical-align: middle; line-height: 18px;
@@ -500,6 +513,16 @@ details.hb-subcard[open] > summary::before { transform: rotate(45deg); }
 .hb-fieldrow > input[type=file] { flex-basis: 18em; }
 .hb-fieldrow > .hb-btn { flex: none; }
 .hb-fieldrow + .hb-fieldrow { margin-top: var(--hb-s2); }
+/* even rows: every field, choice, state and button of the rows is one width,
+   so they stand in columns (tool pages with many short actions); on a
+   phone two fit in a line and a third wraps below the first */
+.hb-even { --hb-even-w: 144px; }
+.hb-even .hb-fieldrow > :is(input, select, .hb-btn, .hb-badge),
+.hb-even > :is(input, select, .hb-btn),
+.hb-even .hb-fieldrow > :is(input, select).hb-short {
+  flex: 0 0 var(--hb-even-w); width: var(--hb-even-w); min-width: 0;
+}
+.hb-even .hb-fieldrow > .hb-badge { justify-content: center; height: var(--hb-ctl-h); border-radius: var(--hb-r-sm); }
 /* chosen item (e.g. HA entity): its name, the id in the title; in a field
    row it takes the room, so the buttons after it line up on the right */
 .hb-chip {
@@ -560,6 +583,9 @@ details.hb-subcard[open] > summary::before { transform: rotate(45deg); }
 .hb-table tbody tr:nth-child(even) td { background: var(--hb-zebra); }
 .hb-table tbody tr:hover td { background: var(--hb-hover); }
 /* a table of fields is a form: as wide as its fields, no stripes, no hover */
+/* a small table (a few number columns) stays as wide as its content */
+.hb-tablewrap.hb-fit { width: fit-content; max-width: 100%; }
+.hb-tablewrap.hb-fit > .hb-table { width: auto; }
 .hb-tablewrap:has(> .hb-table tbody td :is(input:not([type=checkbox], [type=radio]), select, textarea)) { width: fit-content; max-width: 100%; }
 .hb-tablewrap > .hb-table:has(tbody td :is(input:not([type=checkbox], [type=radio]), select, textarea)) { width: auto; }
 .hb-table:has(tbody td :is(input:not([type=checkbox], [type=radio]), select, textarea)) tbody tr td { background-color: transparent; }
@@ -691,8 +717,11 @@ details.hb-subcard[open] > summary::before { transform: rotate(45deg); }
   width: min(560px, 100%);
   display: flex; flex-direction: column;
   background: var(--hb-surface); border-left: 1px solid var(--hb-line); box-shadow: var(--hb-shadow-lg);
+  transition: transform .22s ease-out, box-shadow .22s;
 }
 .hb-helppanel[hidden] { display: none; }
+/* slides in from the right edge and back out (habitron-ui.js sets hb-out) */
+.hb-helppanel.hb-out { transform: translateX(100%); box-shadow: none; transition-timing-function: ease-in; }
 .hb-helppanel-head {
   display: flex; align-items: center; gap: var(--hb-s2);
   height: 44px; flex: none; padding: 0 var(--hb-s2) 0 var(--hb-s4);
@@ -703,6 +732,9 @@ details.hb-subcard[open] > summary::before { transform: rotate(45deg); }
 .hb-helppanel iframe { flex: 1 1 auto; width: 100%; border: 0; background: #fff; }
 /* the page shown inside the help panel: content only, no frame */
 body.hb.hb-embed .hb-content { max-width: none; padding: var(--hb-s4); }
+/* the action bar is hidden (phone, nothing in it): no room kept for it
+   (hb-nobar is set by habitron-ui.js) */
+body.hb.hb-nobar .hb-content { padding-bottom: var(--hb-s4); }
 body.hb.hb-embed .hb-content [id] { scroll-margin-top: var(--hb-s3); }   /* no header above */
 body.hb.hb-embed img { max-width: 100%; height: auto; }   /* screenshots in the docs fit the panel */
 
@@ -716,6 +748,7 @@ body.hb.hb-embed img { max-width: 100%; height: auto; }   /* screenshots in the 
   .hb-mark { height: 30px; }
   .hb-apptitle { font-size: 17px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .hb-apptitle small { display: none; }
+  .hb-pagehead .hb-thumb.hb-end { width: 64px; height: 64px; }
   .hb-header-end { flex: none; }
 
   .hb-nav {
@@ -799,7 +832,7 @@ body.hb.hb-embed img { max-width: 100%; height: auto; }   /* screenshots in the 
 
 /* less motion asked for: no sliding, lifting or growing */
 @media (prefers-reduced-motion: reduce) {
-  .hb-nav, .hb-tile, .hb-btn, .hb-progress > span,
+  .hb-nav, .hb-tile, .hb-btn, .hb-progress > span, .hb-helppanel,
   :is(details.hb-card, details.hb-subcard) > summary::before { transition: none; }
   .hb-tile:hover { transform: none; }
 }

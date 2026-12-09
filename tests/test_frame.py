@@ -66,8 +66,8 @@ def test_help_page_is_built_from_the_documentation_of_the_app(config, tmp_path):
             for section in sections:
                 assert f'<section class="hb-card hb-prose" id="{section["anchor"]}">' in html and section["html"] in html
             assert '<h3 id="regelwerk-aktualisieren">' in html and "nav_" not in html
-            # nothing but the two scripts of the frame, no style attribute
-            assert html.count("<script") == 2 and " style=" not in html and not re.search(r"<[a-z][^>]* on[a-z]+=", html)
+            # nothing but the three scripts of the frame, no style attribute
+            assert html.count("<script") == 3 and " style=" not in html and not re.search(r"<[a-z][^>]* on[a-z]+=", html)
             # the help link uses the same relative root as every other link of the page
             for path in ("/", "/settings"):
                 other = await (await client.get(path)).text()
@@ -115,11 +115,13 @@ def test_fix_page_is_built_from_the_shared_components():
     assert '<label class="hb-check"><input type="checkbox" name="understood" value="1" required>' in text
     assert text.count('<td class="hb-pick"><input type="checkbox"') == 2
     assert text.count(" data-hb-guard>") == 2
+    # saving the ticks works once one changed; the change itself and the recheck are no saves
+    assert text.count(" data-hb-save>") == 1 and '<button type="submit" class="hb-btn" data-hb-save>{{ t("web.accept_save") }}' in text
     # one main action per screen, in the action bar: the change on a fix, the recheck on a guide
     actions = text[text.index("{% block actions %}"):]
     assert 'form="fix" class="hb-btn hb-primary"' in actions and 'form="recheck" class="hb-btn hb-primary"' in actions
     assert 'id="recheck"><input type="hidden" name="csrf"' in text
-    assert text.count("hb-primary") == 2 and '<button type="submit" class="hb-btn">{{ t("web.accept_save") }}</button>' in text
+    assert text.count("hb-primary") == 2 and '<button type="submit" class="hb-btn" data-hb-save>{{ t("web.accept_save") }}</button>' in text
 
 
 def test_settings_page_is_built_from_the_shared_components():
@@ -154,6 +156,11 @@ def test_dialogs_stand_beside_the_page_and_forms_guard_their_changes():
     assert 'discard: { title: {{ t("web.discard_title")|tojson }}' in base
     text = (TEMPLATES / "settings.html.j2").read_text(encoding="utf-8")
     assert text.count(" data-hb-guard>") == 2
+    # each of the two forms has a save button that works once its form changed; test and delete always work
+    assert '<button type="submit" form="settings" class="hb-btn hb-primary" data-hb-save>' in text
+    assert '<button type="submit" name="action" value="save" class="hb-btn" data-hb-save>' in text and text.count("data-hb-save") == 2
+    pages = "".join(path.read_text(encoding="utf-8") for path in TEMPLATES.glob("*.j2"))
+    assert pages.count("data-hb-save") == 3
 
 OLD_CLASSES = ('class="pcard', 'class="note', 'class="fold', 'class="buttons', 'class="button', 'class="primary"', 'class="check',
                'class="kv"', 'class="muted"', 'class="rows"', 'class="bar"', 'class="link"', 'class="tablewrap"', "<table>")

@@ -7,6 +7,7 @@
 </svg>
 {% endmacro %}
 {% block help %}bedienung{% endblock %}
+{% block busy %}{% if status.state == "running" %} aria-busy="true"{% endif %}{% endblock %}
 {% block content %}
 <div class="hb-pagehead"><h1>{{ t("web.nav_overview") }}</h1></div>
 {% if status.state == "error" %}<div class="hb-note hb-bad">{{ status.error }}</div>{% endif %}
@@ -58,7 +59,8 @@
     <dt>{{ t("web.anonymize") }}</dt><dd>{{ t("ui.yes") if settings.scope.anonymize else t("ui.no") }}</dd>
     <dt>{{ t("web.context") }}</dt><dd>{{ t("web.answers_count", n=answered, total=4) }}</dd>
   </dl>
-  <p class="hb-muted">{{ t("ui.rules_update" if bundle.source == "update" else "ui.rules_image", version=bundle.version, created=bundle.created or "") }} · <a href="settings">{{ t("web.change_settings") }}</a></p>
+  <p class="hb-muted">{{ t("ui.rules_update" if bundle.source == "update" else "ui.rules_image", version=bundle.version, created=bundle.created or "") }}</p>
+  <div class="hb-buttons"><a class="hb-btn" href="settings">{{ t("web.change_settings") }}</a></div>
 </details>
 {% endif %}
 {% endblock %}
