@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.4
+
+- Knöpfe: Hellgrau mit dünnem Rahmen, flacher, der Hauptknopf dunkelgrau. „Löschen“ sieht aus wie jeder Knopf.
+- Knöpfe: Den Tastaturfokus zeigt ein Balken am unteren Rand.
+- Überschriften: Karten und Dialoge in dunklerem Rot.
+
 ## 0.8.3
 
 - Dokumentation neu: kurz, Schritt für Schritt, mit Bildern, Pfad, Suche, Inhalt, Glossar, Drucken und eigenem Tab. Die Hilfe springt zur passenden Stelle, auch für Archiv, Änderungen, Regelwerk und jede Karte der Einstellungen.

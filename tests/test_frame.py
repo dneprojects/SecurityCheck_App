@@ -73,7 +73,8 @@ def test_the_handbook_parts_of_the_documentation():
     a, glossary = docs.render(source)
     html = a["html"]
     assert '<p class="hb-where">In der App: Menü › A</p>' in html
-    assert '<figure class="hb-shot"><img src="./static/doc-archiv.png" width="1280" height="400" alt="Bild &lt;b&gt;">' in html
+    # width and height are the picture's own
+    assert re.search(r'<figure class="hb-shot"><img src="\./static/doc-archiv\.png" width="1280" height="[1-9]\d+" alt="Bild &lt;b&gt;">', html)
     assert "data:" not in html and "base64" not in html
     assert html.count('<figure class="hb-shot hb-phone">') == 2 and html.count('<div class="hb-shots">') == 1
     assert '<ol class="hb-howto"><li>Tun<span class="hb-then">Ergebnis</span></li><li>Weiter</li></ol>' in html

@@ -1,5 +1,5 @@
 /*!
- * Habitron UI 0.39.0 - shared look of Smart Configurator, SEA and Security Check.
+ * Habitron UI 0.47.0 - shared look of Smart Configurator, SEA and Security Check.
  * Single source: repo Habitron_UI. Apps hold a copy; never edit the copy,
  * change it here and run tools/sync.py.
  *
@@ -14,7 +14,8 @@
   --hb-brand: #c0372d;
   --hb-brand-hover: #a62f26;
   --hb-brand-tint: #fbeceb;
-  --hb-brand-dark: #82271f;      /* current step, selection bar */
+  --hb-brand-dark: #82271f;      /* current step, selection bar, headings */
+  --hb-heading: var(--hb-brand-dark);   /* card and dialog headings */
   --hb-brand-deep: #5c1a15;      /* action bar */
   --hb-brand-deeper: #45130f;    /* action bar edge */
 
@@ -75,6 +76,10 @@
   --hb-banner-pos: right center;   /* motif on the right, away from the app name */
   --hb-banner-size: cover;
   --hb-ctl-h: 32px;
+  /* buttons: warm grey, no red; main button dark warm grey */
+  --hb-btn-h: 28px;
+  --hb-btn-bg: #efedea; --hb-btn-hover: #e3dfda; --hb-btn-line: #b8b0a8;
+  --hb-btn-main: #5b534d; --hb-btn-main-hover: #4a433e;
 }
 
 /* ---------- base (opt-in) ---------- */
@@ -251,15 +256,15 @@ html:has(> body.hb) { background: var(--hb-bg); scrollbar-gutter: stable; }   /*
 .hb-actionbar .hb-bar-main .hb-btn { min-width: 120px; }
 .hb-slot-hidden { visibility: hidden; }
 .hb-actionbar .hb-btn {
-  background: transparent; color: #fff; border-color: rgba(255,255,255,.5);
+  background: rgba(255,255,255,.16); color: #fff; --hb-btn-frame: inset 0 0 0 .5px rgba(255,255,255,.7);
 }
-.hb-actionbar .hb-btn:hover:not(:disabled) { background: rgba(255,255,255,.14); }
-.hb-actionbar .hb-btn.hb-primary {
-  background: #fff; color: var(--hb-brand-deep); border-color: #fff;
-}
-.hb-actionbar .hb-btn.hb-primary:hover:not(:disabled) { background: #f6e3e0; }
+.hb-actionbar .hb-btn:hover:not(:disabled) { background: rgba(255,255,255,.26); }
+.hb-actionbar .hb-btn.hb-primary { background: #fff; color: var(--hb-ink); --hb-btn-frame: none; }
+.hb-actionbar .hb-btn.hb-primary:hover:not(:disabled) { background: var(--hb-btn-hover); }
 /* nothing to save yet (data-hb-save): the white button turns plain and pale */
-.hb-actionbar .hb-btn.hb-primary:disabled { background: transparent; color: #fff; border-color: rgba(255,255,255,.5); }
+.hb-actionbar .hb-btn.hb-primary:disabled { background: rgba(255,255,255,.16); color: #fff; --hb-btn-frame: inset 0 0 0 .5px rgba(255,255,255,.7); }
+/* on the dark bar a locked button stays readable */
+.hb-actionbar .hb-btn:disabled { opacity: .6; }
 /* locked while the help panel covers the page (phones, set by habitron-ui.js) */
 .hb-bar-locked { pointer-events: none; }
 .hb-bar-locked :is(button, a, input, select) { opacity: .4; }
@@ -267,43 +272,69 @@ html:has(> body.hb) { background: var(--hb-bg); scrollbar-gutter: stable; }   /*
 /* ---------- buttons ---------- */
 .hb-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  height: var(--hb-ctl-h); min-width: 96px; min-height: 0; margin: 0; padding: 0 14px;
-  border: 1px solid var(--hb-field); border-radius: var(--hb-r-sm);
-  background: var(--hb-surface); color: var(--hb-ink);
-  font: 600 var(--hb-fs) var(--hb-font); white-space: nowrap;
+  height: var(--hb-btn-h); min-width: 96px; min-height: 0; margin: 0; padding: 0 14px;
+  border: 1px solid transparent; border-radius: var(--hb-r-sm);
+  background: var(--hb-btn-bg); color: var(--hb-ink);
+  /* the frame is half a pixel, drawn inside: a border cannot be thinner than 1 px */
+  --hb-btn-frame: inset 0 0 0 .5px var(--hb-btn-line); box-shadow: var(--hb-btn-frame);
+  font: 400 var(--hb-fs) var(--hb-font); white-space: nowrap;
   cursor: pointer; text-decoration: none;
   transition: background .12s, border-color .12s;
 }
-.hb-btn:hover:not(:disabled) { background: var(--hb-line-2); text-decoration: none; }
+.hb-btn:hover:not(:disabled) { background: var(--hb-btn-hover); text-decoration: none; }
 .hb-btn:disabled, .hb-btn[aria-disabled="true"] { opacity: .45; cursor: default; }
-.hb-btn.hb-primary { background: var(--hb-brand); border-color: var(--hb-brand); color: #fff; }
-.hb-btn.hb-primary:hover:not(:disabled) { background: var(--hb-brand-hover); border-color: var(--hb-brand-hover); }
-.hb-btn.hb-danger { color: var(--hb-bad); border-color: currentColor; }
-.hb-btn.hb-danger:hover:not(:disabled) { background: var(--hb-bad-tint); }
-.hb-btn.hb-ghost { border-color: transparent; background: transparent; color: var(--hb-muted); min-width: 0; }
-.hb-btn.hb-ghost:hover:not(:disabled) { background: var(--hb-line-2); color: var(--hb-ink); }
-.hb-btn.hb-sm { height: 26px; min-width: 0; padding: 0 12px; font-size: var(--hb-fs-sm); }
-.hb-btn.hb-icon { width: var(--hb-ctl-h); min-width: 0; padding: 0; }
+/* keyboard focus on a button: a short dark red bar at the bottom, 80 % wide,
+   like the selection bar of rows; white on a red button and in the action bar.
+   .hb-focus: the button a dialog opened on (Enter presses it), also after a click */
+.hb-btn { position: relative; }
+.hb .hb-btn:is(:focus-visible, .hb-focus:focus) { box-shadow: var(--hb-btn-frame); }
+.hb-btn:is(:focus-visible, .hb-focus:focus)::after {
+  content: ""; position: absolute; left: 10%; right: 10%; bottom: 0; height: 3px;
+  border-radius: 2px 2px 0 0; background: var(--hb-brand-dark); pointer-events: none;
+}
+.hb-btn.hb-primary:is(:focus-visible, .hb-focus:focus)::after, .hb-actionbar .hb-btn:is(:focus-visible, .hb-focus:focus)::after { background: #fff; }
+.hb-actionbar .hb-btn.hb-primary:is(:focus-visible, .hb-focus:focus)::after { background: var(--hb-brand-deep); }
+.hb-btn.hb-primary { background: var(--hb-btn-main); color: #fff; --hb-btn-frame: none; }
+.hb-btn.hb-primary:hover:not(:disabled) { background: var(--hb-btn-main-hover); }
+/* .hb-danger looks like any button: the question before it warns, not a colour */
+.hb-btn.hb-ghost { background: transparent; color: var(--hb-muted); min-width: 0; --hb-btn-frame: none; }
+.hb-btn.hb-ghost:hover:not(:disabled) { background: var(--hb-btn-hover); color: var(--hb-ink); }
+.hb-btn.hb-sm { min-width: 0; padding: 0 12px; font-size: var(--hb-fs-sm); }
+.hb-btn.hb-icon { width: var(--hb-btn-h); min-width: 0; padding: 0; }
 .hb-btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; }
 .hb-buttons { display: flex; flex-wrap: wrap; gap: var(--hb-s2); align-items: center; }
 /* small buttons beside a field in the same row are as tall as the field */
-:is(.hb-buttons, .hb-fieldrow):has(> :is(input:not([type=checkbox], [type=radio], [type=file], [type=range]), select)) > .hb-btn.hb-sm { height: var(--hb-ctl-h); }
-/* buttons below fields, a table or text in a card keep their distance */
-:is(.hb-card, .hb-subcard) > .hb-buttons:not(:first-child) { margin-top: var(--hb-s4); }
+:is(.hb-buttons, .hb-fieldrow):has(> :is(input:not([type=checkbox], [type=radio], [type=range], [type=hidden], [hidden]), select:not([hidden]))) > .hb-btn { height: var(--hb-ctl-h); }
+/* buttons below fields, a table or text in a card keep their distance
+   (also inside a plain form that holds the card's content) */
+:is(.hb-card, .hb-subcard, :is(.hb-card, .hb-subcard) > form:not(.hb-form)) > .hb-buttons:not(:first-child) { margin-top: var(--hb-s4); }
 /* blocks side by side in a card (table, form, note, pairs, tiles) keep their distance */
-:is(.hb-card, .hb-subcard) > :is(.hb-tablewrap, .hb-form, .hb-kv, .hb-note, .hb-tiles, .hb-choices, .hb-option, .hb-grid, .hb-meter, .hb-fieldrow)
+:is(.hb-card, .hb-subcard, :is(.hb-card, .hb-subcard) > form:not(.hb-form)) > :is(.hb-tablewrap, .hb-form, .hb-kv, .hb-note, .hb-tiles, .hb-choices, .hb-option, .hb-grid, .hb-meter, .hb-fieldrow)
   + :is(.hb-tablewrap, .hb-form, .hb-kv, .hb-note, .hb-tiles, .hb-choices, .hb-grid, p) { margin-top: var(--hb-s4); }
 /* text in a card followed by a block (intro line above a table) */
-:is(.hb-card, .hb-subcard) > p:not(.hb-sub) + :is(.hb-tablewrap, .hb-form, .hb-kv, .hb-note, .hb-tiles, .hb-choices, .hb-grid, .hb-meter, .hb-fieldrow) { margin-top: var(--hb-s3); }
+:is(.hb-card, .hb-subcard, :is(.hb-card, .hb-subcard) > form:not(.hb-form)) > p:not(.hb-sub) + :is(.hb-tablewrap, .hb-form, .hb-kv, .hb-note, .hb-tiles, .hb-choices, .hb-grid, .hb-meter, .hb-fieldrow) { margin-top: var(--hb-s3); }
 
 /* segmented choice */
-.hb-seg { display: inline-flex; border: 1px solid var(--hb-field); border-radius: var(--hb-r-sm); overflow: hidden; }
+/* segmented choice: light warm grey parts like the buttons, the chosen one dark warm grey;
+   thin frame and thin dividers (half a pixel, drawn inside) */
+.hb-seg { position: relative; display: inline-flex; border-radius: var(--hb-r-sm); overflow: hidden; }
+.hb-seg::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 .5px var(--hb-btn-line); pointer-events: none; }
 .hb-seg button {
-  height: calc(var(--hb-ctl-h) - 2px); padding: 0 14px; border: 0; border-left: 1px solid var(--hb-field);
-  background: var(--hb-surface); color: var(--hb-ink); font: 500 var(--hb-fs) var(--hb-font); cursor: pointer;
+  position: relative; height: var(--hb-btn-h); margin: 0; padding: 0 14px; border: 0; border-radius: 0;
+  --hb-seg-div: inset .5px 0 0 var(--hb-btn-line); box-shadow: var(--hb-seg-div);
+  background: var(--hb-btn-bg); color: var(--hb-ink); font: 400 var(--hb-fs) var(--hb-font); cursor: pointer;
 }
-.hb-seg button:first-child { border-left: 0; }
-.hb-seg button.on, .hb-seg button[aria-pressed="true"] { background: var(--hb-brand); color: #fff; }
+.hb-seg button:first-child { --hb-seg-div: none; }
+.hb-seg button:hover:not(.on, [aria-pressed="true"]) { background: var(--hb-btn-hover); }
+.hb-seg button.on, .hb-seg button[aria-pressed="true"] { background: var(--hb-btn-main); color: #fff; --hb-seg-div: none; }
+.hb-seg button.on + button, .hb-seg button[aria-pressed="true"] + button { --hb-seg-div: none; }
+/* keyboard focus: the same bar as on buttons */
+.hb .hb-seg button:focus-visible { box-shadow: var(--hb-seg-div); }
+.hb-seg button:focus-visible::after {
+  content: ""; position: absolute; left: 10%; right: 10%; bottom: 0; height: 3px;
+  border-radius: 2px 2px 0 0; background: var(--hb-brand-dark); pointer-events: none;
+}
+.hb-seg button:is(.on, [aria-pressed="true"]):focus-visible::after { background: #fff; }
 
 /* ---------- cards ---------- */
 .hb-card {
@@ -315,7 +346,7 @@ html:has(> body.hb) { background: var(--hb-bg); scrollbar-gutter: stable; }   /*
 }
 .hb-card > h2, .hb-card > summary {
   display: flex; flex-wrap: wrap; align-items: center; gap: var(--hb-s2);
-  font-size: var(--hb-fs-h2); font-weight: 600; color: var(--hb-brand); line-height: 1.25;
+  font-size: var(--hb-fs-h2); font-weight: 600; color: var(--hb-heading); line-height: 1.25;
   margin: 0 0 var(--hb-s3); padding: 0; border: 0;
 }
 /* the right end of any card heading: actions, a summary, a badge, a switch */
@@ -486,7 +517,8 @@ details.hb-subcard[open] > summary::before { transform: rotate(45deg); }
 /* fields are styled inside the shared components only: a page that has the
    frame but not yet its components (stage 1) keeps its old fields */
 :is(.hb-card, .hb-modal, .hb-form, .hb-table, .hb-helppanel) :is(input[type=text], input[type=number], input[type=password], input[type=email],
-  input[type=time], input[type=date], input[type=search], input[type=url], select, textarea) {
+  input[type=time], input[type=date], input[type=datetime-local], input[type=month], input[type=week],
+  input[type=tel], input[type=search], input[type=url], select, textarea) {
   height: var(--hb-ctl-h); max-width: 100%;
   padding: 0 10px;
   border: 1px solid var(--hb-field); border-radius: var(--hb-r-sm);
@@ -503,10 +535,10 @@ details.hb-subcard[open] > summary::before { transform: rotate(45deg); }
 }
 :is(.hb-card, .hb-modal, .hb-form, .hb-helppanel) input[type=file]::file-selector-button {
   height: var(--hb-ctl-h); margin: 0 var(--hb-s3) 0 0; padding: 0 14px;
-  border: 1px solid var(--hb-field); border-radius: var(--hb-r-sm);
-  background: var(--hb-surface); color: var(--hb-ink); font: 600 var(--hb-fs) var(--hb-font); cursor: pointer;
+  border: 1px solid transparent; border-radius: var(--hb-r-sm); box-shadow: inset 0 0 0 .5px var(--hb-btn-line);
+  background: var(--hb-btn-bg); color: var(--hb-ink); font: 400 var(--hb-fs) var(--hb-font); cursor: pointer;
 }
-:is(.hb-card, .hb-modal, .hb-form, .hb-helppanel) input[type=file]::file-selector-button:hover { background: var(--hb-line-2); }
+:is(.hb-card, .hb-modal, .hb-form, .hb-helppanel) input[type=file]::file-selector-button:hover { background: var(--hb-btn-hover); }
 /* a field and its button in one line (name + Download, file + Laden, type +
    address + Lesen): the field takes the room, the button keeps its size;
    too narrow, the button drops below */
@@ -582,7 +614,11 @@ details.hb-subcard[open] > summary::before { transform: rotate(45deg); }
 .hb-btn.hb-reveal[aria-pressed="true"] { --hb-eye: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17.94 17.94A10.1 10.1 0 0 1 12 19c-7 0-11-7-11-7a18.5 18.5 0 0 1 5.06-5.94M9.9 4.24A9.1 9.1 0 0 1 12 4c7 0 11 7 11 7a18.6 18.6 0 0 1-2.16 3.19M14.12 14.12a3 3 0 1 1-4.24-4.24M1 1l22 22'/%3E%3C/svg%3E"); }
 .hb .hb-invalid { border-color: var(--hb-bad) !important; }
 .hb :is(input, select).hb-short { width: 110px; }
-.hb-form .hb-unit { color: var(--hb-muted); margin-left: 6px; }
+/* short number field (seconds, percent): narrow, right-aligned, unit beside */
+.hb input.hb-num { width: 80px; text-align: right; font-variant-numeric: tabular-nums; }
+.hb-fieldrow > input.hb-num { flex: 0 0 80px; }
+.hb-table td:has(> input.hb-num) { white-space: nowrap; }
+.hb :is(.hb-form, .hb-table, .hb-fieldrow) .hb-unit { color: var(--hb-muted); margin-left: 6px; }
 .hb-choices { display: flex; flex-wrap: wrap; gap: 6px 18px; }
 
 /* info button: the bare (i) next to a label */
@@ -644,6 +680,7 @@ details.hb-subcard[open] > summary::before { transform: rotate(45deg); }
   width: 100%; height: 24px; padding: 0 6px; font-size: 13px;
 }
 .hb-table input[type=checkbox], .hb-table input[type=radio] { width: 14px; height: 14px; margin: 0; vertical-align: middle; }
+.hb-table td > input.hb-num:not([type=checkbox], [type=radio]) { width: 80px; }
 .hb-table .hb-pick { width: 30px; text-align: center; }
 .hb-table .hb-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* an identifier (check ID, address): one line, quiet */
@@ -741,7 +778,7 @@ details.hb-subcard[open] > summary::before { transform: rotate(45deg); }
   width: min(520px, 100%); max-height: calc(100vh - 2 * var(--hb-s5)); overflow: hidden;
   background: var(--hb-surface); border-radius: var(--hb-r); box-shadow: var(--hb-shadow-lg);
 }
-.hb-modal > h2 { margin: 0; border: 0; line-height: 1.25; font-size: var(--hb-fs-h2); color: var(--hb-brand); padding: var(--hb-s4) var(--hb-s5) 0; }
+.hb-modal > h2 { margin: 0; border: 0; line-height: 1.25; font-size: var(--hb-fs-h2); color: var(--hb-heading); padding: var(--hb-s4) var(--hb-s5) 0; }
 .hb-modal-body { padding: var(--hb-s3) var(--hb-s5) var(--hb-s4); overflow: auto; min-height: 0; flex: 1 1 auto; }
 .hb-modal > h2, .hb-modal-foot { flex: none; }
 .hb-modal-foot {
@@ -978,7 +1015,7 @@ body.hb-docframed.hb-toc-open .hb-toc { top: calc(var(--hb-header-h) + var(--hb-
 .hb-backdrop { display: none; }
 @media (max-width: 760px) {
   /* narrow header: show only the right part of the banner, the motif */
-  :root { --hb-header-h: 56px; --hb-bar-h: 60px; --hb-ctl-h: 38px; --hb-banner-size: auto 160%; }
+  :root { --hb-header-h: 56px; --hb-bar-h: 60px; --hb-ctl-h: 38px; --hb-btn-h: 38px; --hb-banner-size: auto 160%; }
   .hb-header { gap: var(--hb-s2); padding: 0 var(--hb-s2); }
   .hb-menubtn { display: inline-flex; flex: none; border: 0; background: transparent; width: 36px; }
   .hb-mark { height: 30px; }

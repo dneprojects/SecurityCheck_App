@@ -1,5 +1,5 @@
 /*!
- * Habitron UI 0.39.0 - shared behaviour of Smart Configurator, SEA and Security Check.
+ * Habitron UI 0.47.0 - shared behaviour of Smart Configurator, SEA and Security Check.
  * Single source: repo Habitron_UI. Apps hold a copy; never edit the copy.
  *
  * - Context help: F1 and the "?" in the header (.hb-helpbtn) open the help for
@@ -72,6 +72,12 @@
  *   asks; submitting another form of the page while this one has changes
  *   asks the same, "Verwerfen" then sends that form. Before following, the guarded part
  *   gets the event "hb-discard" (an app may drop held changes there).
+ *   A cancel button marked data-hb-cancel (e.g. Abbruch in the action bar)
+ *   asks the same while anything is changed: "Verwerfen" sends it, "Zurück"
+ *   keeps the changes. Without changes it sends at once. No message after.
+ *   Only its own part counts: the guard around the button (or its form),
+ *   else the guards in its dialog, else the whole page. Closing a dialog with
+ *   changes in it (Escape, a close button, a click beside) asks the same.
  *   Only the user's own input counts, not events fired by a script, and
  *   not a field marked data-hb-noguard (it only selects, e.g. a row tick).
  *   From code: HabitronUI.setDirty(part, on), HabitronUI.isDirty().
@@ -262,6 +268,9 @@
     if (!back || !back.hidden) return false;
     // everything else on the page is out of reach while the dialog is open:
     // the siblings of the dialog and of each of its ancestors up to the body
+    // a dialog on top of another one: the first one made this one inert too
+    const freed = [];
+    for (let n = back; n && n !== document.body; n = n.parentElement) if (n.inert) { n.inert = false; freed.push(n); }
     const inerted = [];
     for (let node = back; node !== document.body && node.parentElement; node = node.parentElement) {
       for (const el of node.parentElement.children) {
@@ -272,7 +281,7 @@
       }
     }
     back.hidden = false;
-    openDialogs.push({ back, opener: opener || document.activeElement, inerted });
+    openDialogs.push({ back, opener: opener || document.activeElement, inerted, freed });
     const first = back.querySelector("[autofocus]")
       || back.querySelector(".hb-modal-body :is(input:not([type=hidden]), select, textarea)")
       || back.querySelector(".hb-modal-foot button:not(.hb-danger):not(.hb-primary)")
@@ -280,6 +289,11 @@
     if (first) {
       if (first.classList.contains("hb-modal") && !first.hasAttribute("tabindex")) first.tabIndex = -1;
       first.focus();
+      // the button Enter would press is marked even when a mouse click opened the dialog
+      if (first.classList.contains("hb-btn")) {
+        first.classList.add("hb-focus");
+        first.addEventListener("blur", () => first.classList.remove("hb-focus"), { once: true });
+      }
     }
     return true;
   };
@@ -304,6 +318,7 @@
     }
     d.back.hidden = true;
     d.inerted.forEach((el) => { el.inert = false; });
+    (d.freed || []).forEach((el) => { el.inert = true; });
     if (d.opener && visible(d.opener) && typeof d.opener.focus === "function") d.opener.focus();
     return true;
   };
@@ -385,11 +400,27 @@
     const form = e.target;
     const own = (g) => g.contains(form) || form.contains(g);
     const fromBar = e.submitter && e.submitter.closest(ui.bar || ".hb-actionbar");
-    const others = guards().filter((g) => g.hasAttribute("data-hb-dirty") && !own(g));
-    if (others.length && !fromBar) {
+    // Abbruch (data-hb-cancel) with changes: ask first, "Zurück" keeps them.
+    // Only its own part counts (and is dropped): the guard around the button
+    // or its form, else the guards in its dialog, else the whole page.
+    const part = e.submitter && e.submitter.hasAttribute("data-hb-cancel") ? partGuards(e.submitter) : null;
+    if (part && part.some((g) => g.hasAttribute("data-hb-dirty"))) {
       e.preventDefault();
       e.stopImmediatePropagation();
       leaveTo = null;
+      dismissLater = null;
+      sendLater = { form, submitter: e.submitter, others: part };
+      discardBack = discardBack || buildDiscard();
+      ui.openDialog(discardBack, e.submitter);
+      return;
+    }
+    const others = guards().filter((g) => g.hasAttribute("data-hb-dirty") && !own(g));
+    // a cancel touches only its own part: the rest of the page keeps its changes
+    if (others.length && !fromBar && !part) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      leaveTo = null;
+      dismissLater = null;
       sendLater = { form, submitter: e.submitter || null, others };
       discardBack = discardBack || buildDiscard();
       ui.openDialog(discardBack, e.submitter || document.activeElement);
@@ -399,6 +430,29 @@
     setTimeout(() => { submitting = false; syncSave(); }, 0);
     guards().filter(own).forEach((g) => g.removeAttribute("data-hb-dirty"));
   }, true);
+  function partGuards(el) {
+    const G = "[data-hb-guard]";
+    const own = el.closest(G) || (el.form && el.form.closest(G));
+    if (own) return [own];
+    const box = el.closest(".hb-modal-back");
+    return box ? guards().filter((g) => box.contains(g)) : guards();
+  }
+  // closing a dialog (Escape, a close button, a click beside) with changes
+  // in it asks the same; "Verwerfen" drops them and closes the dialog
+  let dismissLater = null;
+  function dismiss(top) {
+    if (!top) return;
+    const dirty = top !== discardBack && guards().some((g) => top.contains(g) && g.hasAttribute("data-hb-dirty"));
+    if (dirty) {
+      leaveTo = null;
+      sendLater = null;
+      dismissLater = top;
+      discardBack = discardBack || buildDiscard();
+      ui.openDialog(discardBack, document.activeElement);
+      return;
+    }
+    ui.closeDialog();
+  }
   function buildDiscard() {
     const text = Object.assign({
       title: "Änderungen verwerfen?",
@@ -426,9 +480,19 @@
   function leave() {
     const a = leaveTo;
     const send = sendLater;
+    const box = dismissLater;
     leaveTo = null;
     sendLater = null;
+    dismissLater = null;
     ui.closeDialog();
+    if (box) {
+      guards().filter((g) => box.contains(g)).forEach((g) => {
+        g.dispatchEvent(new CustomEvent("hb-discard", { bubbles: true }));
+        g.removeAttribute("data-hb-dirty");
+      });
+      ui.closeDialog();
+      return;
+    }
     (send ? send.others : guards()).forEach((g) => {
       g.dispatchEvent(new CustomEvent("hb-discard", { bubbles: true }));
       g.removeAttribute("data-hb-dirty");
@@ -471,7 +535,7 @@
     if (e.key === "Escape") {
       if (ui.closeHelp()) { e.preventDefault(); return; }
       const top = topDialog();
-      if (top) { e.preventDefault(); if (mayDismiss(top)) ui.closeDialog(); return; }
+      if (top) { e.preventDefault(); if (mayDismiss(top)) dismiss(top); return; }
       if (document.body.classList.contains("hb-nav-open")) { e.preventDefault(); setNav(false); return; }
       const host = helpHost();
       if (host) { e.preventDefault(); host.closeHelp(); }
@@ -540,17 +604,18 @@
       e.preventDefault();
       leaveTo = away;
       sendLater = null;
+      dismissLater = null;
       discardBack = discardBack || buildDiscard();
       ui.openDialog(discardBack, away);
       return;
     }
     const ask = t.closest("[data-hb-ask]");
     if (ask) { e.preventDefault(); ui.openDialog(ask.dataset.hbAsk, ask); return; }
-    if (t.closest(".hb-modal [data-hb-close]")) { e.preventDefault(); ui.closeDialog(); return; }
+    if (t.closest(".hb-modal [data-hb-close]")) { e.preventDefault(); dismiss(t.closest(".hb-modal-back") || topDialog()); return; }
     // beside the dialog; a click that only closed the help leaves it open
     if (t.classList.contains("hb-modal-back") && !beside && downOn === t) {
       const top = topDialog();
-      if (top === t) { if (mayDismiss(top)) ui.closeDialog(); return; }
+      if (top === t) { if (mayDismiss(top)) dismiss(top); return; }
     }
     if (t.closest(".hb-menubtn")) { setNav(!document.body.classList.contains("hb-nav-open")); return; }
     if (t.classList.contains("hb-backdrop") || t.closest(".hb-nav a")) setNav(false);
@@ -800,6 +865,22 @@
     const btn = row && openTarget(table, row);
     if (btn) { e.preventDefault(); btn.click(); }
   });
+  /* Enter in a field sends its form with the form's first submit button.
+     On step pages that is a step chip (form=), so Enter would jump to another
+     step. A step chip never answers Enter: a field in a button row (Nr +
+     anlegen) presses that row's first button, any other field does nothing. */
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" || e.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
+    const t = e.target;
+    if (!(t instanceof HTMLInputElement) || !t.form) return;
+    if (["button", "submit", "reset", "checkbox", "radio", "file", "image"].includes(t.type)) return;
+    const first = Array.from(t.form.elements).find((el) => el.type === "submit");
+    if (!first || !first.closest(".hb-steps")) return;
+    e.preventDefault();
+    const row = t.closest(".hb-buttons, .hb-fieldrow");
+    const btn = row && row.querySelector(".hb-btn:not(.hb-danger):not(:disabled)");
+    if (btn) btn.click();
+  }, true);
   document.addEventListener("keydown", (e) => {
     if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
     const t = e.target;
