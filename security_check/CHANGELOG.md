@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.5
+
+- Tabellen: Die Kopfzeile in normaler Schriftstärke und etwas größer.
+- Felder: Flacher, so hoch wie die Knöpfe.
+- Knöpfe: Eine Zeile aus zwei oder mehr Knöpfen steht mittig, ihre Knöpfe sind gleich breit. Unter Feldern bleibt sie links.
+- Karten: Die Überschrift ist etwas größer.
+
 ## 0.8.4
 
 - Knöpfe: Hellgrau mit dünnem Rahmen, flacher, der Hauptknopf dunkelgrau. „Löschen“ sieht aus wie jeder Knopf.

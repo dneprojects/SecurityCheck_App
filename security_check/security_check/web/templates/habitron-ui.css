@@ -1,5 +1,5 @@
 /*!
- * Habitron UI 0.47.0 - shared look of Smart Configurator, SEA and Security Check.
+ * Habitron UI 0.50.7 - shared look of Smart Configurator, SEA and Security Check.
  * Single source: repo Habitron_UI. Apps hold a copy; never edit the copy,
  * change it here and run tools/sync.py.
  *
@@ -55,7 +55,7 @@
   --hb-fs: 14px;
   --hb-fs-sm: 12.5px;
   --hb-fs-h1: 22px;
-  --hb-fs-h2: 16px;
+  --hb-fs-h2: 17px;
   --hb-lh: 1.45;
 
   /* shape and space */
@@ -75,7 +75,7 @@
   --hb-bar-h: 56px;
   --hb-banner-pos: right center;   /* motif on the right, away from the app name */
   --hb-banner-size: cover;
-  --hb-ctl-h: 32px;
+  --hb-ctl-h: 28px;   /* fields as slim as the buttons */
   /* buttons: warm grey, no red; main button dark warm grey */
   --hb-btn-h: 28px;
   --hb-btn-bg: #efedea; --hb-btn-hover: #e3dfda; --hb-btn-line: #b8b0a8;
@@ -299,10 +299,17 @@ html:has(> body.hb) { background: var(--hb-bg); scrollbar-gutter: stable; }   /*
 /* .hb-danger looks like any button: the question before it warns, not a colour */
 .hb-btn.hb-ghost { background: transparent; color: var(--hb-muted); min-width: 0; --hb-btn-frame: none; }
 .hb-btn.hb-ghost:hover:not(:disabled) { background: var(--hb-btn-hover); color: var(--hb-ink); }
-.hb-btn.hb-sm { min-width: 0; padding: 0 12px; font-size: var(--hb-fs-sm); }
+.hb-btn.hb-sm { min-width: 80px; padding: 0 12px; font-size: var(--hb-fs-sm); }
 .hb-btn.hb-icon { width: var(--hb-btn-h); min-width: 0; padding: 0; }
 .hb-btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; }
 .hb-buttons { display: flex; flex-wrap: wrap; gap: var(--hb-s2); align-items: center; }
+/* a row of two or more buttons only: all as wide as the widest, the row in
+   the middle; a single button, or a row in or below form fields, keeps its place
+   on the left in its own width */
+.hb-buttons:not(.hb-form + .hb-buttons, .hb-form > .hb-buttons, :has(> :not(.hb-btn, input[type=hidden], [hidden]))):has(> .hb-btn:not([hidden]) ~ .hb-btn:not([hidden])) {
+  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; width: fit-content; max-width: 100%;
+  margin-inline: auto;
+}
 /* small buttons beside a field in the same row are as tall as the field */
 :is(.hb-buttons, .hb-fieldrow):has(> :is(input:not([type=checkbox], [type=radio], [type=range], [type=hidden], [hidden]), select:not([hidden]))) > .hb-btn { height: var(--hb-ctl-h); }
 /* buttons below fields, a table or text in a card keep their distance
@@ -394,6 +401,28 @@ details.hb-subcard > summary::before {
 }
 details.hb-subcard[open] > summary { margin-bottom: var(--hb-s2); }
 details.hb-subcard[open] > summary::before { transform: rotate(45deg); }
+/* legend of abbreviations below a table: folded, small, two pairs per line
+   when there is room: details.hb-legend > summary + dl.hb-kv */
+details.hb-legend { margin: var(--hb-s3) 0; container-type: inline-size; }
+details.hb-legend > summary {
+  display: inline-flex; align-items: center; gap: 6px; list-style: none; cursor: pointer;
+  color: var(--hb-muted); font-size: var(--hb-fs-sm);
+}
+details.hb-legend > summary::-webkit-details-marker { display: none; }
+details.hb-legend > summary::before {
+  content: ""; width: 6px; height: 6px; margin-right: 2px;
+  border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg);
+  transition: transform .15s;
+}
+details.hb-legend[open] > summary { margin-bottom: var(--hb-s2); }
+details.hb-legend[open] > summary::before { transform: rotate(45deg); }
+details.hb-legend > summary:hover { color: var(--hb-ink); }
+details.hb-legend > .hb-kv { grid-template-columns: max-content minmax(0, 1fr); gap: 4px var(--hb-s3); font-size: var(--hb-fs-sm); }
+details.hb-legend > .hb-kv > dd { font-weight: 400; text-align: left; max-width: none; }
+@container (min-width: 520px) {
+  details.hb-legend > .hb-kv { grid-template-columns: max-content minmax(0, max-content) max-content minmax(0, 1fr); column-gap: var(--hb-s3); }
+  details.hb-legend > .hb-kv > dt:nth-of-type(even) { padding-left: var(--hb-s5); }
+}
 
 /* heading inside a card (h3) or sub card (h4): groups the fields below it */
 .hb-card h3:not(.hb-subcard > h3, .hb-prose h3), .hb-subcard h4:not(.hb-prose h4) {
@@ -512,7 +541,9 @@ details.hb-subcard[open] > summary::before { transform: rotate(45deg); }
 .hb-form > label {
   color: var(--hb-ink); align-self: start;
   display: flex; align-items: center; min-height: var(--hb-ctl-h);
+  column-gap: 4px;   /* flex drops the space between text and a following span */
 }
+.hb-form > label > .hb-hint { margin-left: 0; }
 .hb-form .hb-help { grid-column: 2; margin-top: -8px; color: var(--hb-muted); font-size: var(--hb-fs-sm); }
 /* fields are styled inside the shared components only: a page that has the
    frame but not yet its components (stage 1) keeps its old fields */
@@ -640,7 +671,7 @@ details.hb-subcard[open] > summary::before { transform: rotate(45deg); }
 .hb-tablewrap { overflow-x: auto; border: 1px solid var(--hb-line); border-radius: var(--hb-r-sm); }
 .hb-table { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 18px; }
 .hb-table th {
-  text-align: left; font-weight: 600; font-size: 12px; color: var(--hb-muted);
+  text-align: left; font-weight: 400; font-size: 13px; color: var(--hb-muted);
   background: var(--hb-surface-2); border: 0; border-bottom: 1px solid var(--hb-line);
   padding: 5px 8px; white-space: nowrap;
 }
@@ -671,14 +702,18 @@ details.hb-subcard[open] > summary::before { transform: rotate(45deg); }
 .hb-table.hb-roomy th, .hb-table.hb-roomy td { padding: 8px 12px; }
 /* group header row inside a table body, e.g. "Auslöser von Modul 3" */
 .hb-table tbody tr.hb-group th {
-  background: var(--hb-head-bg); color: #fff; font-size: 12px;
+  background: var(--hb-head-bg); color: #fff; font-size: 13px;
   padding-top: 10px; border-bottom: 1px solid var(--hb-head-bg);
 }
 .hb-table .hb-arrow { width: 24px; text-align: center; color: var(--hb-faint); }
+/* a short value that must stay on one line (a state, a range) */
+.hb-table .hb-nowrap { white-space: nowrap; }
 /* :is() lifts select to the weight of the input rule, so both beat the card's field rule */
 .hb-table td > :is(input:not([type=checkbox], [type=radio]), select) {
   width: 100%; height: 24px; padding: 0 6px; font-size: 13px;
 }
+/* an inline select at 100 % makes a shrinking table wrapper scroll by its border */
+.hb-table td > select { display: block; }
 .hb-table input[type=checkbox], .hb-table input[type=radio] { width: 14px; height: 14px; margin: 0; vertical-align: middle; }
 .hb-table td > input.hb-num:not([type=checkbox], [type=radio]) { width: 80px; }
 .hb-table .hb-pick { width: 30px; text-align: center; }
@@ -692,11 +727,11 @@ details.hb-subcard[open] > summary::before { transform: rotate(45deg); }
 .hb-table th:is([aria-sort], [role=columnheader]:not(.no-sort)) { cursor: pointer; }
 .hb-table th:is([aria-sort], [role=columnheader]:not(.no-sort))::after {
   content: ""; display: inline-block; vertical-align: middle; float: none;
-  margin: -2px 0 0 6px; width: 0; height: 0;
-  border-style: solid; border-color: currentColor transparent; border-width: 5px 4px 0;
+  margin: -2px 0 0 7px; width: 0; height: 0;
+  border-style: solid; border-color: currentColor transparent; border-width: 7px 6px 0;
   visibility: visible; opacity: 1; transition: opacity .12s;
 }
-.hb-table th[aria-sort="ascending"]:not(.no-sort)::after { border-width: 0 4px 5px; }
+.hb-table th[aria-sort="ascending"]:not(.no-sort)::after { border-width: 0 6px 7px; }
 .hb-table th:is([aria-sort], [role=columnheader]:not(.no-sort)):not([aria-sort="ascending"], [aria-sort="descending"])::after { opacity: 0; }
 .hb-table th:is([aria-sort], [role=columnheader]:not(.no-sort)):not([aria-sort="ascending"], [aria-sort="descending"]):hover::after { opacity: .45; }
 
@@ -982,7 +1017,7 @@ body.hb-docframed.hb-toc-open .hb-toc { top: calc(var(--hb-header-h) + var(--hb-
 .hb-prose dl.hb-glossary dd { margin: 0; }
 .hb-prose dl.hb-glossary dd > :last-child { margin-bottom: 0; }
 /* the place a link or the help led to lights up shortly */
-@keyframes hb-flash { from { background-color: #ffe9a8; box-shadow: 0 0 0 6px #ffe9a8; } to { background-color: transparent; box-shadow: 0 0 0 6px transparent; } }
+@keyframes hb-flash { from { background-color: var(--hb-btn-hover); box-shadow: 0 0 0 6px var(--hb-btn-hover); } to { background-color: transparent; box-shadow: 0 0 0 6px transparent; } }
 .hb-flash { animation: hb-flash 2.4s ease-out; border-radius: 2px; }
 /* picture shown large (click on a screenshot) */
 .hb-lightbox {
@@ -992,6 +1027,13 @@ body.hb-docframed.hb-toc-open .hb-toc { top: calc(var(--hb-header-h) + var(--hb-
 }
 .hb-lightbox img { display: block; max-width: 100%; max-height: calc(100vh - 2 * var(--hb-s4)); border-radius: var(--hb-r-sm); background: #fff; box-shadow: var(--hb-shadow-lg); }
 @media (max-width: 760px) {
+  /* on the phone a row of buttons shares the width, wrapping when needed */
+  .hb-buttons:not(.hb-form + .hb-buttons, .hb-form > .hb-buttons, :has(> :not(.hb-btn, input[type=hidden], [hidden]))):has(> .hb-btn:not([hidden]) ~ .hb-btn:not([hidden])) { display: flex; width: auto; }
+  .hb-buttons:not(.hb-form + .hb-buttons, .hb-form > .hb-buttons, :has(> :not(.hb-btn, input[type=hidden], [hidden]))):has(> .hb-btn:not([hidden]) ~ .hb-btn:not([hidden])) > .hb-btn { flex: 1 1 0; min-width: max-content; }
+  /* a long column label may wrap, so the table need not scroll sideways */
+  .hb-table th { white-space: normal; }
+  /* the hidden triangle of an unsorted column must not push its label onto two lines */
+  .hb-table th:is([aria-sort], [role=columnheader]:not(.no-sort)):not([aria-sort="ascending"], [aria-sort="descending"])::after { display: none; }
   /* phone: the picture at its own size, moved with the finger */
   .hb-lightbox { place-items: start; padding: var(--hb-s2); }
   .hb-lightbox img { max-width: none; max-height: none; }
