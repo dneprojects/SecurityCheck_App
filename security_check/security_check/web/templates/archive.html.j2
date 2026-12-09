@@ -1,5 +1,5 @@
 {% extends "base.html.j2" %}
-{% block help %}bedienung{% endblock %}
+{% block help %}archiv{% endblock %}
 {% set dots = {"green": " hb-ok", "yellow": " hb-warn", "red": " hb-bad"} %}
 {% block content %}
 <div class="hb-pagehead"><h1>{{ t("web.nav_archive") }}</h1></div>
@@ -8,7 +8,7 @@
   <h2>{{ t("web.reports") }}</h2>
   {% if reports %}
   <div class="hb-tablewrap">
-  <table class="hb-table hb-roomy">
+  <table class="hb-table hb-roomy" data-hb-open=".hb-open">
     <thead><tr><th>{{ t("web.archive_created") }}</th><th>{{ t("web.archive_result") }}</th><th></th></tr></thead>
     <tbody>
     {% for r in reports %}
@@ -17,7 +17,7 @@
       <td>{% if r.summary %}{{ r.summary.score }} {{ t("ui.score") }}, {{ r.summary.findings }} {{ t("ui.findings") }}{% endif %}</td>
       <td>
         <form method="post" action="delete/{{ r.id }}" id="del-{{ loop.index }}" class="hb-buttons"><input type="hidden" name="csrf" value="{{ csrf }}">
-          <a class="hb-btn hb-sm" href="view/{{ r.id }}">{{ t("web.open") }}</a>
+          <a class="hb-btn hb-sm hb-open" href="view/{{ r.id }}">{{ t("web.open") }}</a>
           <button type="submit" class="hb-btn hb-danger hb-sm" data-hb-ask="ask-{{ loop.index }}">{{ t("web.delete") }}</button></form>
       </td>
     </tr>

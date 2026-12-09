@@ -1,0 +1,15 @@
+{"base": "http://localhost:8751/preview/sc/",
+ "out": "../security_check/security_check/web/static",
+ "shots": [
+  {"name": "doc-uebersicht", "url": "uebersicht.html"},
+  {"name": "doc-uebersicht-telefon", "url": "uebersicht.html", "phone": true},
+  {"name": "doc-bericht", "url": "bericht.html", "wait": 800},
+  {"name": "doc-bericht-telefon", "url": "bericht.html", "phone": true, "wait": 800},
+  {"name": "doc-befund", "url": "bericht-inhalt.html", "size": [1280, 2400], "run": "document.querySelectorAll('details.hb-card').forEach(d => d.open = false); document.querySelector('details[data-help=\"schweregrade\"]').open = true; document.querySelector('details[data-id=\"F-0001\"]').open = true", "clip": "details[data-id=\"F-0001\"]", "margin": 12},
+  {"name": "doc-anleitung", "url": "beheben-f-0001.html", "size": [1280, 640]},
+  {"name": "doc-beheben", "url": "dialog-beheben.html"},
+  {"name": "doc-aenderungen", "url": "aenderungen-geaendert.html"},
+  {"name": "doc-archiv", "url": "archiv.html", "size": [1280, 400]},
+  {"name": "doc-einstellungen", "url": "einstellungen.html"},
+  {"name": "doc-regelwerk", "url": "regelwerk.html"}
+ ]}

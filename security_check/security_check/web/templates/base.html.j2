@@ -11,7 +11,7 @@
 .hb-header { --hb-banner: url("{{ root }}static/banner.svg"); }
 </style>
 </head>
-<body class="hb{{ " hb-embed" if bare }}" data-help="{% block help %}bedienung{% endblock %}">
+<body class="hb{% block body_class %}{% endblock %}{{ " hb-embed" if bare }}" data-help="{% block help %}bedienung{% endblock %}">
 {% if bare %}
 <main class="hb-content">
 {% block bare %}{% endblock %}

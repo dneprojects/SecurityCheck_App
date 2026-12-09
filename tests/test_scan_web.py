@@ -302,7 +302,7 @@ def test_ui_offline_run(config, tmp_path):
                 "connect-src 'self'; frame-src 'self'; form-action 'self'; base-uri 'none'"
             )
             # shared frame: header, menu, action bar; style and script sit in the page
-            assert '<body class="hb" data-help="bedienung">' in html and "Habitron UI" in html and "window.HabitronUI" in html
+            assert '<body class="hb" data-help="uebersicht">' in html and "Habitron UI" in html and "window.HabitronUI" in html
             for part in ('<header class="hb-header">', '<nav class="hb-nav">', '<main class="hb-content">', '<footer class="hb-actionbar">'):
                 assert html.count(part) == 1, part
             assert 'class="hb-headbtn hb-menubtn"' in html and 'class="hb-headbtn hb-helpbtn"' in html
@@ -363,6 +363,10 @@ def test_ui_offline_run(config, tmp_path):
             assert f'<a class="hb-btn" href="view/{report_id}">Bericht öffnen</a>' in index
             listing = await (await client.get("/archive")).text()
             assert f'href="view/{report_id}"' in listing and f'action="delete/{report_id}"' in listing
+            # a double click or Enter on a row opens its report: the table names the link of the row
+            assert '<table class="hb-table hb-roomy" data-hb-open=".hb-open">' in listing
+            assert listing.count('class="hb-btn hb-sm hb-open"') == listing.count("<tr>") - 1 == 1
+            assert f'<a class="hb-btn hb-sm hb-open" href="view/{report_id}">Öffnen</a>' in listing
             removed = await client.post(f"/delete/{report_id}", data={"csrf": _csrf(index)}, allow_redirects=False)
             assert removed.status == 303 and removed.headers["Location"] == "../archive"
             assert (await client.get(f"/report/{report_id}")).status == 404
@@ -376,6 +380,16 @@ def test_ui_offline_run(config, tmp_path):
             assert logo.status == 200 and logo.content_type == "image/png" and (await logo.read())[:4] == b"\x89PNG"
             assert banner.status == 200 and banner.content_type == "image/svg+xml" and "max-age" in banner.headers["Cache-Control"]
             for path in ("/static/ui.css", "/static/habitron-ui.js", "/static/..%2F..%2Fconst.py", "/static/rules_pub.pem"):
+                assert (await client.get(path)).status == 404, path
+            # pictures of the documentation, by their fixed name only
+            picture = await client.get("/static/doc-archiv.png")
+            assert picture.status == 200 and picture.content_type == "image/png" and (await picture.read())[:4] == b"\x89PNG"
+            assert "max-age" in picture.headers["Cache-Control"] and picture.headers["Content-Security-Policy"] == (await client.get("/")).headers["Content-Security-Policy"]
+            for path in (
+                "/static/doc-gibt-es-nicht.png", "/static/doc-archiv.svg", "/static/doc-archiv.png.txt", "/static/doc-Archiv.png", "/static/doc-.png",
+                "/static/habitron-logo.png", "/static/doc-..%2Fhabitron-logo.png", "/static/..%2Fstatic%2Fdoc-archiv.png", "/static/doc-archiv.png/x",
+                "/static/doc-archiv.png%00", "/static/doc_archiv.png",
+            ):
                 assert (await client.get(path)).status == 404, path
 
     asyncio.run(go())
@@ -427,8 +441,8 @@ def test_ui_addon_run_with_router_step(config, rules, tmp_path):
             wrong = await client.post(f"/router/{report_id}", data=token, allow_redirects=False)
             assert wrong.headers["Location"] == f"../view/{report_id}#router"
             view = await (await client.get(f"/view/{report_id}")).text()
-            assert view.index("<iframe") < view.index('<details class="hb-card" id="router" data-help="umfang" open>')  # below the report
-            card = view[view.index('<details class="hb-card" id="router" data-help="umfang" open>'):]
+            assert view.index("<iframe") < view.index('<details class="hb-card" id="router" data-help="router-zugang" open>')  # below the report
+            card = view[view.index('<details class="hb-card" id="router" data-help="router-zugang" open>'):]
             assert '<div class="hb-note hb-bad">Der Router hat die Anmeldung abgelehnt' in card[: card.index("</details>")]
 
             # an empty password field keeps the stored one; the right one makes the query work

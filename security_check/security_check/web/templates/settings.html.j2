@@ -1,12 +1,12 @@
 {% extends "base.html.j2" %}
-{% block help %}umfang{% endblock %}
+{% block help %}einstellungen{% endblock %}
 {% block content %}
 <div class="hb-pagehead"><h1>{{ t("web.nav_settings") }}</h1></div>
 <p class="hb-lead">{{ t("web.settings_lead") }}</p>
 {% if offline %}<div class="hb-note">{{ t("web.dev_mode") }}</div>{% endif %}
 <form method="post" action="settings" id="settings" data-hb-guard>
   <input type="hidden" name="csrf" value="{{ csrf }}">
-  <section class="hb-card" data-help="bedienung">
+  <section class="hb-card" data-help="angaben-zur-anlage">
     <h2>{{ t("web.context") }}</h2>
     <div class="hb-form hb-wide">
       {% for key in ("third_parties", "indoor_cameras", "remote_access", "shared_network") %}
@@ -26,7 +26,7 @@
     </div>
   </section>
 
-  <section class="hb-card">
+  <section class="hb-card" data-help="umfang">
     <h2>{{ t("web.scope") }}</h2>
     <p class="hb-sub">{{ t("web.scope_base") }}</p>
     <label class="hb-option"><input type="checkbox" name="consent_lan" value="1"{{ " checked" if settings.scope.lan }}{{ " disabled" if offline }}><strong>{{ t("web.consent_lan") }}</strong><span>{{ t("web.consent_lan_text") }}</span></label>
@@ -37,7 +37,7 @@
 
 <form method="post" action="settings/router" autocomplete="off" id="router" data-hb-guard>
   <input type="hidden" name="csrf" value="{{ csrf }}">
-  <section class="hb-card">
+  <section class="hb-card" data-help="router-zugang">
     <h2>{{ t("web.router_login") }} <span class="hb-h2-end"><span class="hb-badge{{ " hb-ok" if router_login }}">{{ (t("web.router_login_on") if router_login else t("web.router_login_off")).rstrip(".") }}</span></span></h2>
     <p class="hb-sub">{{ t("web.router_login_text") }}</p>
     {% if router_test and router_test.ok %}
@@ -57,7 +57,7 @@
   </section>
 </form>
 
-<section class="hb-card" data-help="einstellungen">
+<section class="hb-card" data-help="optionen-der-app">
   <h2>{{ t("web.app_options") }}</h2>
   <dl class="hb-kv">
     <dt>{{ t("web.opt_rules_update") }}</dt><dd>{{ t("web.on") if options.rules_update else t("web.off") }}</dd>

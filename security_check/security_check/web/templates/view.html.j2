@@ -5,7 +5,7 @@
 <div class="hb-pagehead"><h1>{{ t("web.report_from", created=created) }}</h1></div>
 <iframe class="report" id="report" data-help="bericht" src="../report/{{ report_id }}?embed=1{% if go %}#go-{{ go }}{% endif %}" title="{{ t("ui.product") }}"></iframe>
 {% if router_host and (router_error or not has_tr064) %}
-<details class="hb-card" id="router" data-help="umfang"{{ " open" if router_error }}>
+<details class="hb-card" id="router" data-help="router-zugang"{{ " open" if router_error }}>
   <summary>{{ t("web.tr064") }}</summary>
   <p class="hb-sub">{{ t("web.tr064_text", host=router_host) }}</p>
   {% if router_error %}<div class="hb-note hb-bad">{{ router_error }}{% if router_detail %}<br><span class="hb-muted">{{ t("web.err_detail", detail=router_detail) }}</span>{% endif %}</div>{% endif %}

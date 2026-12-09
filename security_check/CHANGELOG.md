@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.3
+
+- Dokumentation neu: kurz, Schritt für Schritt, mit Bildern, Pfad, Suche, Inhalt, Glossar, Drucken und eigenem Tab. Die Hilfe springt zur passenden Stelle, auch für Archiv, Änderungen, Regelwerk und jede Karte der Einstellungen.
+- Tabellen: Die Kopfzeile ist dunkel mit weißer Schrift.
+- Archiv: Ein Doppelklick auf eine Zeile oder die Eingabetaste öffnet den Bericht. Die Pfeiltasten wechseln die Zeile.
+
 ## 0.8.2
 
 - Blättern: Die Seite gibt am Rand nach und blättert erst nach längerem Zug, ein kurzer Zug federt zurück. Rückwärts landet man am Ende der vorigen Seite, die neue Seite gleitet herein.

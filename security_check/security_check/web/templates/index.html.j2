@@ -6,7 +6,7 @@
   <text x="50" y="65" text-anchor="middle">{{ value }}</text>
 </svg>
 {% endmacro %}
-{% block help %}bedienung{% endblock %}
+{% block help %}uebersicht{% endblock %}
 {% block state %}{% if status.state == "running" %} aria-busy="true"{% endif %}{% endblock %}
 {% block content %}
 <div class="hb-pagehead"><h1>{{ t("web.nav_overview") }}</h1></div>

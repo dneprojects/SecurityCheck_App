@@ -17,7 +17,7 @@ DOCS = APP / "DOCS.md"
 
 def test_help_topics_are_anchors_of_the_documentation():
     anchors = docs.anchors(docs.load())
-    assert {"bedienung", "umfang", "punktzahl", "bericht", "schweregrade", "gesamtwert", "beheben", "rechte-der-app", "einstellungen", "regelwerk-aktualisieren", "online-abfragen"} <= anchors
+    assert {"bedienung", "uebersicht", "umfang", "punktzahl", "bericht", "schweregrade", "gesamtwert", "archiv", "beheben", "aenderungen", "rechte-der-app", "einstellungen", "angaben-zur-anlage", "router-zugang", "optionen-der-app", "regelwerk", "regelwerk-aktualisieren", "online-abfragen"} <= anchors
     pages = sorted(p for p in TEMPLATES.glob("*.html.j2") if p.name != "base.html.j2")
     assert len(pages) == 8
     for page in pages:
@@ -27,7 +27,7 @@ def test_help_topics_are_anchors_of_the_documentation():
         for topic in own + re.findall(r'data-help="([^"]*)"', text):
             assert topic in anchors, (page.name, topic)
     base = (TEMPLATES / "base.html.j2").read_text(encoding="utf-8")
-    assert '<body class="hb{{ " hb-embed" if bare }}" data-help="{% block help %}bedienung{% endblock %}">' in base
+    assert '<body class="hb{% block body_class %}{% endblock %}{{ " hb-embed" if bare }}" data-help="{% block help %}bedienung{% endblock %}">' in base
 
 
 def test_anchors_and_escaping_of_the_documentation():
@@ -46,6 +46,56 @@ def test_anchors_and_escaping_of_the_documentation():
     assert '<h3 id="u-s">U &lt;s&gt;</h3>' in html
 
 
+def test_the_handbook_parts_of_the_documentation():
+    # the handbook frame of Habitron UI: pictures from the app, steps with their result, where in the app, keys, glossary
+    source = "\n".join(
+        [
+            "## A",
+            "",
+            "In der App: Menü › A",
+            "",
+            "<!-- bild: archiv | Bild <b> -->",
+            "",
+            "<!-- bild-telefon: uebersicht-telefon | T1 -->",
+            "<!-- bild-telefon: bericht-telefon | T2 -->",
+            "",
+            "1. Tun → Ergebnis",
+            "2. Weiter",
+            "",
+            '<kbd>F1</kbd> [B](#b) [x](#X"y)',
+            "",
+            "## Glossar",
+            "",
+            "- **Befund** (Befunde, Befunds): Erklärung",
+            "- **Heimnetz**: Das Netz",
+        ]
+    )
+    a, glossary = docs.render(source)
+    html = a["html"]
+    assert '<p class="hb-where">In der App: Menü › A</p>' in html
+    assert '<figure class="hb-shot"><img src="./static/doc-archiv.png" width="1280" height="400" alt="Bild &lt;b&gt;">' in html
+    assert "data:" not in html and "base64" not in html
+    assert html.count('<figure class="hb-shot hb-phone">') == 2 and html.count('<div class="hb-shots">') == 1
+    assert '<ol class="hb-howto"><li>Tun<span class="hb-then">Ergebnis</span></li><li>Weiter</li></ol>' in html
+    assert '<kbd>F1</kbd> <a href="#b">B</a> [x](#X&quot;y)' in html
+    assert glossary["html"] == (
+        '<dl class="hb-glossary"><dt id="g-befund" data-terms="Befunde, Befunds">Befund</dt><dd>Erklärung</dd>'
+        '<dt id="g-heimnetz">Heimnetz</dt><dd>Das Netz</dd></dl>'
+    )
+
+
+def test_every_picture_and_link_of_the_documentation_is_there():
+    source = DOCS.read_text(encoding="utf-8")
+    pictures = re.findall(r"<!-- *bild(?:-telefon)?: *([a-z0-9-]+)", source)
+    assert len(pictures) > 8 and all(docs.picture_path(name).is_file() for name in pictures)
+    sections = docs.render(source)
+    html = "".join(s["html"] for s in sections)
+    targets = docs.anchors(sections)
+    assert not [t for t in re.findall(r'href="#([^"]+)"', html) if t not in targets]
+    # .hb-then draws the arrow itself; a second one reads "→ →"
+    assert not re.findall(r'class="hb-then">\s*(?:→|&rarr;|-&gt;)', html)
+
+
 def test_help_page_is_built_from_the_documentation_of_the_app(config, tmp_path):
     # one source: the file Home Assistant shows; the image build copies it into the package
     assert docs.path() == DOCS and not (APP / "security_check" / "DOCS.md").exists()
@@ -53,15 +103,25 @@ def test_help_page_is_built_from_the_documentation_of_the_app(config, tmp_path):
     assert "!DOCS.md" in (APP / ".dockerignore").read_text(encoding="utf-8").split()
     source = DOCS.read_text(encoding="utf-8")
     sections = docs.render(source)
+    # chapters (# and ##) are sections, parts (###) their h3; every heading one anchor
     titles = re.findall(r"^#{1,3} +(.+?) *$", source, flags=re.MULTILINE)
-    assert len(titles) == len(docs.anchors(sections)) == 14 and [s["title"] for s in sections] == [t for t in titles if "aktualisieren" not in t and "Online" not in t and t not in ("Schweregrade", "Gesamtwert")]
+    chapters = re.findall(r"^#{1,2} +(.+?) *$", source, flags=re.MULTILINE)
+    assert len(titles) == len(docs.anchors(sections)) > 30 and [s["title"] for s in sections] == chapters
+    assert sections[-1]["title"] == docs.GLOSSARY
 
     async def go():
         async with TestClient(TestServer(create_app(config, tmp_path / "data", dev=True))) as client:
             page = await client.get("/help")
             html = await page.text()
             assert page.status == 200 and page.headers["Content-Security-Policy"] == (await client.get("/")).headers["Content-Security-Policy"]
-            assert '<body class="hb" data-help="bedienung">' in html and '<footer class="hb-actionbar">' in html
+            assert '<body class="hb hb-doc" data-help="bedienung">' in html and '<footer class="hb-actionbar">' in html
+            # the pictures are loaded from the app, none stands in the page; every one is there
+            pictures = re.findall(r'<img src="([^"]+)"', html[html.index('<main class="hb-content">'):])
+            assert len(pictures) > 8 and "data:image/png" not in html and len(html) < 400_000
+            for src in pictures:
+                assert re.fullmatch(r"\./static/doc-[a-z0-9-]+[.]png", src), src
+                picture = await client.get("/" + src[2:])
+                assert picture.status == 200 and picture.content_type == "image/png", src
             assert '<a href="./help" class="active" aria-current="page">' in html and ">Dokumentation</h1>" in html
             for section in sections:
                 assert f'<section class="hb-card hb-prose" id="{section["anchor"]}">' in html and section["html"] in html
@@ -78,7 +138,7 @@ def test_help_page_is_built_from_the_documentation_of_the_app(config, tmp_path):
             bare = await client.get("/help?embed=1")
             inner = await bare.text()
             assert bare.headers["Content-Security-Policy"] == page.headers["Content-Security-Policy"]
-            assert '<body class="hb hb-embed" data-help="bedienung">' in inner and inner.count("<script") == 1 and " style=" not in inner
+            assert '<body class="hb hb-doc hb-embed" data-help="bedienung">' in inner and inner.count("<script") == 1 and " style=" not in inner
             assert "<header" not in inner and "<nav" not in inner and "<footer" not in inner and "window.HabitronUI" in inner
             for section in sections:
                 assert f'<section class="hb-card hb-prose" id="{section["anchor"]}">' in inner and section["html"] in inner
@@ -194,7 +254,7 @@ def test_rules_page_is_built_from_the_shared_components():
 
 def test_report_page_is_built_from_the_shared_components():
     text = _template("view.html.j2")
-    assert '<details class="hb-card" id="router" data-help="umfang"' in text and '<p class="hb-sub">{{ t("web.tr064_text", host=router_host) }}</p>' in text
+    assert '<details class="hb-card" id="router" data-help="router-zugang"' in text and '<p class="hb-sub">{{ t("web.tr064_text", host=router_host) }}</p>' in text
     assert '<form method="post" action="../router/{{ report_id }}" class="hb-buttons">' in text
     assert text.count("hb-primary") == 2  # either the query or the way to the settings
     # help topics inside the embedded report; the frame names the topic for everything else in it
@@ -210,7 +270,7 @@ def test_report_page_is_built_from_the_shared_components():
 
 def test_archive_is_built_from_the_shared_components():
     text = _template("archive.html.j2")
-    assert '<div class="hb-tablewrap">' in text and '<table class="hb-table hb-roomy">' in text and '<span class="hb-dot{{' in text
+    assert '<div class="hb-tablewrap">' in text and '<table class="hb-table hb-roomy" data-hb-open=".hb-open">' in text and '<span class="hb-dot{{' in text
     # deleting asks first: the button opens the dialog, the dialog's button sends the form of the row
     assert 'id="del-{{ loop.index }}"' in text and 'class="hb-btn hb-danger hb-sm" data-hb-ask="ask-{{ loop.index }}"' in text
     dialogs = text[text.index("{% block dialogs %}"):]

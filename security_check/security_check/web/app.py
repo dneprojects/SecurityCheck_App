@@ -69,6 +69,8 @@ _STATIC = {
     "mark.svg": ("web/static/habitron-mark.svg", "image/svg+xml"),
     "banner.svg": ("web/static/banner.svg", "image/svg+xml"),
 }
+# pictures of the documentation: web/static/doc-<name>.png
+_DOC_PICTURE = re.compile(r"doc-[a-z0-9-]+\.png")
 # The report inside the app: the page around it names and dates it, and it fills the frame. Print keeps the document head.
 _EMBED_CSS = """<style>@media screen {
 .sc-report .hb-pagehead { display: none; }
@@ -363,10 +365,16 @@ async def _guard(request: web.Request, handler: Any) -> web.StreamResponse:
 
 
 async def static_file(request: web.Request) -> web.Response:
-    entry = _STATIC.get(request.match_info["name"])
+    name = request.match_info["name"]
+    entry = _STATIC.get(name)
+    if entry is None and _DOC_PICTURE.fullmatch(name):
+        entry = (f"web/static/{name}", "image/png")
     if entry is None:
         raise web.HTTPNotFound
-    body = resources.files("security_check").joinpath(*entry[0].split("/")).read_bytes()
+    file = resources.files("security_check").joinpath(*entry[0].split("/"))
+    if not file.is_file():
+        raise web.HTTPNotFound
+    body = file.read_bytes()
     return web.Response(body=body, content_type=entry[1], headers={"Cache-Control": "max-age=3600"})
 
 

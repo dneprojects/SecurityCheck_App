@@ -1,5 +1,7 @@
 {% extends "base.html.j2" %}
+{# the handbook frame of Habitron UI (body.hb-doc): path, search, contents, glossary links, print, own tab #}
 {% macro sections() %}
+<div class="hb-pagehead"><h1>{{ t("web.nav_help") }}</h1></div>
 {% for section in doc %}
 <section class="hb-card hb-prose" id="{{ section.anchor }}">
   <h2>{{ section.title }}</h2>
@@ -9,9 +11,9 @@
 <div class="hb-card"><p class="hb-muted">{{ t("web.help_none") }}</p></div>
 {% endfor %}
 {% endmacro %}
+{% block body_class %} hb-doc{% endblock %}
 {% block help %}bedienung{% endblock %}
 {% block content %}
-<div class="hb-pagehead"><h1>{{ t("web.nav_help") }}</h1></div>
 {{ sections() }}
 {% endblock %}
 {% block bare %}

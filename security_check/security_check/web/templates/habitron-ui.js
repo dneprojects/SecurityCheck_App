@@ -1,5 +1,5 @@
 /*!
- * Habitron UI 0.32.0 - shared behaviour of Smart Configurator, SEA and Security Check.
+ * Habitron UI 0.39.0 - shared behaviour of Smart Configurator, SEA and Security Check.
  * Single source: repo Habitron_UI. Apps hold a copy; never edit the copy.
  *
  * - Context help: F1 and the "?" in the header (.hb-helpbtn) open the help for
@@ -30,6 +30,19 @@
  *   On phones the panel covers the page, so the action bar is locked (inert)
  *   while it is open: nothing is saved by mistake while reading. The bar is
  *   .hb-actionbar; an app with its own bar names it: HabitronUI.bar = "#footer".
+ * - Documentation page: <body class="hb hb-doc">, chapters as
+ *   section.hb-card.hb-prose[id] > h2 inside .hb-content, parts as direct
+ *   h3[id], glossary dl.hb-glossary > dt[id](data-terms="Plural, …") + dd.
+ *   The script adds a head (path of the reading place, search, contents,
+ *   back after a link, print, open in a tab of its own), the contents as a
+ *   column on wide pages, links from the first mention of a glossary term in
+ *   each part, the name of an empty a.hb-ref and a mark on links to missing
+ *   places. The place the help or a link led to lights up. ?embed=1 or the
+ *   help panel make it hb-embed. Screenshots figure.hb-shot open large.
+ *   Also inside an app frame (.hb-header, .hb-nav): the head sticks below the
+ *   header (body.hb-docframed).
+ *   Texts: HabitronUI.text.doc = { search, toc, back, none, path, print, tab }.
+ *   For tests: HabitronUI.docMissing(topics) -> topics without an anchor.
  * - Tables of fields turn into a list on phones; each cell gets its column
  *   name (data-label) from the table head: HabitronUI.labelTables(root).
  * - Nav drawer on phones: .hb-menubtn toggles, .hb-backdrop, a nav link or
@@ -83,6 +96,14 @@
  *   add its own rule: HabitronUI.pageNavBlocked = () => true|false.
  *   An iframe in .hb-content (same origin) pages too; one added later:
  *   HabitronUI.pageNavFrame(iframe).
+ * - Double click opens a row: <table data-hb-open="#edit-button"> with
+ *   clickable rows (tr.hb-clickable, a click selects the row). A double click
+ *   on a row presses that button (PC; e.g. "Ändern"). A button in every row
+ *   instead: <table data-hb-open=".hb-open"> and in each row a button or link
+ *   with that class; the row's own one is pressed. With the focus in the
+ *   list (a row or its radio): arrow up / down, Home / End pick a row, Enter
+ *   presses the button. Rows without a control get one tab stop; a table
+ *   built later: HabitronUI.listKeys(table).
  * - Show / hide a password: <button type="button" class="hb-btn hb-reveal">
  *   right after the field (or aria-controls="<id>"). The script toggles the
  *   field between password and text and sets aria-pressed and the label;
@@ -95,6 +116,10 @@
  *   the previous choice. The button is enabled only while a real entry is
  *   chosen. The app reads select.selectedOptions[0].hasAttribute("data-hb-file")
  *   to send the file instead of a bundled entry.
+ *   Without a list: <input type="text"> instead of the select. The field
+ *   cannot be typed in, shows "Datei wählen" or the chosen file name, and
+ *   opens the file dialog on click; the button is enabled once a file is
+ *   chosen (input[type=file].files holds it, as for any upload form).
  */
 (function () {
   "use strict";
@@ -322,7 +347,29 @@
     const bar = document.querySelector(ui.bar || ".hb-actionbar");
     const off = !bar || getComputedStyle(bar).display === "none";
     if (document.body && document.body.classList.contains("hb-nobar") !== off) document.body.classList.toggle("hb-nobar", off);
+    if (!off) fitBar(bar);
   }
+  // Phones: a long label (Konfigurationsdatei) in a third of the bar gets a
+  // smaller font instead of being cut. Text width scales with the font size,
+  // so the size that fits follows from one measurement (no loop with the
+  // observer: the same layout always gives the same value).
+  function fitBar(bar) {
+    const small = phone.matches;   // wider screens size each button to its label
+    bar.querySelectorAll(".hb-btn").forEach((b) => {
+      if (!small || !b.offsetWidth) { if (b.style.fontSize) b.style.fontSize = ""; return; }
+      const cs = getComputedStyle(b);
+      const fs = parseFloat(cs.fontSize);
+      if (!b.style.fontSize) b.dataset.hbFs = String(fs);
+      const full = parseFloat(b.dataset.hbFs) || fs;
+      const r = document.createRange();
+      r.selectNodeContents(b);
+      const text = r.getBoundingClientRect().width * full / fs;   // label width at full size
+      const room = b.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      const want = text > room + 0.5 ? Math.max(10, Math.floor(full * room / text * 2) / 2) + "px" : "";
+      if (b.style.fontSize !== want) b.style.fontSize = want;
+    });
+  }
+
   ui.syncBar = syncBar;
   window.addEventListener("resize", syncBar);
   // also for parts a page script adds later (pages built in the browser)
@@ -441,7 +488,7 @@
     // beside the open panel: close it now, before any handler of the page can
     // stop the click; focus stays where the user clicked. The "?" toggles itself.
     const t = e.target;
-    if (downWithPanel && t instanceof Element && !t.closest(".hb-helppanel, .hb-helpbtn")) ui.closeHelp(true);
+    if (downWithPanel && t instanceof Element && !t.closest(".hb-helppanel, .hb-helpbtn, .hb-lightbox")) ui.closeHelp(true);
   }, true);
 
   // A click into an iframe of the page never reaches this document.
@@ -685,16 +732,133 @@
     pnLanded();
   }
 
+  // ---- double click / keyboard: open a row ----
+  // <table data-hb-open="SELECTOR">. Two kinds:
+  // - one button for the list (e.g. "#edit-button"): rows are tr.hb-clickable,
+  //   their own click selects them; open presses that button.
+  // - a button in every row (e.g. ".hb-open"): the selector matches inside the
+  //   row; open presses the row's own button, no selection.
+  // Double click on a row (not on its controls) opens it. With the focus in
+  // the list: arrow up / down, Home / End move to a row (one-button lists
+  // also select it), Enter opens it. Focus elsewhere: no list action.
+  function openSel(table) { return table.getAttribute("data-hb-open"); }
+  function openPerRow(table) {
+    const r = table.querySelector("tbody tr");
+    try { return !!(r && r.querySelector(openSel(table))); } catch (_) { return false; }
+  }
+  function openTarget(table, row) {
+    const sel = openSel(table);
+    const btn = (row && row.querySelector(sel)) || (openPerRow(table) ? null : document.querySelector(sel));
+    return btn && !btn.disabled && btn.getAttribute("aria-disabled") !== "true" ? btn : null;
+  }
+  function listRows(table) {
+    const per = openPerRow(table), sel = openSel(table);
+    const rows = per ? [...table.tBodies].flatMap((b) => [...b.rows]).filter((r) => r.querySelector(sel))
+      : [...table.querySelectorAll("tbody tr.hb-clickable")];
+    return rows.filter((r) => r.offsetParent !== null);
+  }
+  function listRowOf(table, el) {
+    const tr = el && el.closest && el.closest("tr");
+    return tr && listRows(table).includes(tr) ? tr : null;
+  }
+  function listCurrent(table, from) {
+    const own = listRowOf(table, from);
+    if (own || openPerRow(table)) return own;
+    return listRows(table).find((r) => r.classList.contains("selected") || r.getAttribute("aria-selected") === "true"
+      || (r.querySelector("input[type=radio]") || {}).checked) || null;
+  }
+  function listFocus(row) {
+    const ctl = row.querySelector("input[type=radio], input[type=checkbox]");
+    if (ctl && !openPerRow(row.closest("table"))) { ctl.focus({ preventScroll: true }); }
+    else {
+      row.closest("table").querySelectorAll("tbody tr[tabindex='0']").forEach((r) => r.setAttribute("tabindex", "-1"));
+      row.setAttribute("tabindex", "0");
+      row.focus({ preventScroll: true });
+    }
+    row.scrollIntoView({ block: "nearest" });
+  }
+  function listKeys(table) {
+    // rows without their own radio become focusable (one tab stop)
+    const rows = listRows(table);
+    if (!rows.length) return;
+    if (!openPerRow(table) && rows[0].querySelector("input[type=radio], input[type=checkbox]")) return;
+    const cur = listCurrent(table) || rows[0];
+    rows.forEach((r) => r.setAttribute("tabindex", r === cur ? "0" : "-1"));
+  }
+  ui.listKeys = listKeys;
+  const CONTROLS = "a, button, input, select, textarea, label, [contenteditable]";
+  document.addEventListener("mousedown", (e) => {
+    // no word selection from the double click
+    if (e.detail < 2 || !e.target.closest) return;
+    const table = e.target.closest("table[data-hb-open]");
+    if (table && !e.target.closest(CONTROLS) && listRowOf(table, e.target)) e.preventDefault();
+  });
+  document.addEventListener("dblclick", (e) => {
+    const table = e.target.closest && e.target.closest("table[data-hb-open]");
+    if (!table || e.target.closest(CONTROLS)) return;
+    const row = listRowOf(table, e.target);
+    const btn = row && openTarget(table, row);
+    if (btn) { e.preventDefault(); btn.click(); }
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+    const t = e.target;
+    const table = t && t.closest && t.closest("table[data-hb-open]");
+    if (!table) return;
+    if (t.matches("input:not([type=radio], [type=checkbox]), select, textarea, button, a, [contenteditable]")) return;
+    const rows = listRows(table);
+    if (!rows.length) return;
+    const cur = listCurrent(table, t);
+    let next = null;
+    if (e.key === "ArrowDown") next = cur ? rows[Math.min(rows.indexOf(cur) + 1, rows.length - 1)] : rows[0];
+    else if (e.key === "ArrowUp") next = cur ? rows[Math.max(rows.indexOf(cur) - 1, 0)] : rows[0];
+    else if (e.key === "Home") next = rows[0];
+    else if (e.key === "End") next = rows[rows.length - 1];
+    else if (e.key === "Enter") {
+      const btn = cur && openTarget(table, cur);
+      if (btn) { e.preventDefault(); btn.click(); }
+      return;
+    } else return;
+    e.preventDefault();
+    if (next && next !== cur && !openPerRow(table)) next.click();
+    if (next) listFocus(next);
+  });
+
   // ---- choice with own file ----
   function filePickSync(box) {
     const sel = box.querySelector("select"), btn = box.querySelector(".hb-btn");
-    const o = sel && sel.selectedOptions[0];
-    if (btn) btn.disabled = !o || o.value === "" || o.hasAttribute("data-hb-own");
+    const file = box.querySelector("input[type=file]");
+    if (!btn) return;
+    if (!sel) { btn.disabled = !(file && file.files && file.files.length); return; }
+    const o = sel.selectedOptions[0];
+    btn.disabled = !o || o.value === "" || o.hasAttribute("data-hb-own");
+  }
+  // Without a list: a field that cannot be typed in shows the chosen file
+  // name (or "Datei wählen"); a click, Enter or Space opens the file dialog.
+  function filePickField(box, field, file) {
+    field.readOnly = true;
+    if (!field.placeholder) field.placeholder = ((ui.text || {}).filePick) || "Datei wählen";
+    const open = () => file.click();
+    field.addEventListener("click", open);
+    field.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); }
+    });
+    file.addEventListener("change", () => {
+      const f = file.files && file.files[0];
+      if (!f) return;               // cancelled: the old choice stays
+      field.value = f.name;
+      field.title = f.name;
+      filePickSync(box);
+      field.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    filePickSync(box);
   }
   function filePickInit(box) {
     if (box.__hbFilePick) return;
     box.__hbFilePick = true;
     const sel = box.querySelector("select"), file = box.querySelector("input[type=file]");
+    const field = !sel && box.querySelector("input:not([type=file])");
+    if (field && file) { filePickField(box, field, file); return; }
     if (!sel || !file) return;
     let prev = sel.value;
     sel.addEventListener("change", () => {
@@ -747,6 +911,539 @@
   }
   ui.reveal = reveal;
 
+
+  // ---- documentation page (body.hb-doc) ----
+  // Head with path, search and contents; term links to the glossary; links
+  // to missing anchors marked; the place a link led to lights up.
+  const fold = (s) => s.toLowerCase()   // one char stays one char: positions keep
+    .replace(/[äàáâ]/g, "a").replace(/[öòóô]/g, "o").replace(/[üùúû]/g, "u")
+    .replace(/[éèê]/g, "e").replace(/ß/g, "s");
+  const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const tidy = (s) => (s || "").replace(/\s+/g, " ").trim();
+  function make(tag, cls) { const n = document.createElement(tag); if (cls) n.className = cls; return n; }
+
+  // text with every hit of the words marked
+  function marked(raw, words) {
+    const low = fold(raw);
+    const on = new Array(raw.length).fill(false);
+    for (const w of words) {
+      for (let i = low.indexOf(w); i >= 0 && w; i = low.indexOf(w, i + w.length)) on.fill(true, i, i + w.length);
+    }
+    let out = "", open = false;
+    for (let i = 0; i < raw.length; i++) {
+      if (on[i] !== open) { out += on[i] ? "<mark>" : "</mark>"; open = on[i]; }
+      out += esc(raw[i]);
+    }
+    return out + (open ? "</mark>" : "");
+  }
+
+  ui.showImage = function (src, alt) {
+    const box = make("div", "hb-lightbox");
+    box.setAttribute("role", "dialog");
+    box.setAttribute("aria-label", alt || "");
+    box.tabIndex = -1;
+    const img = make("img");
+    img.src = src;
+    img.alt = alt || "";
+    box.append(img);
+    const before = document.activeElement;
+    const close = () => {
+      box.remove();
+      document.removeEventListener("keydown", key, true);
+      if (before && before.focus) before.focus();
+    };
+    const key = (e) => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); } };
+    box.addEventListener("click", close);
+    document.addEventListener("keydown", key, true);
+    document.body.append(box);
+    box.focus();
+  };
+
+  // which topics of a list have no anchor in this document (for the app's tests)
+  ui.docMissing = (topics) => (topics || []).filter((t) => !document.getElementById(t));
+
+  function docInit() {
+    const body = document.body;
+    const main = body.classList.contains("hb-doc") && document.querySelector(".hb-content");
+    if (!main) return;
+    if (/[?&]embed=1(&|$)/.test(location.search) || helpHost()) body.classList.add("hb-embed");
+    const t = Object.assign({ search: "Suchen", toc: "Inhalt", back: "Zurück", none: "Nichts gefunden.", path: "Pfad", print: "Drucken", tab: "In eigenem Tab öffnen" }, (ui.text || {}).doc);
+    const h1 = main.querySelector("h1");
+    const book = tidy(h1 ? h1.textContent : document.title);
+
+    // chapters and their parts, in order
+    const sections = [...main.querySelectorAll("section[id]")].filter((s) => s.querySelector(":scope > h2"));
+    const marks = [];   // { el, sec, sub, title }
+    for (const sec of sections) {
+      const title = tidy(sec.querySelector(":scope > h2").textContent);
+      marks.push({ el: sec, sec: { id: sec.id, title }, sub: null });
+      sec.querySelectorAll(":scope > h3[id]").forEach((h) => marks.push({ el: h, sec: { id: sec.id, title }, sub: { id: h.id, title: tidy(h.textContent) } }));
+    }
+    const markOf = (node) => {
+      let found = null;
+      for (const m of marks) {
+        if (m.el === node || m.el.contains(node) || (m.el.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING)) found = m;
+        else break;
+      }
+      return found;
+    };
+
+    // head
+    const head = make("div", "hb-dochead");
+    const crumbs = make("nav", "hb-crumbs");
+    crumbs.setAttribute("aria-label", t.path);
+    const row = make("div", "hb-dochead-row");
+    const back = make("button", "hb-btn hb-icon hb-docback");
+    back.type = "button";
+    back.title = t.back;
+    back.setAttribute("aria-label", t.back);
+    back.hidden = true;
+    back.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+    const find = make("div", "hb-docsearch");
+    find.setAttribute("role", "search");
+    const input = make("input");
+    input.type = "search";
+    input.placeholder = t.search;
+    input.setAttribute("aria-label", t.search);
+    input.autocomplete = "off";
+    input.spellcheck = false;
+    find.append(input);
+    const tocBtn = make("button", "hb-btn hb-doctocbtn");
+    tocBtn.type = "button";
+    tocBtn.title = t.toc;
+    tocBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span></span>';
+    tocBtn.lastChild.textContent = t.toc;
+    tocBtn.setAttribute("aria-expanded", "false");
+    // print the whole document; open it as a page of its own (from the help panel)
+    const printBtn = make("button", "hb-btn hb-icon hb-docprint");
+    printBtn.type = "button";
+    printBtn.title = t.print;
+    printBtn.setAttribute("aria-label", t.print);
+    printBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6M7 18H4v-7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7h-3"/><path d="M7 14h10v7H7z"/></svg>';
+    printBtn.addEventListener("click", () => window.print());
+    const tabLink = make("a", "hb-btn hb-icon hb-doctab");
+    tabLink.target = "_blank";
+    tabLink.rel = "noopener";
+    tabLink.title = t.tab;
+    tabLink.setAttribute("aria-label", t.tab);
+    tabLink.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
+    const pageUrl = (id) => {
+      const u = new URL(location.href);
+      u.searchParams.delete("embed");
+      u.hash = id ? "#" + id : "";
+      return u.href;
+    };
+    tabLink.href = pageUrl("");
+    tabLink.hidden = !body.classList.contains("hb-embed");
+    row.append(back, find, tocBtn, printBtn, tabLink);
+    const results = make("div", "hb-docresults");
+    results.hidden = true;
+    head.append(crumbs, row, results);
+
+    // contents
+    const toc = make("nav", "hb-toc");
+    toc.setAttribute("aria-label", t.toc);
+    const list = make("ul");
+    const tocLinks = new Map();   // id -> a
+    for (const sec of sections) {
+      const li = make("li");
+      const a = make("a", "hb-toc-1");
+      a.href = "#" + sec.id;
+      a.textContent = tidy(sec.querySelector(":scope > h2").textContent);
+      li.append(a);
+      tocLinks.set(sec.id, a);
+      const subs = sec.querySelectorAll(":scope > h3[id]");
+      if (subs.length) {
+        const ul = make("ul");
+        subs.forEach((h) => {
+          const sl = make("li");
+          const sa = make("a", "hb-toc-2");
+          sa.href = "#" + h.id;
+          sa.textContent = tidy(h.textContent);
+          tocLinks.set(h.id, sa);
+          sl.append(sa);
+          ul.append(sl);
+        });
+        li.append(ul);
+      }
+      list.append(li);
+    }
+    toc.append(list);
+    // head and contents column take the place of the main area: on a page of
+    // its own and inside the frame of an app (header, menu, action bar)
+    const page = make("div", "hb-docpage");
+    const wrap = make("div", "hb-docbody");
+    main.before(page);
+    wrap.append(toc, main);
+    page.append(head, wrap);
+    if (!body.classList.contains("hb-embed") && document.querySelector(".hb-header")) body.classList.add("hb-docframed");
+
+    const setHeadH = () => document.documentElement.style.setProperty("--hb-dochead-h", head.offsetHeight + "px");
+    setHeadH();
+    if (window.ResizeObserver) new ResizeObserver(setHeadH).observe(head);
+
+    // path and the marked entry of the contents follow the reading position
+    let shown = undefined;
+    let pinned = null;   // the place a link led to, while the page cannot scroll it to the top
+    function current() {
+      const line = head.getBoundingClientRect().bottom + 24;
+      let cur = null;
+      for (const m of marks) { if (m.el.getBoundingClientRect().top <= line) cur = m; else break; }
+      const end = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+      if (pinned && (end || cur === null || marks.indexOf(pinned) > marks.indexOf(cur))) cur = pinned;
+      return cur;
+    }
+    function crumb(href, text) {
+      const a = make("a");
+      a.href = href;
+      a.textContent = text;
+      a.title = text;
+      return a;
+    }
+    function update() {
+      const cur = current();
+      if (cur === shown) return;
+      shown = cur;
+      const parts = [crumb("#", book)];
+      if (cur) parts.push(crumb("#" + cur.sec.id, cur.sec.title));
+      if (cur && cur.sub) parts.push(crumb("#" + cur.sub.id, cur.sub.title));
+      crumbs.replaceChildren();
+      parts.forEach((p, i) => {
+        if (i) { const s = make("span", "hb-sep"); s.textContent = "›"; s.setAttribute("aria-hidden", "true"); crumbs.append(s); }
+        crumbs.append(p);
+      });
+      crumbs.lastChild.setAttribute("aria-current", "location");
+      tabLink.href = pageUrl(cur ? (cur.sub || cur.sec).id : "");
+      toc.querySelectorAll("a.active").forEach((a) => a.classList.remove("active"));
+      toc.querySelectorAll("li.hb-open").forEach((li) => li.classList.remove("hb-open"));
+      if (!cur) return;
+      const a = tocLinks.get(cur.sub ? cur.sub.id : cur.sec.id);
+      const chap = tocLinks.get(cur.sec.id);
+      if (chap) chap.parentElement.classList.add("hb-open");
+      if (a) {
+        a.classList.add("active");
+        // keep it in sight in the contents column, without moving the page
+        if (toc.scrollHeight > toc.clientHeight) {
+          const top = a.offsetTop - toc.offsetTop;
+          if (top < toc.scrollTop || top > toc.scrollTop + toc.clientHeight - 40) toc.scrollTop = top - toc.clientHeight / 3;
+        }
+      }
+    }
+    let frame = 0;
+    window.addEventListener("scroll", () => { if (!frame) frame = requestAnimationFrame(() => { frame = 0; update(); }); }, { passive: true });
+    window.addEventListener("resize", update);
+    const unpin = () => { if (pinned) { pinned = null; update(); } };
+    ["wheel", "touchmove"].forEach((ev) => window.addEventListener(ev, unpin, { passive: true }));
+    window.addEventListener("keydown", (e) => { if (/^(Arrow|Page|Home|End| )/.test(e.key) && e.target === body) unpin(); });
+
+    // arriving at a place: path, contents, short light
+    function flash(el) {
+      const spot = el.matches("section") ? el.querySelector(":scope > h2") || el : el;
+      spot.classList.remove("hb-flash");
+      void spot.offsetWidth;
+      spot.classList.add("hb-flash");
+      setTimeout(() => spot.classList.remove("hb-flash"), 2600);
+    }
+    function arrive(id, light) {
+      const el = id && document.getElementById(id);
+      if (!el || !main.contains(el)) { pinned = null; shown = undefined; update(); return; }
+      pinned = markOf(el);
+      shown = undefined;
+      update();
+      if (light) flash(el);
+    }
+    const hashId = () => { try { return decodeURIComponent(location.hash.slice(1)); } catch (_) { return location.hash.slice(1); } };
+    window.addEventListener("hashchange", () => arrive(hashId(), true));
+
+    // back to where the reader was before a link
+    const stack = [];
+    back.addEventListener("click", () => {
+      if (!stack.length) return;
+      pinned = null;
+      window.scrollTo(0, stack.pop());
+      back.hidden = !stack.length;
+      update();
+    });
+    function closeToc() {
+      body.classList.remove("hb-toc-open");
+      tocBtn.setAttribute("aria-expanded", "false");
+    }
+    tocBtn.addEventListener("click", () => {
+      const open = !body.classList.contains("hb-toc-open");
+      body.classList.toggle("hb-toc-open", open);
+      tocBtn.setAttribute("aria-expanded", String(open));
+      if (open) { const a = toc.querySelector("a.active") || toc.querySelector("a"); if (a) a.focus({ preventScroll: true }); if (a) a.scrollIntoView({ block: "center" }); }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && body.classList.contains("hb-toc-open")) { e.preventDefault(); e.stopPropagation(); closeToc(); tocBtn.focus(); }
+    }, true);
+
+    // every link to a place in this page
+    document.addEventListener("click", (e) => {
+      const a = e.target instanceof Element && e.target.closest('a[href^="#"]');
+      if (!a || a.target || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      const id = (() => { try { return decodeURIComponent(a.hash.slice(1)); } catch (_) { return a.hash.slice(1); } })();
+      const el = id ? document.getElementById(id) : null;
+      if (id && !el) return;
+      e.preventDefault();
+      closeToc();
+      hideResults();
+      if (!a.closest(".hb-crumbs, .hb-toc")) { stack.push(window.scrollY); back.hidden = false; }
+      if (!el) { pinned = null; window.scrollTo(0, 0); history.replaceState(null, "", location.pathname + location.search); update(); return; }
+      if ("#" + id !== location.hash) history.replaceState(null, "", "#" + encodeURIComponent(id));
+      el.scrollIntoView();
+      arrive(id, true);
+    });
+    window.addEventListener("popstate", () => { const id = hashId(); const el = id && document.getElementById(id); if (el) { el.scrollIntoView(); arrive(id, false); } });
+
+    // screenshots open large; inside the help panel over the whole window
+    main.addEventListener("click", (e) => {
+      const img = e.target instanceof Element && e.target.closest("figure.hb-shot img");
+      if (!img) return;
+      const host = helpHost();
+      (host && host.showImage ? host.showImage : ui.showImage)(img.currentSrc || img.src, img.alt);
+    });
+
+    // ---- search ----
+    let index = null;
+    function buildIndex() {
+      index = [];
+      for (const sec of sections) {
+        const h2 = sec.querySelector(":scope > h2");
+        const chap = tidy(h2.textContent);
+        let cur = { id: sec.id, title: chap, path: book, parts: [] };
+        index.push(cur);
+        for (const ch of sec.children) {
+          if (ch === h2) continue;
+          if (ch.matches("h3[id]")) { cur = { id: ch.id, title: tidy(ch.textContent), path: chap, parts: [] }; index.push(cur); continue; }
+          if (ch.matches("dl.hb-glossary")) {
+            ch.querySelectorAll(":scope > dt[id]").forEach((dt) => {
+              const dd = dt.nextElementSibling;
+              index.push({ id: dt.id, title: tidy(dt.textContent), path: chap, parts: [(dt.dataset.terms || "") + " " + (dd ? dd.innerText || dd.textContent : "")] });
+            });
+            continue;
+          }
+          cur.parts.push(ch.innerText || ch.textContent);   // innerText: blocks stay apart
+        }
+      }
+      for (const b of index) {
+        b.text = tidy(b.parts.join(" "));
+        b.low = fold(b.text);
+        b.lowTitle = fold(b.title);
+      }
+    }
+    let words = [];
+    let active = -1;
+    function hideResults() { results.hidden = true; active = -1; }
+    function search() {
+      const q = tidy(input.value);
+      clearHits();
+      if (q.length < 2) { hideResults(); return; }
+      if (!index) buildIndex();
+      words = fold(q).split(" ").filter(Boolean);
+      const whole = fold(q);
+      const hits = [];
+      for (const b of index) {
+        if (!words.every((w) => b.lowTitle.includes(w) || b.low.includes(w))) continue;
+        let score = b.lowTitle.includes(whole) ? 20 : 0;
+        if (b.lowTitle.startsWith(whole)) score += 5;
+        for (const w of words) {
+          if (b.lowTitle.includes(w)) score += 6;
+          score += Math.min(5, b.low.split(w).length - 1);
+        }
+        hits.push({ b, score });
+      }
+      hits.sort((x, y) => y.score - x.score);
+      results.replaceChildren();
+      if (!hits.length) {
+        const p = make("p");
+        p.textContent = t.none;
+        results.append(p);
+      }
+      for (const { b } of hits.slice(0, 40)) {
+        const a = make("a");
+        a.href = "#" + b.id;
+        a.dataset.hbHit = "";
+        let at = -1;
+        for (const w of words) { at = b.low.indexOf(w); if (at >= 0) break; }
+        let snip = "";
+        if (at >= 0) {
+          const from = Math.max(0, b.text.lastIndexOf(" ", Math.max(0, at - 40)) + 1);
+          const to = Math.min(b.text.length, at + 110);
+          snip = (from > 0 ? "… " : "") + b.text.slice(from, to) + (to < b.text.length ? " …" : "");
+        }
+        a.innerHTML = "<small>" + esc(b.path) + "</small><b>" + marked(b.title, words) + "</b>" + (snip ? "<span>" + marked(snip, words) + "</span>" : "");
+        results.append(a);
+      }
+      results.hidden = false;
+      results.scrollTop = 0;
+      active = -1;
+    }
+    let typing = 0;
+    input.addEventListener("input", () => { clearTimeout(typing); typing = setTimeout(search, 120); });
+    input.addEventListener("focus", () => { if (tidy(input.value).length >= 2 && results.hidden) search(); });
+    function move(step) {
+      const items = [...results.querySelectorAll("a")];
+      if (!items.length) return;
+      active = Math.max(-1, Math.min(items.length - 1, active + step));
+      if (active < 0) input.focus(); else items[active].focus();
+    }
+    head.addEventListener("keydown", (e) => {
+      if (!e.target.closest(".hb-docsearch, .hb-docresults")) return;
+      if (e.key === "ArrowDown") { e.preventDefault(); move(1); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); move(-1); }
+      else if (e.key === "Enter" && e.target === input) {
+        e.preventDefault();
+        clearTimeout(typing);
+        search();
+        const first = results.querySelector("a");
+        if (first) first.click();
+      } else if (e.key === "Escape" && (!results.hidden || input.value)) {
+        // first Escape empties the search; the next one closes the help
+        e.preventDefault();
+        e.stopPropagation();
+        if (!results.hidden) hideResults(); else { input.value = ""; clearHits(); }
+        input.focus();
+      }
+    });
+    results.addEventListener("click", (e) => {
+      const a = e.target instanceof Element && e.target.closest("a[data-hb-hit]");
+      if (!a) return;
+      const id = a.hash.slice(1);
+      setTimeout(() => showHits(id), 0);
+    });
+    document.addEventListener("pointerdown", (e) => {
+      if (!results.hidden && e.target instanceof Element && !e.target.closest(".hb-docsearch, .hb-docresults")) hideResults();
+    });
+
+    // the words searched for, marked in the part the reader went to
+    function clearHits() {
+      main.querySelectorAll("mark.hb-hit").forEach((m) => m.replaceWith(...m.childNodes));
+      main.normalize();
+    }
+    function showHits(id) {
+      clearHits();
+      const start = document.getElementById(id);
+      if (!start || !words.length) return;
+      const nodes = [];
+      if (start.matches("section")) nodes.push(...[...start.children].slice(0, [...start.children].findIndex((c) => c.matches("h3[id]")) >>> 0));
+      else if (start.matches("dt")) nodes.push(start, start.nextElementSibling);
+      else {
+        nodes.push(start);
+        for (let n = start.nextElementSibling; n && !n.matches("h2, h3"); n = n.nextElementSibling) nodes.push(n);
+      }
+      for (const root of nodes.filter(Boolean)) {
+        const texts = [];
+        const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        while (walk.nextNode()) texts.push(walk.currentNode);
+        for (const node of texts) {
+          const html = marked(node.nodeValue, words);
+          if (!html.includes("<mark>")) continue;
+          const tmp = make("span");
+          tmp.innerHTML = html.replace(/<mark>/g, '<mark class="hb-hit">');
+          node.replaceWith(...tmp.childNodes);
+        }
+      }
+    }
+
+    // ---- glossary: the first mention of a term in each part links to it ----
+    const entries = main.querySelectorAll("dl.hb-glossary > dt[id]");
+    const byName = new Map();
+    entries.forEach((dt) => {
+      const dd = dt.nextElementSibling;
+      let def = dd ? tidy(dd.textContent) : "";
+      if (def.length > 180) def = def.slice(0, 177).replace(/\s\S*$/, "") + " …";
+      const names = [tidy(dt.textContent), ...(dt.dataset.terms || "").split(",").map(tidy)].filter(Boolean);
+      names.forEach((n) => { if (!byName.has(n)) byName.set(n, { id: dt.id, def }); });
+    });
+    let termRe = null;
+    if (byName.size) {
+      const alts = [...byName.keys()].sort((a, b) => b.length - a.length).map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+      try { termRe = new RegExp("(?<![\\p{L}\\p{N}_-])(" + alts + ")(?![\\p{L}\\p{N}_])", "gu"); } catch (_) { termRe = null; }
+    }
+    if (termRe) {
+      const skip = "a, h1, h2, code, kbd, pre, button, input, select, textarea, svg, mark, .hb-ui, .hb-where, .hb-noterm";
+      const found = [];   // [text node, seen set]
+      for (const sec of sections) {
+        let seen = new Set();
+        const walk = document.createTreeWalker(sec, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
+          acceptNode(n) {
+            if (n.nodeType === 1) {
+              if (n.matches("h3, h4, dt")) { seen = new Set(); return NodeFilter.FILTER_REJECT; }   // a new part
+              return n.matches(skip) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP;
+            }
+            termRe.lastIndex = 0;
+            return termRe.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+          },
+        });
+        while (walk.nextNode()) found.push([walk.currentNode, seen]);
+      }
+      for (const [node, seen] of found) {
+        const dd = node.parentElement.closest("dl.hb-glossary > dd");
+        const self = dd && dd.previousElementSibling ? dd.previousElementSibling.id : "";
+        const s = node.nodeValue;
+        const frag = document.createDocumentFragment();
+        let last = 0;
+        let m;
+        termRe.lastIndex = 0;
+        while ((m = termRe.exec(s))) {
+          const info = byName.get(m[1]);
+          if (!info || seen.has(info.id) || info.id === self) continue;
+          seen.add(info.id);
+          frag.append(s.slice(last, m.index));
+          const a = make("a", "hb-term");
+          a.href = "#" + info.id;
+          a.title = info.def;
+          a.textContent = m[1];
+          frag.append(a);
+          last = m.index + m[1].length;
+        }
+        if (last) { frag.append(s.slice(last)); node.replaceWith(frag); }
+      }
+    }
+
+    // ---- links: empty a.hb-ref gets the name of its target; missing targets show ----
+    main.querySelectorAll('a[href^="#"]').forEach((a) => {
+      const id = a.getAttribute("href").slice(1);
+      if (!id) return;
+      const el = document.getElementById(id);
+      if (!el) {
+        a.classList.add("hb-broken");
+        console.warn("Habitron UI doc: link to a missing place #" + id);
+        return;
+      }
+      if (a.classList.contains("hb-ref") && !tidy(a.textContent)) {
+        let name = "";
+        if (el.matches("section")) name = tidy((el.querySelector(":scope > h2") || el).textContent);
+        else if (el.matches("h2, h3, h4, dt")) name = tidy(el.textContent);
+        else { const m = markOf(el); name = m ? (m.sub || m.sec).title : tidy(el.textContent).slice(0, 60); }
+        a.textContent = name;
+      }
+    });
+
+    // start: at the topic the app asked for
+    const go = () => {
+      const id = hashId();
+      const el = id && document.getElementById(id);
+      if (el) el.scrollIntoView();
+      arrive(id, !!el);
+    };
+    go();
+    // pictures above the topic change the layout while they load
+    if (document.readyState !== "complete") {
+      let moved = false;
+      const mark = () => { moved = true; };
+      ["wheel", "touchmove", "keydown"].forEach((ev) => window.addEventListener(ev, mark, { once: true, passive: true }));
+      window.addEventListener("load", () => {
+        if (moved) return;
+        const el = hashId() && document.getElementById(hashId());
+        if (el) el.scrollIntoView();
+        shown = undefined;
+        update();
+      });
+    }
+  }
+
   function init() {
     syncSave();
     syncBar();
@@ -758,8 +1455,10 @@
     document.querySelectorAll("iframe").forEach(hookFrame);   // loaded before this script
     ui.labelTables();
     document.querySelectorAll(".hb-filepick").forEach(filePickInit);
+    document.querySelectorAll("table[data-hb-open]").forEach(listKeys);
     document.querySelectorAll(".hb-reveal").forEach((b) => { if (!b.type) b.type = "button"; reveal(b, b.getAttribute("aria-pressed") === "true"); });
     pageNavInit();
+    docInit();
   }
 
   // Phone list of a table of fields: each cell names its column. Taken from
