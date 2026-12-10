@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.9
+
+- Kopf: Leitungen im Banner bleiben in jeder Fensterbreite; am Telefon mit Haus und Wellen, Leitungen blass hinter dem Namen.
+
 ## 0.8.8
 
 - Einstellungen: Neue Karte „Als unproblematisch markiert“ listet alle Markierungen; ohne Haken zählt der Eintrag wieder.
