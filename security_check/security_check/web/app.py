@@ -406,17 +406,20 @@ async def settings_page(request: web.Request) -> web.Response:
     sc = request.app[APP]
     login = await asyncio.to_thread(sc["router_login"].load)
     test, sc["router_test"] = sc["router_test"], None  # shown once
+    settings = sc["settings"].load()
     return _page(
         request,
         "settings.html.j2",
         nav="settings",
-        settings=sc["settings"].load(),
+        settings=settings,
+        answered=sum(1 for key in QUESTION_KEYS if settings["answers"][key] != "unknown"),
         options=sc["read_options"](),
         router_login=login is not None,
         router_user=login[0] if login else "",
         router_test=test,
         watch=sc["watch"].settings(),
         notify_from=watch.NOTIFY_FROM,
+        marks=_marks(sc),
     )
 
 
@@ -438,6 +441,42 @@ async def settings_save(request: web.Request) -> web.Response:
     raise web.HTTPSeeOther("./settings?msg=settings_saved")
 
 
+def _marks(sc: dict[str, Any]) -> list[dict[str, Any]]:
+    """Entries marked as harmless, one row per entry of a finding (an entry may span several ports)."""
+    texts: Texts = sc["texts"]
+    rows: dict[tuple[str, str], dict[str, Any]] = {}
+    for item in sc["accepted"].entries():
+        head = item["id"].split(":", 1)[0]  # check.variant
+        label = str(item.get("label") or item["id"])
+        row = rows.setdefault((head, label), {"value": f"{head}|{label}", "label": label, "tokens": [], "since": ""})
+        row["tokens"].append(item["id"])
+        row["since"] = min(filter(None, (row["since"], str(item.get("since") or ""))), default="")
+    for (head, _), row in rows.items():
+        check_id, _, key = head.partition(".")
+        title = texts.get(f"findings.{check_id}.{key}.title")
+        row["title"] = title if isinstance(title, str) else check_id
+        row["since"] = _when(row["since"])[:10]
+    return sorted(rows.values(), key=lambda row: (row["title"], row["label"]))
+
+
+async def settings_marks(request: web.Request) -> web.Response:
+    """Keep the ticked marks, drop the others. The newest report is judged anew at once."""
+    sc = request.app[APP]
+    kept = {str(value) for value in (await request.post()).getall("mark", [])}
+    remove = {token for row in _marks(sc) if row["value"] not in kept for token in row["tokens"]}
+    if remove:
+        await asyncio.to_thread(sc["accepted"].change, {}, remove, datetime.now().astimezone())
+        latest = sc["store"].ids()[:1]
+        try:
+            facts = sc["store"].facts(latest[0]) if latest else None
+        except web.HTTPNotFound:
+            facts = None
+        if facts and set(facts.get("accepted") or []) & remove:
+            facts["accepted"] = sorted(set(facts["accepted"]) - remove)
+            await _evaluate_again(sc, latest[0], facts)
+    raise web.HTTPSeeOther("../settings?msg=marks_saved#markiert")
+
+
 async def settings_router(request: web.Request) -> web.Response:
     """Router login: stored encrypted, never shown again. action=test also tries it."""
     sc = request.app[APP]
@@ -446,17 +485,17 @@ async def settings_router(request: web.Request) -> web.Response:
     action = form.get("action")
     if action == "clear":
         await asyncio.to_thread(vault.clear)
-        raise web.HTTPSeeOther("../settings?msg=router_cleared")
+        raise web.HTTPSeeOther("../settings?msg=router_cleared#router")
     user, secret = str(form.get("user", "")).strip()[:128], str(form.get("secret", ""))[:256]
     if not secret:  # an empty field keeps the stored password
         stored = await asyncio.to_thread(vault.load)
         if stored is None:
-            raise web.HTTPSeeOther("../settings?msg=err_router_empty")
+            raise web.HTTPSeeOther("../settings?msg=err_router_empty#router")
         secret = stored[1]
     await asyncio.to_thread(vault.save, user, secret)
     del secret, form
     if action != "test":
-        raise web.HTTPSeeOther("../settings?msg=router_saved")
+        raise web.HTTPSeeOther("../settings?msg=router_saved#router")
     try:
         data = await _query_router(sc, await _router_target(sc))
         sc["router_test"] = {"ok": True, "model": data["model"], "version": data["software_version"], "count": len(data["mappings"])}
@@ -1016,6 +1055,7 @@ def create_app(
             web.get("/settings", settings_page),
             web.post("/settings", settings_save),
             web.post("/settings/router", settings_router),
+            web.post("/settings/marks", settings_marks),
             web.get("/rules", rules_page),
             web.post("/rules", rules_check),
             web.get("/help", help_page),

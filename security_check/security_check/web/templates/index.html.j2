@@ -46,6 +46,7 @@
   {% else %}
   <p>{{ t("web.no_run") }}</p>
   {% endif %}
+  {% if last %}<div class="hb-buttons hb-end"><a class="hb-btn" href="view/{{ last.id }}">{{ t("web.open_report") }}</a></div>{% endif %}
   <form method="post" action="scan" id="scan"><input type="hidden" name="csrf" value="{{ csrf }}"></form>
 </section>
 
@@ -67,7 +68,6 @@
 {% block actions %}
 {% if status.state != "running" %}
     <button type="submit" form="scan" class="hb-btn hb-primary">{{ t("web.start") }}</button>
-    {% if last %}<a class="hb-btn" href="view/{{ last.id }}">{{ t("web.open_report") }}</a>{% endif %}
 {% endif %}
 {% endblock %}
 {% block script %}

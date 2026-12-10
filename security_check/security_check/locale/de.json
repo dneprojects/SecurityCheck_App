@@ -1555,7 +1555,7 @@
     "score_title": "Security Score",
     "run_from": "Prüfung vom {created}",
     "no_run": "Noch keine Prüfung gelaufen.",
-    "about_result": "Zu diesem Ergebnis",
+    "about_result": "Anmerkungen",
     "nav_watch": "Wächter",
     "watch_lead": "Meldet, was an der Anlage neu ist: Konten, Token, Apps, offene Ports, Geräte, Portfreigaben. Der Wächter greift nicht ein.",
     "watch_off": "Der Wächter ist aus.",
@@ -1589,7 +1589,13 @@
     "watch_set_router_text": "Dauerhafte Zustimmung: Einmal je Nacht liest der Wächter die Portfreigaben, mit gespeichertem Router-Zugang auch die Geräteliste.",
     "watch_set_notify": "Benachrichtigung in Home Assistant ab Stufe",
     "watch_details": "Details",
-    "watch_details_text": "Je Meldung eine Karte. Haken „Bekannt“ setzen und speichern: Die Meldung ist erledigt."
+    "watch_details_text": "Je Meldung eine Karte. Haken „Bekannt“ setzen und speichern: Die Meldung ist erledigt.",
+    "marks_title": "Als unproblematisch markiert",
+    "marks_text": "Diese Einträge zählen nicht, auch wenn die Prüfung sie gerade nicht findet. Haken entfernen und speichern: Der Eintrag zählt wieder.",
+    "marks_entry": "Eintrag",
+    "marks_since": "Seit",
+    "marks_none": "Keine Markierungen. Gesetzt werden sie in der Anleitung eines Befunds.",
+    "marks_saved": "Gespeichert. Der neueste Bericht ist neu bewertet."
   },
   "fixes": {
     "reasons": {

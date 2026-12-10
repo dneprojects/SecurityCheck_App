@@ -6,8 +6,8 @@
 {% if offline %}<div class="hb-note">{{ t("web.dev_mode") }}</div>{% endif %}
 <form method="post" action="settings" id="settings" data-hb-guard>
   <input type="hidden" name="csrf" value="{{ csrf }}">
-  <section class="hb-card" data-help="angaben-zur-anlage">
-    <h2>{{ t("web.context") }}</h2>
+  <details class="hb-card" name="settings" id="angaben" data-help="angaben-zur-anlage">
+    <summary><span>{{ t("web.context") }}</span><span class="hb-h2-end"><span class="hb-badge">{{ answered }}/4</span></span></summary>
     <div class="hb-form hb-wide">
       {% for key in ("third_parties", "indoor_cameras", "remote_access", "shared_network") %}
       <label for="q-{{ key }}">{{ t("web.q_" ~ key) }}</label>
@@ -24,18 +24,18 @@
         {% endfor %}
       </select></div>
     </div>
-  </section>
+  </details>
 
-  <section class="hb-card" data-help="umfang">
-    <h2>{{ t("web.scope") }}</h2>
+  <details class="hb-card" name="settings" id="umfang" data-help="umfang">
+    <summary>{{ t("web.scope") }}</summary>
     <p class="hb-sub">{{ t("web.scope_base") }}</p>
     <label class="hb-option"><input type="checkbox" name="consent_lan" value="1"{{ " checked" if settings.scope.lan }}{{ " disabled" if offline }}><strong>{{ t("web.consent_lan") }}</strong><span>{{ t("web.consent_lan_text") }}</span></label>
     <label class="hb-option"><input type="checkbox" name="consent_router" value="1"{{ " checked" if settings.scope.router }}{{ " disabled" if offline }}><strong>{{ t("web.consent_router") }}</strong><span>{{ t("web.consent_router_text") }}</span></label>
     <label class="hb-option"><input type="checkbox" name="anonymize" value="1"{{ " checked" if settings.scope.anonymize }}><strong>{{ t("web.anonymize") }}</strong><span>{{ t("web.anonymize_text") }}</span></label>
-  </section>
+  </details>
 
-  <section class="hb-card" data-help="waechter-einschalten">
-    <h2>{{ t("web.nav_watch") }} <span class="hb-h2-end"><span class="hb-badge{{ " hb-ok" if watch.on }}">{{ t("web.on") if watch.on else t("web.off") }}</span></span></h2>
+  <details class="hb-card" name="settings" id="waechter" data-help="waechter-einschalten">
+    <summary><span>{{ t("web.nav_watch") }}</span><span class="hb-h2-end"><span class="hb-badge{{ " hb-ok" if watch.on }}">{{ t("web.on") if watch.on else t("web.off") }}</span></span></summary>
     <p class="hb-sub">{{ t("web.watch_set_text") }}</p>
     <label class="hb-option"><input type="checkbox" name="watch_on" value="1"{{ " checked" if watch.on }}><strong>{{ t("web.watch_set_on") }}</strong><span>{{ t("web.watch_set_on_text") }}</span></label>
     <label class="hb-option"><input type="checkbox" name="watch_lan" value="1"{{ " checked" if watch.lan }}{{ " disabled" if offline }}><strong>{{ t("web.watch_set_lan") }}</strong><span>{{ t("web.watch_set_lan_text") }}</span></label>
@@ -48,13 +48,13 @@
         {% endfor %}
       </select></div>
     </div>
-  </section>
+  </details>
 </form>
 
-<form method="post" action="settings/router" autocomplete="off" id="router" data-hb-guard>
+<form method="post" action="settings/router" autocomplete="off" id="router-form" data-hb-guard>
   <input type="hidden" name="csrf" value="{{ csrf }}">
-  <section class="hb-card" data-help="router-zugang">
-    <h2>{{ t("web.router_login") }} <span class="hb-h2-end"><span class="hb-badge{{ " hb-ok" if router_login }}">{{ (t("web.router_login_on") if router_login else t("web.router_login_off")).rstrip(".") }}</span></span></h2>
+  <details class="hb-card" name="settings" id="router" data-help="router-zugang">
+    <summary><span>{{ t("web.router_login") }}</span><span class="hb-h2-end"><span class="hb-badge{{ " hb-ok" if router_login }}">{{ (t("web.router_login_on") if router_login else t("web.router_login_off")).rstrip(".") }}</span></span></summary>
     <p class="hb-sub">{{ t("web.router_login_text") }}</p>
     {% if router_test and router_test.ok %}
     <div class="hb-note hb-ok">{{ t("web.router_test_ok", count=router_test.count) }}{% if router_test.model %}<br><span class="hb-muted">{{ router_test.model }}{% if router_test.version %}, {{ t("web.router_test_version", version=router_test.version) }}{% endif %}</span>{% endif %}</div>
@@ -70,18 +70,45 @@
     <div class="hb-buttons"><button type="submit" name="action" value="save" class="hb-btn" data-hb-save>{{ t("web.router_login_save") }}</button>
       <button type="submit" name="action" value="test" class="hb-btn">{{ t("web.router_login_test") }}</button>
       {% if router_login %}<button type="submit" name="action" value="clear" class="hb-btn hb-danger" data-hb-ask="clear-ask">{{ t("web.router_login_clear") }}</button>{% endif %}</div>
-  </section>
+  </details>
 </form>
 
-<section class="hb-card" data-help="optionen-der-app">
-  <h2>{{ t("web.app_options") }}</h2>
+<form method="post" action="settings/marks" id="marks" data-hb-guard>
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <details class="hb-card" name="settings" id="markiert" data-help="als-unproblematisch-markiert">
+    <summary><span>{{ t("web.marks_title") }}</span><span class="hb-h2-end"><span class="hb-badge">{{ marks|length }}</span></span></summary>
+    <p class="hb-sub">{{ t("web.marks_text") }}</p>
+    {% if marks %}
+    <div class="hb-tablewrap">
+    <table class="hb-table hb-roomy">
+      <thead><tr><th></th><th>{{ t("web.marks_entry") }}</th><th>{{ t("web.marks_since") }}</th></tr></thead>
+      <tbody>
+      {% for m in marks %}
+      <tr>
+        <td class="hb-pick"><input type="checkbox" name="mark" value="{{ m.value }}" id="mark-{{ loop.index }}" checked></td>
+        <td><label for="mark-{{ loop.index }}">{{ m.label }}</label><br><span class="hb-muted">{{ m.title }}</span></td>
+        <td>{{ m.since }}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    <div class="hb-buttons"><button type="submit" class="hb-btn" data-hb-save>{{ t("web.accept_save") }}</button></div>
+    {% else %}
+    <p class="hb-muted">{{ t("web.marks_none") }}</p>
+    {% endif %}
+  </details>
+</form>
+
+<details class="hb-card" name="settings" id="optionen" data-help="optionen-der-app">
+  <summary>{{ t("web.app_options") }}</summary>
   <dl class="hb-kv">
     <dt>{{ t("web.opt_rules_update") }}</dt><dd>{{ t("web.on") if options.rules_update else t("web.off") }}</dd>
     <dt>{{ t("web.opt_online_checks") }}</dt><dd>{{ t("web.on") if options.online_checks else t("web.off") }}</dd>
     <dt>{{ t("web.opt_language") }}</dt><dd>{{ lang }}</dd>
   </dl>
   <p class="hb-muted">{{ t("web.app_options_text") }}</p>
-</section>
+</details>
 {% endblock %}
 {% block actions %}
     <button type="submit" form="settings" class="hb-btn hb-primary" data-hb-save>{{ t("web.settings_save") }}</button>
@@ -94,7 +121,7 @@
     <div class="hb-modal-body">{{ t("web.router_login_clear_text") }}</div>
     <div class="hb-modal-foot">
       <button type="button" class="hb-btn" data-hb-close>{{ t("web.cancel") }}</button>
-      <button type="submit" form="router" name="action" value="clear" class="hb-btn hb-danger">{{ t("web.delete") }}</button>
+      <button type="submit" form="router-form" name="action" value="clear" class="hb-btn hb-danger">{{ t("web.delete") }}</button>
     </div>
   </div>
 </div>

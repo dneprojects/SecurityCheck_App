@@ -29,7 +29,7 @@ from fakes import (
 from security_check.collectors import collect
 from security_check.collectors.supervisor import SupervisorClient
 from security_check.i18n import Texts
-from security_check.rules import run
+from security_check.rules import entry_tokens, run
 from security_check.scan import ScanOptions, add_tr064, evaluate, run_scan
 from security_check.scoring import deduction
 from security_check.web.app import APP, Store, create_app
@@ -434,12 +434,12 @@ def test_ui_addon_run_with_router_step(config, rules, tmp_path):
             assert none.headers["Location"] == f"../view/{report_id}#router"
             assert "keine Zugangsdaten für den Router gespeichert" in await (await client.get(f"/view/{report_id}")).text()
             empty = await client.post("/settings/router", data={**token, "action": "save", "user": ROUTER_USER}, allow_redirects=False)
-            assert empty.headers["Location"] == "../settings?msg=err_router_empty"
+            assert empty.headers["Location"] == "../settings?msg=err_router_empty#router"
 
             # a wrong password: the reason appears inside the card, which opens
             saved = await client.post("/settings/router", data={**token, "action": "save", "user": ROUTER_USER, "secret": "nope"},
                                       allow_redirects=False)
-            assert saved.headers["Location"] == "../settings?msg=router_saved"
+            assert saved.headers["Location"] == "../settings?msg=router_saved#router"
             settings = await (await client.get("/settings")).text()
             assert "Zugangsdaten sind gespeichert" in settings and f'value="{ROUTER_USER}"' in settings and "nope" not in settings
             wrong = await client.post(f"/router/{report_id}", data=token, allow_redirects=False)
@@ -486,7 +486,7 @@ def test_ui_addon_run_with_router_step(config, rules, tmp_path):
             assert ROUTER_PASSWORD not in json.dumps(doc) and ROUTER_USER not in json.dumps(doc)
 
             cleared = await client.post("/settings/router", data={**token, "action": "clear"}, allow_redirects=False)
-            assert cleared.headers["Location"] == "../settings?msg=router_cleared" and not list(private.iterdir())
+            assert cleared.headers["Location"] == "../settings?msg=router_cleared#router" and not list(private.iterdir())
             assert "Keine Zugangsdaten gespeichert" in await (await client.get("/settings")).text()
 
     asyncio.run(go())
@@ -767,6 +767,50 @@ def test_marked_devices_do_not_count(config, rules):
     telnet = _lan(findings, "LAN-03", "insecure")
     assert telnet.severity == "low" and telnet.accepted == ["192.168.1.20:23 · nas (Telnet)"] and len(telnet.affected) == 1
     assert _lan(findings, "LAN-03", "mqtt").severity == "info" and "href" not in telnet.entries[0]
+
+
+def test_settings_list_all_marks_and_take_them_away(config, rules, tmp_path):
+    async def go():
+        app = create_app(config, tmp_path / "data", dev=True)
+        sc = app[APP]
+        facts = _network_facts(config, rules)
+        gone = "LAN-03.control:192.168.1.99:9999"  # a mark whose port the check no longer finds
+        facts["accepted"] = ["LAN-02.open:192.168.1.31:80", "LAN-02.open:192.168.1.33:80", "LAN-02.open:192.168.1.33:443", gone]
+        _, doc, _ = evaluate(facts, sc["rules"], sc["texts"], NOW)
+        report_id = "20261207-101500"
+        sc["store"].save(report_id, doc, facts)
+        plain = next(f for f in doc["findings"] if f["check_id"] == "LAN-02" and f["key"] == "open")
+        assert plain["severity"] == "info" and "192.168.1.99" not in json.dumps(doc)
+        labels = {entry["id"]: entry["label"] for entry in plain["entries"]}
+        add = {token: label for entry_id, label in labels.items() for token in entry_tokens(entry_id)}
+        sc["accepted"].change({**add, gone: "192.168.1.99:9999 · ebus (eBUS)"}, set(), NOW)
+        async with TestClient(TestServer(app)) as client:
+            page = await (await client.get("/settings")).text()
+            assert "Als unproblematisch markiert" in page and page.count('name="mark"') == 3 and "Keine Markierungen." not in page
+            assert '<span class="hb-badge">3</span>' in page and '<span class="hb-badge">0/4</span>' in page and page.count("<details ") == 6 and "<td>02.12.2026</td>" in page
+            assert '<label for="mark-1">192.168.1.99:9999 · ebus (eBUS)</label><br><span class="hb-muted">Steuer-Port ohne Anmeldung offen</span>' in page
+            values = re.findall(r'name="mark" value="([^"]+)"', page)
+            assert values[0] == "LAN-03.control|192.168.1.99:9999 · ebus (eBUS)" and "192.168.1.33:80/443" in values[2]
+
+            # nothing unticked: nothing changes
+            same = await client.post("/settings/marks", data={"csrf": _csrf(page), "mark": values}, allow_redirects=False)
+            assert same.status == 303 and same.headers["Location"] == "../settings?msg=marks_saved#markiert"
+            assert len(sc["accepted"].tokens()) == 4
+            assert "Der neueste Bericht ist neu bewertet." in await (await client.get("/settings?msg=marks_saved")).text()
+
+            # the unseen mark and the entry with two ports go, the report counts the device again
+            await client.post("/settings/marks", data={"csrf": _csrf(page), "mark": [values[1], "x"]}, allow_redirects=False)
+            assert sc["accepted"].tokens() == ["LAN-02.open:192.168.1.31:80"]
+            data = json.loads(await (await client.get(f"/download/{report_id}/json")).text())
+            item = next(f for f in data["findings"] if f["check_id"] == "LAN-02" and f["key"] == "open")
+            assert item["severity"] == "medium" and item["accepted"] == ["192.168.1.31:80 (Drucker)"] and len(item["affected"]) == 1
+            assert sc["store"].facts(report_id)["accepted"] == ["LAN-02.open:192.168.1.31:80"]
+
+            await client.post("/settings/marks", data={"csrf": _csrf(page)}, allow_redirects=False)
+            page = await (await client.get("/settings")).text()
+            assert sc["accepted"].tokens() == [] and "Keine Markierungen." in page and 'name="mark"' not in page
+
+    asyncio.run(go())
 
 
 def test_ui_marks_devices_as_harmless(config, rules, tmp_path):

@@ -68,8 +68,8 @@ Das Ergebnis der letzten Prüfung: Punktzahl im Schild, daneben die Teilwerte Ex
 <!-- bild: uebersicht | Übersicht mit dem Ergebnis der letzten Prüfung -->
 
 - Ein farbiges Feld mit Zahl öffnet im Bericht den ersten Befund dieser Stufe.
-- **Zu diesem Ergebnis** zeigt, was geprüft wurde.
-- **Bericht öffnen** zeigt den ganzen Bericht.
+- **Bericht öffnen** rechts unten in der Karte Security Score zeigt den ganzen Bericht.
+- **Anmerkungen** klappt auf und zeigt, was geprüft wurde.
 
 ### Prüfung starten
 
@@ -211,6 +211,8 @@ Befunde aus dem Heimnetz listen einzelne Geräte auf, etwa Weboberflächen ohne 
 
 Ein Haken gilt für Adresse und Ports, an denen er gesetzt wurde. Antwortet das Gerät woanders, zählt es wieder.
 
+Alle Markierungen stehen unter Einstellungen in der Karte [Als unproblematisch markiert](#als-unproblematisch-markiert), auch solche, die die Prüfung gerade nicht findet.
+
 ### Änderungen
 
 In der App: Menü › Änderungen
@@ -258,6 +260,8 @@ In der App: Menü › Einstellungen
 
 Alles hier gilt für jede weitere Prüfung, bis es geändert wird. **Speichern** unten sichert die Angaben und den Umfang.
 
+Die Einstellungen stehen in sechs Karten. Beim Öffnen der Seite sind alle zu. Ein Klick auf die Überschrift klappt eine Karte auf, die zuvor offene klappt zu. In der Überschrift steht der Stand, etwa 4/4 beantwortete Fragen, ob der Wächter an ist oder ob Zugangsdaten gespeichert sind.
+
 ### Angaben zur Anlage
 
 Fünf Fragen, etwa ob andere Haushalte betroffen sind, ob es Kameras in Wohnräumen gibt und ob Zugriff von unterwegs gebraucht wird. „unbekannt“ ist erlaubt und wird vorsichtig bewertet. Die Antworten bestimmen, wie schwer ein Befund wiegt.
@@ -296,6 +300,14 @@ Mit Benutzername und Kennwort der Fritz!Box liest die App alle Portfreigaben und
 Die Zugangsdaten liegen verschlüsselt auf dem Gerät und gehen nur an den Router. In Backups sind sie nicht lesbar; nach dem Einspielen eines Backups neu eintragen. **Zugangsdaten löschen** entfernt sie.
 
 Für einen vorhandenen Bericht holt die Karte **Router mit Zugangsdaten abfragen** im Bericht die Abfrage nach.
+
+### Als unproblematisch markiert
+
+<!-- bild: markiert | Karte Als unproblematisch markiert in den Einstellungen -->
+
+Die Karte listet alle Geräte, die in einer Anleitung als unproblematisch markiert wurden, siehe [Geräte als unproblematisch markieren](#geraete-als-unproblematisch-markieren). Jede Zeile nennt Gerät, Befund und Datum, auch wenn die Prüfung das Gerät gerade nicht findet. Die Überschrift zeigt die Anzahl.
+
+1. Den Haken bei einem Eintrag entfernen und **Speichern** drücken. → Der Eintrag zählt wieder. Der neueste Bericht wird sofort neu bewertet.
 
 ### Optionen der App
 

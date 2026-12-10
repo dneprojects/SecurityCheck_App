@@ -1,5 +1,5 @@
 /*!
- * Habitron UI 0.53.0 - shared look of Smart Configurator, SEA and Security Check.
+ * Habitron UI 0.53.1 - shared look of Smart Configurator, SEA and Security Check.
  * Single source: repo Habitron_UI. Apps hold a copy; never edit the copy,
  * change it here and run tools/sync.py.
  *
@@ -303,10 +303,12 @@ html:has(> body.hb) { background: var(--hb-bg); scrollbar-gutter: stable; }   /*
 .hb-btn.hb-icon { width: var(--hb-btn-h); min-width: 0; padding: 0; }
 .hb-btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; }
 .hb-buttons { display: flex; flex-wrap: wrap; gap: var(--hb-s2); align-items: center; }
+/* buttons at the right end of the card (e.g. a link to more), not centred */
+.hb-buttons.hb-end { justify-content: flex-end; }
 /* a row of two or more buttons only: all as wide as the widest, the row in
    the middle; a single button, or a row in or below form fields, keeps its place
    on the left in its own width */
-.hb-buttons:not(.hb-form + .hb-buttons, .hb-form > .hb-buttons, :has(> :not(.hb-btn, input[type=hidden], [hidden]))):has(> .hb-btn:not([hidden]) ~ .hb-btn:not([hidden])) {
+.hb-buttons:not(.hb-end, .hb-form + .hb-buttons, .hb-form > .hb-buttons, :has(> :not(.hb-btn, input[type=hidden], [hidden]))):has(> .hb-btn:not([hidden]) ~ .hb-btn:not([hidden])) {
   display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; width: fit-content; max-width: 100%;
   margin-inline: auto;
 }
@@ -1048,8 +1050,8 @@ body.hb-docframed.hb-toc-open .hb-toc { top: calc(var(--hb-header-h) + var(--hb-
 .hb-lightbox img { display: block; max-width: 100%; max-height: calc(100vh - 2 * var(--hb-s4)); border-radius: var(--hb-r-sm); background: #fff; box-shadow: var(--hb-shadow-lg); }
 @media (max-width: 760px) {
   /* on the phone a row of buttons shares the width, wrapping when needed */
-  .hb-buttons:not(.hb-form + .hb-buttons, .hb-form > .hb-buttons, :has(> :not(.hb-btn, input[type=hidden], [hidden]))):has(> .hb-btn:not([hidden]) ~ .hb-btn:not([hidden])) { display: flex; width: auto; }
-  .hb-buttons:not(.hb-form + .hb-buttons, .hb-form > .hb-buttons, :has(> :not(.hb-btn, input[type=hidden], [hidden]))):has(> .hb-btn:not([hidden]) ~ .hb-btn:not([hidden])) > .hb-btn { flex: 1 1 0; min-width: max-content; }
+  .hb-buttons:not(.hb-end, .hb-form + .hb-buttons, .hb-form > .hb-buttons, :has(> :not(.hb-btn, input[type=hidden], [hidden]))):has(> .hb-btn:not([hidden]) ~ .hb-btn:not([hidden])) { display: flex; width: auto; }
+  .hb-buttons:not(.hb-end, .hb-form + .hb-buttons, .hb-form > .hb-buttons, :has(> :not(.hb-btn, input[type=hidden], [hidden]))):has(> .hb-btn:not([hidden]) ~ .hb-btn:not([hidden])) > .hb-btn { flex: 1 1 0; min-width: max-content; }
   /* a long column label may wrap, so the table need not scroll sideways */
   .hb-table th { white-space: normal; }
   /* the hidden triangle of an unsorted column must not push its label onto two lines */

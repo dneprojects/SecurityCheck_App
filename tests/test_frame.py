@@ -190,7 +190,9 @@ def test_settings_page_is_built_from_the_shared_components():
     text = (TEMPLATES / "settings.html.j2").read_text(encoding="utf-8")
     for old in ('class="pcard', 'class="row', 'class="note', 'class="buttons', 'class="primary"', 'class="check', 'class="kv"', 'class="muted"'):
         assert old not in text, old
-    assert text.count('<section class="hb-card') == 5
+    # every card folds, one of them is open at a time
+    assert text.count('<details class="hb-card" name="settings" id="') == 6 and "<section" not in text and " open" not in text
+    assert text.count("<summary>") == 6 and text.count("</details>") == 6
     assert text.count('<div class="hb-form hb-wide">') == 2 and text.count('<div class="hb-form">') == 1
     assert text.count('<label class="hb-option"><input type="checkbox"') == 6 and '<dl class="hb-kv">' in text
     # every field of a form row has its label
@@ -208,7 +210,7 @@ def test_clearing_the_router_login_asks_first():
     assert '<div class="hb-modal-back" id="clear-ask" hidden>' in dialog
     assert 'role="dialog" aria-modal="true"' in dialog and 't("web.router_login_clear_ask")' in dialog
     assert '<button type="button" class="hb-btn" data-hb-close>{{ t("web.cancel") }}</button>' in dialog
-    assert '<button type="submit" form="router" name="action" value="clear" class="hb-btn hb-danger">{{ t("web.delete") }}</button>' in dialog
+    assert '<button type="submit" form="router-form" name="action" value="clear" class="hb-btn hb-danger">{{ t("web.delete") }}</button>' in dialog
     assert "<script" not in text
 
 
@@ -217,12 +219,12 @@ def test_dialogs_stand_beside_the_page_and_forms_guard_their_changes():
     assert base.index("</footer>") < base.index("{% block dialogs %}") < base.index("<script>{{ hb_js|safe }}</script>", base.index("</footer>"))
     assert 'discard: { title: {{ t("web.discard_title")|tojson }}' in base
     text = (TEMPLATES / "settings.html.j2").read_text(encoding="utf-8")
-    assert text.count(" data-hb-guard>") == 2
+    assert text.count(" data-hb-guard>") == 3
     # each of the two forms has a save button that works once its form changed; test and delete always work
     assert '<button type="submit" form="settings" class="hb-btn hb-primary" data-hb-save>' in text
-    assert '<button type="submit" name="action" value="save" class="hb-btn" data-hb-save>' in text and text.count("data-hb-save") == 2
+    assert '<button type="submit" name="action" value="save" class="hb-btn" data-hb-save>' in text and text.count("data-hb-save") == 3
     pages = "".join(path.read_text(encoding="utf-8") for path in TEMPLATES.glob("*.j2"))
-    assert pages.count("data-hb-save") == 4
+    assert pages.count("data-hb-save") == 5
 
 OLD_CLASSES = ('class="pcard', 'class="note', 'class="fold', 'class="buttons', 'class="button', 'class="primary"', 'class="check',
                'class="kv"', 'class="muted"', 'class="rows"', 'class="bar"', 'class="link"', 'class="tablewrap"', "<table>")

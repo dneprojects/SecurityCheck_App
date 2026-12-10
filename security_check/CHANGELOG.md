@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.8
+
+- Einstellungen: Neue Karte „Als unproblematisch markiert“ listet alle Markierungen; ohne Haken zählt der Eintrag wieder.
+- Einstellungen: Alle Karten klappbar, eine ist offen.
+- Habitron UI 0.53.1.
+- Kopf: Neues Banner mit Leitungen, Wellen, Haus und Schild; das Motiv bleibt in jeder Fensterbreite gleich groß.
+- Übersicht: Karte „Zu diesem Ergebnis“ heißt „Anmerkungen“; „Bericht öffnen“ steht rechts unten in der Karte „Security Score“.
+
 ## 0.8.7
 
 - Wächter: Neue Seite „Wächter“ und Karte in den Einstellungen. Meldet neue Konten, Administratoren, langlebige Token, Apps, offene Ports, Geräte und Portfreigaben, ab einer wählbaren Stufe als Benachrichtigung in Home Assistant.
