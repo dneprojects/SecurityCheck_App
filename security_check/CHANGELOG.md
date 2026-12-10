@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.7
+
+- Wächter: Neue Seite „Wächter“ und Karte in den Einstellungen. Meldet neue Konten, Administratoren, langlebige Token, Apps, offene Ports, Geräte und Portfreigaben, ab einer wählbaren Stufe als Benachrichtigung in Home Assistant.
+
 ## 0.8.6
 
 - Bericht in der App: Die Tabellen Konten, Geräte, Apps und Geräte im Heimnetz lassen sich über die Kopfzeile sortieren.

@@ -1,5 +1,5 @@
 /*!
- * Habitron UI 0.52.1 - shared look of Smart Configurator, SEA and Security Check.
+ * Habitron UI 0.53.0 - shared look of Smart Configurator, SEA and Security Check.
  * Single source: repo Habitron_UI. Apps hold a copy; never edit the copy,
  * change it here and run tools/sync.py.
  *
@@ -705,9 +705,9 @@ details.hb-legend > .hb-kv > dd { font-weight: 400; text-align: left; max-width:
 /* a small table (a few number columns) stays as wide as its content */
 .hb-tablewrap.hb-fit { width: fit-content; max-width: 100%; }
 .hb-tablewrap.hb-fit > .hb-table { width: auto; }
-.hb-tablewrap:has(> .hb-table tbody td :is(input:not([type=checkbox], [type=radio]), select, textarea)) { width: fit-content; max-width: 100%; }
-.hb-tablewrap > .hb-table:has(tbody td :is(input:not([type=checkbox], [type=radio]), select, textarea)) { width: auto; }
-.hb-table:has(tbody td :is(input:not([type=checkbox], [type=radio]), select, textarea)) tbody tr td { background-color: transparent; }
+.hb-tablewrap:has(> .hb-table tbody td :is(input:not([type=checkbox], [type=radio], [type=hidden]), select, textarea)) { width: fit-content; max-width: 100%; }
+.hb-tablewrap > .hb-table:has(tbody td :is(input:not([type=checkbox], [type=radio], [type=hidden]), select, textarea)) { width: auto; }
+.hb-table:has(tbody td :is(input:not([type=checkbox], [type=radio], [type=hidden]), select, textarea)) tbody tr td { background-color: transparent; }
 .hb-table tbody tr.selected td, .hb-table tbody tr[aria-selected="true"] td {
   background: var(--hb-sel-bg); color: var(--hb-sel-ink);
 }
@@ -727,7 +727,7 @@ details.hb-legend > .hb-kv > dd { font-weight: 400; text-align: left; max-width:
 /* a short value that must stay on one line (a state, a range) */
 .hb-table .hb-nowrap { white-space: nowrap; }
 /* :is() lifts select to the weight of the input rule, so both beat the card's field rule */
-.hb-table td > :is(input:not([type=checkbox], [type=radio]), select) {
+.hb-table td > :is(input:not([type=checkbox], [type=radio], [type=hidden]), select) {
   width: 100%; height: 24px; padding: 0 6px; font-size: 13px;
 }
 /* an inline select at 100 % makes a shrinking table wrapper scroll by its border */
@@ -798,6 +798,8 @@ details.hb-legend > .hb-kv > dd { font-weight: 400; text-align: left; max-width:
 }
 .hb-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; background: var(--hb-faint); }
 .hb-dot.hb-ok { background: var(--hb-ok); } .hb-dot.hb-warn { background: var(--hb-warn); } .hb-dot.hb-bad { background: var(--hb-bad); }
+.hb-dot.hb-sev-critical { background: var(--hb-sev-critical); } .hb-dot.hb-sev-high { background: var(--hb-sev-high); }
+.hb-dot.hb-sev-medium { background: var(--hb-sev-medium); } .hb-dot.hb-sev-low { background: var(--hb-sev-low); } .hb-dot.hb-sev-info { background: var(--hb-sev-info); }
 
 .hb-progress { height: 8px; border-radius: 999px; background: var(--hb-line-2); overflow: hidden; }
 .hb-progress > span { display: block; height: 100%; width: var(--hb-value, 0%); background: var(--hb-color, var(--hb-brand)); transition: width .3s; }
@@ -1121,27 +1123,27 @@ body.hb-docframed.hb-toc-open .hb-toc { top: calc(var(--hb-header-h) + var(--hb-
   /* a table of fields becomes a list: one block per row, the row name on
      top, each field below with its column name (data-label, set by the
      script from the table head) */
-  .hb-tablewrap:has(> .hb-table tbody td :is(input:not([type=checkbox], [type=radio]), select, textarea)) { width: 100%; }
-  .hb-table:has(tbody td :is(input:not([type=checkbox], [type=radio]), select, textarea)),
-  .hb-table:has(tbody td :is(input:not([type=checkbox], [type=radio]), select, textarea)) :is(tbody, tr, td) { display: block; width: 100%; }
-  .hb-table:has(tbody td :is(input:not([type=checkbox], [type=radio]), select, textarea)) thead { display: none; }
-  .hb-table:has(tbody td :is(input:not([type=checkbox], [type=radio]), select, textarea)) tbody tr { padding: var(--hb-s2) 0; border-bottom: 1px solid var(--hb-line-2); }
-  .hb-table:has(tbody td :is(input:not([type=checkbox], [type=radio]), select, textarea)) tbody tr:last-child { border-bottom: 0; }
-  .hb-table:has(tbody td :is(input:not([type=checkbox], [type=radio]), select, textarea)) tbody td { padding: 3px var(--hb-s3); text-align: left; }
-  .hb-table:has(tbody td :is(input:not([type=checkbox], [type=radio]), select, textarea)) tbody td:first-child { font-weight: 600; }
-  .hb-table:has(tbody td :is(input:not([type=checkbox], [type=radio]), select, textarea)) tbody td[data-label]:not(:first-child)::before {
+  .hb-tablewrap:has(> .hb-table tbody td :is(input:not([type=checkbox], [type=radio], [type=hidden]), select, textarea)) { width: 100%; }
+  .hb-table:has(tbody td :is(input:not([type=checkbox], [type=radio], [type=hidden]), select, textarea)),
+  .hb-table:has(tbody td :is(input:not([type=checkbox], [type=radio], [type=hidden]), select, textarea)) :is(tbody, tr, td) { display: block; width: 100%; }
+  .hb-table:has(tbody td :is(input:not([type=checkbox], [type=radio], [type=hidden]), select, textarea)) thead { display: none; }
+  .hb-table:has(tbody td :is(input:not([type=checkbox], [type=radio], [type=hidden]), select, textarea)) tbody tr { padding: var(--hb-s2) 0; border-bottom: 1px solid var(--hb-line-2); }
+  .hb-table:has(tbody td :is(input:not([type=checkbox], [type=radio], [type=hidden]), select, textarea)) tbody tr:last-child { border-bottom: 0; }
+  .hb-table:has(tbody td :is(input:not([type=checkbox], [type=radio], [type=hidden]), select, textarea)) tbody td { padding: 3px var(--hb-s3); text-align: left; }
+  .hb-table:has(tbody td :is(input:not([type=checkbox], [type=radio], [type=hidden]), select, textarea)) tbody td:first-child { font-weight: 600; }
+  .hb-table:has(tbody td :is(input:not([type=checkbox], [type=radio], [type=hidden]), select, textarea)) tbody td[data-label]:not(:first-child)::before {
     content: attr(data-label); display: block; color: var(--hb-muted); font-size: var(--hb-fs-sm); margin-bottom: 2px;
   }
-  .hb-table:has(tbody td :is(input:not([type=checkbox], [type=radio]), select, textarea)) tbody td:empty { display: none; }
+  .hb-table:has(tbody td :is(input:not([type=checkbox], [type=radio], [type=hidden]), select, textarea)) tbody td:empty { display: none; }
   /* the tick that picks a row sits top right, beside the row name */
-  .hb-table:has(tbody td :is(input:not([type=checkbox], [type=radio]), select, textarea)) tbody tr { position: relative; }
-  .hb-table:has(tbody td :is(input:not([type=checkbox], [type=radio]), select, textarea)) tbody td:is(.hb-pick, :has(> input[type=checkbox]:only-child)) { position: absolute; top: var(--hb-s2); right: 0; width: auto; }
-  .hb-table:has(tbody td :is(input:not([type=checkbox], [type=radio]), select, textarea)) tbody td:is(.hb-pick, :has(> input[type=checkbox]:only-child))::before { display: none; }
-  .hb-table:has(tbody td :is(input:not([type=checkbox], [type=radio]), select, textarea)) tbody td:is(.hb-pick, :has(> input[type=checkbox]:only-child)) input { width: 20px; height: 20px; }
+  .hb-table:has(tbody td :is(input:not([type=checkbox], [type=radio], [type=hidden]), select, textarea)) tbody tr { position: relative; }
+  .hb-table:has(tbody td :is(input:not([type=checkbox], [type=radio], [type=hidden]), select, textarea)) tbody td:is(.hb-pick, :has(> input[type=checkbox]:only-child)) { position: absolute; top: var(--hb-s2); right: 0; width: auto; }
+  .hb-table:has(tbody td :is(input:not([type=checkbox], [type=radio], [type=hidden]), select, textarea)) tbody td:is(.hb-pick, :has(> input[type=checkbox]:only-child))::before { display: none; }
+  .hb-table:has(tbody td :is(input:not([type=checkbox], [type=radio], [type=hidden]), select, textarea)) tbody td:is(.hb-pick, :has(> input[type=checkbox]:only-child)) input { width: 20px; height: 20px; }
   /* cells under one spanning head (no name of their own) sit side by side */
-  .hb-table:has(tbody td :is(input:not([type=checkbox], [type=radio]), select, textarea)) tbody td:not(:first-child):is(:not([data-label]), :has(+ td:not([data-label]))) { display: inline-block; width: auto; vertical-align: bottom; }
-  .hb-table:has(tbody td :is(input:not([type=checkbox], [type=radio]), select, textarea)) tbody td > :is(input:not([type=checkbox], [type=radio]), select, textarea) { width: 100%; max-width: none; font-size: inherit; }
-  .hb-table:has(tbody td :is(input:not([type=checkbox], [type=radio]), select, textarea)) tbody td > :is(input:not([type=checkbox], [type=radio]), select) { height: var(--hb-ctl-h); }
+  .hb-table:has(tbody td :is(input:not([type=checkbox], [type=radio], [type=hidden]), select, textarea)) tbody td:not(:first-child):is(:not([data-label]), :has(+ td:not([data-label]))) { display: inline-block; width: auto; vertical-align: bottom; }
+  .hb-table:has(tbody td :is(input:not([type=checkbox], [type=radio], [type=hidden]), select, textarea)) tbody td > :is(input:not([type=checkbox], [type=radio], [type=hidden]), select, textarea) { width: 100%; max-width: none; font-size: inherit; }
+  .hb-table:has(tbody td :is(input:not([type=checkbox], [type=radio], [type=hidden]), select, textarea)) tbody td > :is(input:not([type=checkbox], [type=radio], [type=hidden]), select) { height: var(--hb-ctl-h); }
 
   .hb-actionbar { display: flex; padding: 0 var(--hb-s2); gap: 6px; }
   .hb-actionbar .hb-bar-info { display: none; }

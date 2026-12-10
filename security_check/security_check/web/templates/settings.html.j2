@@ -33,6 +33,22 @@
     <label class="hb-option"><input type="checkbox" name="consent_router" value="1"{{ " checked" if settings.scope.router }}{{ " disabled" if offline }}><strong>{{ t("web.consent_router") }}</strong><span>{{ t("web.consent_router_text") }}</span></label>
     <label class="hb-option"><input type="checkbox" name="anonymize" value="1"{{ " checked" if settings.scope.anonymize }}><strong>{{ t("web.anonymize") }}</strong><span>{{ t("web.anonymize_text") }}</span></label>
   </section>
+
+  <section class="hb-card" data-help="waechter-einschalten">
+    <h2>{{ t("web.nav_watch") }} <span class="hb-h2-end"><span class="hb-badge{{ " hb-ok" if watch.on }}">{{ t("web.on") if watch.on else t("web.off") }}</span></span></h2>
+    <p class="hb-sub">{{ t("web.watch_set_text") }}</p>
+    <label class="hb-option"><input type="checkbox" name="watch_on" value="1"{{ " checked" if watch.on }}><strong>{{ t("web.watch_set_on") }}</strong><span>{{ t("web.watch_set_on_text") }}</span></label>
+    <label class="hb-option"><input type="checkbox" name="watch_lan" value="1"{{ " checked" if watch.lan }}{{ " disabled" if offline }}><strong>{{ t("web.watch_set_lan") }}</strong><span>{{ t("web.watch_set_lan_text") }}</span></label>
+    <label class="hb-option"><input type="checkbox" name="watch_router" value="1"{{ " checked" if watch.router }}{{ " disabled" if offline }}><strong>{{ t("web.watch_set_router") }}</strong><span>{{ t("web.watch_set_router_text") }}</span></label>
+    <div class="hb-form hb-wide">
+      <label for="watch-notify">{{ t("web.watch_set_notify") }}</label>
+      <div><select id="watch-notify" name="watch_notify">
+        {% for value in notify_from %}
+        <option value="{{ value }}"{{ " selected" if watch.notify == value }}>{{ t("severity." ~ value) }}</option>
+        {% endfor %}
+      </select></div>
+    </div>
+  </section>
 </form>
 
 <form method="post" action="settings/router" autocomplete="off" id="router" data-hb-guard>

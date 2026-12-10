@@ -1555,7 +1555,41 @@
     "score_title": "Security Score",
     "run_from": "Prüfung vom {created}",
     "no_run": "Noch keine Prüfung gelaufen.",
-    "about_result": "Zu diesem Ergebnis"
+    "about_result": "Zu diesem Ergebnis",
+    "nav_watch": "Wächter",
+    "watch_lead": "Meldet, was an der Anlage neu ist: Konten, Token, Apps, offene Ports, Geräte, Portfreigaben. Der Wächter greift nicht ein.",
+    "watch_off": "Der Wächter ist aus.",
+    "watch_events": "Meldungen",
+    "watch_open": "{count} offen",
+    "watch_time": "Zeit",
+    "watch_level": "Stufe",
+    "watch_event": "Meldung",
+    "watch_ack": "Bekannt",
+    "watch_ack_all": "Alle bekannt",
+    "watch_none": "Keine offenen Meldungen.",
+    "watch_not_yet": "Noch kein Lauf. Der erste Lauf lernt den Stand und meldet nichts.",
+    "watch_done": "Als bekannt markiert ({count})",
+    "watch_known": "Bekannter Stand",
+    "watch_known_text": "Was der Wächter einmal gesehen hat, gilt als bekannt und wird nicht wieder gemeldet. Meldungen bleiben 90 Tage.",
+    "watch_part_accounts": "Konten",
+    "watch_part_tokens": "Langlebige Token",
+    "watch_part_apps": "Apps",
+    "watch_part_host_ports": "Offene Ports am HA-Host",
+    "watch_part_devices": "Geräte im Heimnetz",
+    "watch_part_device_ports": "Offene Ports an Geräten",
+    "watch_part_forwards": "Portfreigaben",
+    "watch_last_quick": "Letzter Lauf",
+    "watch_last_round": "Letzter Rundgang",
+    "watch_set_text": "Läuft im Hintergrund, solange die App läuft. Nichts verlässt das Haus.",
+    "watch_set_on": "Wächter einschalten",
+    "watch_set_on_text": "Alle 15 Minuten: Konten, Token, Apps und Geräteliste. Einmal je Nacht: offene Ports am HA-Host.",
+    "watch_set_lan": "Heimnetz einbeziehen",
+    "watch_set_lan_text": "Dauerhafte Zustimmung: Einmal je Nacht sucht der Wächter Geräte im eigenen Netz und ihre Dienste, wie die Prüfung. Gilt, bis der Haken entfernt wird.",
+    "watch_set_router": "Router einbeziehen",
+    "watch_set_router_text": "Dauerhafte Zustimmung: Einmal je Nacht liest der Wächter die Portfreigaben, mit gespeichertem Router-Zugang auch die Geräteliste.",
+    "watch_set_notify": "Benachrichtigung in Home Assistant ab Stufe",
+    "watch_details": "Details",
+    "watch_details_text": "Je Meldung eine Karte. Haken „Bekannt“ setzen und speichern: Die Meldung ist erledigt."
   },
   "fixes": {
     "reasons": {
@@ -2132,6 +2166,55 @@
         "Wird er nicht gebraucht, den Dienst in den Einstellungen des Geräts abschalten.",
         "Wird er gebraucht, den Zugriff am Gerät auf einzelne Adressen begrenzen oder das Gerät in ein eigenes Netz legen."
       ]
+    }
+  },
+  "watch": {
+    "notify_title": "Security Check: Wächter",
+    "notify_more": "und {count} weitere",
+    "notify_where": "Alle Meldungen: App Security Check, Seite Wächter.",
+    "events": {
+      "account_new": "Neues Konto: {name}",
+      "admin_new": "Neuer Administrator: {name}",
+      "mfa_removed": "Zweiter Faktor entfernt: {name}",
+      "account_enabled": "Konto wieder aktiv: {name}",
+      "token_new": "Neues langlebiges Token: {client} ({user})",
+      "app_new": "Neue App: {name} ({rights})",
+      "app_rights": "App mit mehr Rechten: {name} ({rights})",
+      "app_unprotected": "Schutzmodus abgeschaltet: {name}",
+      "device_new": "Neues Gerät im Heimnetz: {ip} {name} ({oui})",
+      "device_roaming": "Neues Gerät mit wechselnder Adresse: {ip} {name}",
+      "host_port_new": "Neuer offener Port am HA-Host: {port}",
+      "device_port_new": "Neuer offener Port: {ip}:{port} {name}",
+      "forward_new": "Neue Portfreigabe: {protocol} {external} auf {target}:{internal}"
+    },
+    "params": {
+      "name": "Name",
+      "user": "Konto",
+      "client": "Name des Tokens",
+      "rights": "Rechte",
+      "ip": "Adresse",
+      "oui": "Hersteller-Kennung",
+      "port": "Port",
+      "label": "Dienst",
+      "protocol": "Protokoll",
+      "external": "Port am Router",
+      "target": "Gerät im Heimnetz",
+      "internal": "Port am Gerät"
+    },
+    "about": {
+      "account_new": "Neues Konto in Home Assistant. Unbekannt: Konto löschen.",
+      "admin_new": "Das Konto darf in Home Assistant alles ändern. Unbekannt: Rechte entziehen, Passwörter der Administratoren ändern.",
+      "mfa_removed": "Das Konto meldet sich wieder nur mit Passwort an.",
+      "account_enabled": "Ein abgeschaltetes Konto ist wieder aktiv.",
+      "token_new": "Ein langlebiges Token gibt Zugriff ohne Anmeldung, bis es gelöscht wird. Unbekannt: Token löschen.",
+      "app_new": "Neue App auf dem Gerät. Rechte nennt die Meldung nur, wenn die App über das Übliche hinausgreift.",
+      "app_rights": "Die App hat mehr Rechte als zuvor, oft nach einem Update.",
+      "app_unprotected": "Ohne Schutzmodus greift die App weit ins System.",
+      "device_new": "Das Gerät war bisher nicht im Heimnetz. Die Hersteller-Kennung ist der Anfang der Geräteadresse.",
+      "device_roaming": "Das Gerät nutzt eine zufällige Geräteadresse, wie Telefone und Tablets. Wechselt sie, erscheint es als neu.",
+      "host_port_new": "Am HA-Host nimmt ein neuer Dienst Verbindungen an, oft eine neue App.",
+      "device_port_new": "Das Gerät bietet einen neuen Dienst an, oft nach einem Update.",
+      "forward_new": "Der Router leitet diesen Port aus dem Internet ins Heimnetz. Nicht selbst eingerichtet: Freigabe im Router löschen."
     }
   }
 }

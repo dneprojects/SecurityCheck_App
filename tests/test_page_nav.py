@@ -24,8 +24,8 @@ def test_paging_is_the_shared_one():
 def test_menu_gives_the_order_and_only_menu_pages_page(config, tmp_path):
     async def go():
         async with TestClient(TestServer(create_app(config, tmp_path / "data", dev=True))) as client:
-            order = ["", "archive", "fixes", "settings", "rules", "help"]
-            for path, own in zip(("/", "/archive", "/fixes", "/settings", "/rules", "/help"), order):
+            order = ["", "archive", "fixes", "watch", "settings", "rules", "help"]
+            for path, own in zip(("/", "/archive", "/fixes", "/watch", "/settings", "/rules", "/help"), order):
                 page = await (await client.get(path)).text()
                 menu = page[page.index('<nav class="hb-nav">'):page.index("</nav>")]
                 # every entry is a link with an address, in the order of the menu; this page is the marked one

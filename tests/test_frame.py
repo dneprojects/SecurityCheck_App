@@ -19,7 +19,7 @@ def test_help_topics_are_anchors_of_the_documentation():
     anchors = docs.anchors(docs.load())
     assert {"bedienung", "uebersicht", "umfang", "punktzahl", "bericht", "schweregrade", "gesamtwert", "archiv", "beheben", "aenderungen", "rechte-der-app", "einstellungen", "angaben-zur-anlage", "router-zugang", "optionen-der-app", "regelwerk", "regelwerk-aktualisieren", "online-abfragen"} <= anchors
     pages = sorted(p for p in TEMPLATES.glob("*.html.j2") if p.name != "base.html.j2")
-    assert len(pages) == 8
+    assert len(pages) == 9
     for page in pages:
         text = page.read_text(encoding="utf-8")
         own = re.findall(r"{% block help %}([^{]*){% endblock %}", text)
@@ -190,9 +190,9 @@ def test_settings_page_is_built_from_the_shared_components():
     text = (TEMPLATES / "settings.html.j2").read_text(encoding="utf-8")
     for old in ('class="pcard', 'class="row', 'class="note', 'class="buttons', 'class="primary"', 'class="check', 'class="kv"', 'class="muted"'):
         assert old not in text, old
-    assert text.count('<section class="hb-card') == 4
-    assert text.count('<div class="hb-form hb-wide">') == 1 and text.count('<div class="hb-form">') == 1
-    assert text.count('<label class="hb-option"><input type="checkbox"') == 3 and '<dl class="hb-kv">' in text
+    assert text.count('<section class="hb-card') == 5
+    assert text.count('<div class="hb-form hb-wide">') == 2 and text.count('<div class="hb-form">') == 1
+    assert text.count('<label class="hb-option"><input type="checkbox"') == 6 and '<dl class="hb-kv">' in text
     # every field of a form row has its label
     for field in re.findall(r'<(?:select|input) id="([^"]+)"', text):
         assert f'<label for="{field}">' in text, field
@@ -222,7 +222,7 @@ def test_dialogs_stand_beside_the_page_and_forms_guard_their_changes():
     assert '<button type="submit" form="settings" class="hb-btn hb-primary" data-hb-save>' in text
     assert '<button type="submit" name="action" value="save" class="hb-btn" data-hb-save>' in text and text.count("data-hb-save") == 2
     pages = "".join(path.read_text(encoding="utf-8") for path in TEMPLATES.glob("*.j2"))
-    assert pages.count("data-hb-save") == 3
+    assert pages.count("data-hb-save") == 4
 
 OLD_CLASSES = ('class="pcard', 'class="note', 'class="fold', 'class="buttons', 'class="button', 'class="primary"', 'class="check',
                'class="kv"', 'class="muted"', 'class="rows"', 'class="bar"', 'class="link"', 'class="tablewrap"', "<table>")

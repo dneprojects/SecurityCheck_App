@@ -1,0 +1,80 @@
+{% extends "base.html.j2" %}
+{% block help %}waechter{% endblock %}
+{% macro dot(e) %}<span class="hb-dot hb-sev-{{ e.level }}" role="img" title="{{ t("severity." ~ e.level) }}" aria-label="{{ t("severity." ~ e.level) }}"></span>{% endmacro %}
+{% block content %}
+<div class="hb-pagehead"><h1>{{ t("web.nav_watch") }}</h1></div>
+<p class="hb-lead">{{ t("web.watch_lead") }}</p>
+{% if not watch.on %}<div class="hb-note">{{ t("web.watch_off") }} <a href="settings">{{ t("web.nav_settings") }}</a></div>{% endif %}
+<section class="hb-card">
+  <h2>{{ t("web.watch_events") }}{% if open_events %} <span class="hb-h2-end"><span class="hb-badge hb-warn">{{ t("web.watch_open", count=open_events|length) }}</span></span>{% endif %}</h2>
+  {% if open_events %}
+  <div class="hb-tablewrap">
+  <table class="hb-table hb-roomy" data-hb-open=".hb-open">
+    <thead><tr><th></th><th>{{ t("web.watch_time") }}</th><th>{{ t("web.watch_event") }}</th></tr></thead>
+    <tbody>
+    {% for e in open_events %}
+    <tr><td>{{ dot(e) }}</td><td>{{ e.when }}</td><td><a class="hb-open" href="#m-{{ e.id }}">{{ e.text }}</a></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p class="hb-muted">{{ t("web.watch_none") if learned else t("web.watch_not_yet") }}</p>
+  {% endif %}
+</section>
+{% if open_events %}
+<details class="hb-card" id="details">
+  <summary>{{ t("web.watch_details") }}</summary>
+  <p class="hb-sub">{{ t("web.watch_details_text") }}</p>
+  <form method="post" action="watch/ack" id="ack" data-hb-guard>
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    {% for e in open_events %}
+    <details class="hb-subcard" id="m-{{ e.id }}">
+      <summary>{{ dot(e) }} <span>{{ e.text }}</span> <span class="hb-h2-end"><label class="hb-check"><input type="checkbox" name="id" value="{{ e.id }}">{{ t("web.watch_ack") }}</label></span></summary>
+      <dl class="hb-kv">
+        <dt>{{ t("web.watch_level") }}</dt><dd>{{ t("severity." ~ e.level) }}</dd>
+        <dt>{{ t("web.watch_time") }}</dt><dd>{{ e.when }}</dd>
+        {% for label, value in e.details %}
+        <dt>{{ label }}</dt><dd>{{ value }}</dd>
+        {% endfor %}
+      </dl>
+      {% if e.about %}<p class="hb-muted">{{ e.about }}</p>{% endif %}
+    </details>
+    {% endfor %}
+  </form>
+  <form method="post" action="watch/ack" id="ack-all"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="id" value="all"></form>
+</details>
+{% endif %}
+{% if done_events %}
+<details class="hb-card">
+  <summary>{{ t("web.watch_done", count=done_events|length) }}</summary>
+  <div class="hb-tablewrap">
+  <table class="hb-table hb-roomy">
+    <thead><tr><th></th><th>{{ t("web.watch_time") }}</th><th>{{ t("web.watch_event") }}</th></tr></thead>
+    <tbody>
+    {% for e in done_events %}
+    <tr><td>{{ dot(e) }}</td><td>{{ e.when }}</td><td>{{ e.text }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</details>
+{% endif %}
+<section class="hb-card">
+  <h2>{{ t("web.watch_known") }}</h2>
+  {% if learned %}
+  <dl class="hb-kv">
+    {% for part in ("accounts", "tokens", "apps", "host_ports", "devices", "device_ports", "forwards") %}{% if part in counts %}
+    <dt>{{ t("web.watch_part_" ~ part) }}</dt><dd>{{ counts[part] }}</dd>
+    {% endif %}{% endfor %}
+    <dt>{{ t("web.watch_last_quick") }}</dt><dd>{{ last_quick }}</dd>
+    <dt>{{ t("web.watch_last_round") }}</dt><dd>{{ last_round }}</dd>
+  </dl>
+  {% endif %}
+  <p class="hb-muted">{{ t("web.watch_known_text") }}</p>
+</section>
+{% endblock %}
+{% block actions %}
+    {% if open_events %}<button type="submit" form="ack" class="hb-btn hb-primary" data-hb-save>{{ t("web.settings_save") }}</button>{% endif %}
+    {% if open_events|length > 1 %}<button type="submit" form="ack-all" class="hb-btn">{{ t("web.watch_ack_all") }}</button>{% endif %}
+{% endblock %}

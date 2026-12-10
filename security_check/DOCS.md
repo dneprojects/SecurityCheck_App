@@ -24,7 +24,8 @@ Links steht das Menü. Am Telefon klappt es über ☰ in der Kopfleiste auf.
 | Bericht | der neueste Bericht |
 | Archiv | die letzten zehn Berichte |
 | Änderungen | was die App an der Anlage geändert hat, mit Rücknahme |
-| Einstellungen | Angaben zur Anlage, Umfang, Router-Zugang |
+| Wächter | Meldungen, wenn an der Anlage etwas neu ist |
+| Einstellungen | Angaben zur Anlage, Umfang, Wächter, Router-Zugang |
 | Regelwerk | Stand und Herkunft der Regeln |
 | Dokumentation | dieses Handbuch |
 
@@ -218,6 +219,37 @@ In der App: Menü › Änderungen
 
 Was die App an der Anlage geändert hat, mit Vorher und Nachher. **Rückgängig** nimmt eine Änderung nach einer Rückfrage zurück. Passwörter und Schlüssel stehen dort nie. Im Bericht tragen erledigte Befunde den Vermerk „behoben am“; die Punktzahl ändert sich erst mit einer neuen Prüfung.
 
+## Wächter
+
+In der App: Menü › Wächter
+
+<!-- bild: waechter | Wächter mit offenen Meldungen -->
+
+Der Wächter meldet, was an der Anlage neu ist, auch zwischen zwei Prüfungen. Er ist zuerst aus; eingeschaltet wird er unter [Wächter einschalten](#waechter-einschalten). Der erste Lauf lernt nur den Stand und meldet nichts.
+
+| Wann | Was der Wächter vergleicht |
+|---|---|
+| alle 15 Minuten | Konten, langlebige Token, Apps, Geräteliste |
+| einmal je Nacht, zwischen 2 und 5 Uhr | offene Ports am Home-Assistant-Gerät |
+| nachts, mit Zustimmung | Geräte im Heimnetz und ihre Dienste; Portfreigaben am Router, mit Router-Zugang auch dessen Geräteliste |
+
+Gemeldet wird zum Beispiel ein neues Konto, ein neuer Administrator, ein entfernter zweiter Faktor, ein neues Token, eine neue App oder eine App mit mehr Rechten, ein abgeschalteter Schutzmodus, ein neues Gerät, ein neuer offener Port oder eine neue Portfreigabe. Ein neues Gerät meldet er erst, wenn es beim nächsten Lauf noch da ist.
+
+### Meldungen
+
+Die Tabelle zeigt je Meldung einen Farbpunkt für die [Stufe](#schweregrade), die Zeit und den Text. Ein Klick auf eine Meldung öffnet ihre Karte unter **Details**.
+
+1. Meldung prüfen. War die Änderung gewollt, bei **Bekannt** einen Haken setzen.
+2. **Speichern** drücken. → Die Meldung wandert nach „Als bekannt markiert“.
+
+**Alle bekannt** erledigt alle offenen Meldungen auf einmal. Was der Wächter einmal gesehen hat, meldet er nicht wieder. Meldungen bleiben 90 Tage, höchstens 500.
+
+### Benachrichtigung
+
+Ab einer wählbaren Stufe, zuerst „Hoch“, schickt der Wächter eine Benachrichtigung in Home Assistant, mehrere Meldungen zusammengefasst. Für eigene Automationen löst jede Meldung außerdem das Ereignis `habitron_security_check_alert` aus, mit `kind`, `level`, `text` und `time`.
+
+Der Wächter ändert nichts an der Anlage und nichts am Gesamtwert. Es verlässt nichts das Haus. Anmeldungen an Home Assistant und die Protokolle von SSH-App und Fritz!Box wertet er noch nicht aus.
+
 ## Einstellungen
 
 In der App: Menü › Einstellungen
@@ -241,6 +273,17 @@ Mit Haken zusätzlich:
 - **Namen im Bericht kürzen**: Konten, Geräte und Apps erscheinen nur als Kürzel. Für Berichte, die weitergegeben werden.
 
 Kennt Home Assistant ein Gerät, nennt der Befund seine Art: Haustechnik, Kamera oder Unterhaltungsgerät. Befunde an Fernsehern und Lautsprechern zählen höchstens als niedrig.
+
+### Wächter einschalten
+
+<!-- bild: waechter-einstellen | Karte Wächter in den Einstellungen -->
+
+- **Wächter einschalten**: alle 15 Minuten Konten, Token, Apps und Geräteliste, einmal je Nacht die offenen Ports am Home-Assistant-Gerät.
+- **Heimnetz einbeziehen**: Einmal je Nacht sucht der Wächter Geräte im eigenen Netz und ihre Dienste, wie bei der Prüfung. Der Haken ist eine dauerhafte Zustimmung, bis er entfernt wird.
+- **Router einbeziehen**: Einmal je Nacht liest der Wächter die Portfreigaben, mit Router-Zugang auch die Geräteliste. Auch das ist eine dauerhafte Zustimmung.
+- **Benachrichtigung in Home Assistant ab Stufe**: ab welcher Stufe Home Assistant benachrichtigt wird.
+
+Was der Wächter meldet, steht unter [Wächter](#waechter).
 
 ### Router-Zugang
 

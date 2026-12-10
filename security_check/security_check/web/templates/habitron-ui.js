@@ -1,5 +1,5 @@
 /*!
- * Habitron UI 0.52.1 - shared behaviour of Smart Configurator, SEA and Security Check.
+ * Habitron UI 0.53.0 - shared behaviour of Smart Configurator, SEA and Security Check.
  * Single source: repo Habitron_UI. Apps hold a copy; never edit the copy.
  *
  * - Context help: F1 and the "?" in the header (.hb-helpbtn) open the help for
@@ -119,6 +119,9 @@
  *   th[aria-sort="descending"]. The name keeps the choice in the browser
  *   (leave it empty to keep nothing). Rebuilt rows sort again by themselves;
  *   from code: HabitronUI.sortTable(table).
+ * - Link into a folded card: <a href="#id"> to a place inside a closed
+ *   details (card, subcard) or to the details itself opens the cards on the
+ *   way and lights the place up; so does the page address with #id.
  * - Show / hide a password: <button type="button" class="hb-btn hb-reveal">
  *   right after the field (or aria-controls="<id>"). The script toggles the
  *   field between password and text and sets aria-pressed and the label;
@@ -1056,6 +1059,42 @@
   sortObs = new MutationObserver(sortSeen);
   sortObs.observe(document.documentElement, { childList: true, subtree: true });
 
+  // ---- link to a place in a folded card ----
+  // An in-page link (or the address) pointing into a card that folds
+  // (details) opens the cards on the way and lights the place up.
+  function unfold(el) {
+    for (let d = el.closest("details"); d; d = d.parentElement && d.parentElement.closest("details")) d.open = true;
+  }
+  function lightUp(el) {
+    const spot = el.matches("details") ? el.querySelector(":scope > summary") || el : el;
+    spot.classList.remove("hb-flash");
+    void spot.offsetWidth;
+    spot.classList.add("hb-flash");
+    setTimeout(() => spot.classList.remove("hb-flash"), 2600);
+  }
+  function foldedTarget(hash) {
+    let id = (hash || "").slice(1);
+    try { id = decodeURIComponent(id); } catch (_) { /* keep raw */ }
+    const el = id && document.getElementById(id);
+    return el && el.closest("details") ? el : null;
+  }
+  document.addEventListener("click", (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest && e.target.closest('a[href^="#"]');
+    const el = a && foldedTarget(a.getAttribute("href"));
+    if (!el) return;
+    unfold(el);   // before the browser scrolls to it
+    lightUp(el);
+  });
+  function unfoldHash() {
+    const el = foldedTarget(location.hash);
+    if (!el) return;
+    unfold(el);
+    el.scrollIntoView();
+    lightUp(el);
+  }
+  window.addEventListener("hashchange", unfoldHash);
+
   // ---- choice with own file ----
   function filePickSync(box) {
     const sel = box.querySelector("select"), btn = box.querySelector(".hb-btn");
@@ -1692,6 +1731,7 @@
     document.querySelectorAll(".hb-reveal").forEach((b) => { if (!b.type) b.type = "button"; reveal(b, b.getAttribute("aria-pressed") === "true"); });
     pageNavInit();
     docInit();
+    if (location.hash) unfoldHash();
   }
 
   // Phone list of a table of fields: each cell names its column. Taken from

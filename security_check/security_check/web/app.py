@@ -20,20 +20,22 @@ from aiohttp import web
 from jinja2 import Environment, PackageLoader, select_autoescape
 from markupsafe import escape
 
-from .. import fixes
+from .. import fixes, watch
 from ..collectors import QUESTION_KEYS, collect, normalize_answers
+from ..collectors.netscan import read_arp
 from ..collectors.router import RouterError, collect_tr064
 from ..collectors.supervisor import SupervisorClient, own_ingress_port
 from ..collectors.supervisor import gateway as router_address
 from ..const import VERSION
 from ..i18n import Texts
+from ..notify import CoreNotifier
 from ..redact import RedactFilter, redact
 from ..report.render import render_html
 from .. import updater
 from ..rules import entry_tokens, load_rules
 from ..rules import run as run_rules
 from ..scan import ScanOptions, add_tr064, evaluate, run_scan
-from . import docs
+from . import docs, watcher
 from .vault import RouterLogin
 
 _LOGGER = logging.getLogger(__name__)
@@ -338,6 +340,7 @@ def _page(request: web.Request, template: str, **context: Any) -> web.Response:
         root="../" * (request.path.count("/") - 1) or "./",  # pages sit at different depths behind the ingress path
         latest=latest[0] if latest else None,
         pending=_pending(sc),
+        watch_open=sum(1 for event in sc["watch"].events() if not event.get("ack")),
         offline=sc["supervisor"] is None,
         **context,
     )
@@ -412,6 +415,8 @@ async def settings_page(request: web.Request) -> web.Response:
         router_login=login is not None,
         router_user=login[0] if login else "",
         router_test=test,
+        watch=sc["watch"].settings(),
+        notify_from=watch.NOTIFY_FROM,
     )
 
 
@@ -426,6 +431,10 @@ async def settings_save(request: web.Request) -> web.Response:
     if sc["supervisor"] is None:  # the two boxes are locked outside the app: keep what was stored
         scope.update({key: sc["settings"].load()["scope"][key] for key in ("lan", "router")})
     await asyncio.to_thread(sc["settings"].save, answers, scope)
+    watching = {key: form.get(f"watch_{key}") == "1" for key in watch.SETTING_KEYS}
+    if sc["supervisor"] is None:
+        watching.update({key: sc["watch"].settings()[key] for key in ("lan", "router")})
+    await asyncio.to_thread(sc["watch"].save_settings, {**watching, "notify": str(form.get("watch_notify", ""))})
     raise web.HTTPSeeOther("./settings?msg=settings_saved")
 
 
@@ -863,6 +872,44 @@ async def fix_log(request: web.Request) -> web.Response:
     return _page(request, "fixes.html.j2", nav="changes", entries=rows, in_app=sc["core"] is not None)
 
 
+def _when(value: Any) -> str:
+    """ISO time as shown in lists."""
+    raw = str(value or "")
+    return f"{raw[8:10]}.{raw[5:7]}.{raw[0:4]} {raw[11:16]}" if len(raw) >= 16 else ""
+
+
+async def watch_page(request: web.Request) -> web.Response:
+    sc = request.app[APP]
+    texts: Texts = sc["texts"]
+    state = await asyncio.to_thread(sc["watch"].load)
+    rows = [
+        {"id": e["id"], "level": e.get("level") if e.get("level") in watch.LEVELS else "info", "when": _when(e.get("time")),
+         "text": watch.text(texts, e), "ack": bool(e.get("ack")), "details": watch.details(texts, e), "about": watch.about(texts, e)}
+        for e in reversed(await asyncio.to_thread(sc["watch"].events))
+    ]
+    known = state["known"]
+    return _page(
+        request,
+        "watch.html.j2",
+        nav="watch",
+        watch=state["settings"],
+        open_events=[row for row in rows if not row["ack"]],
+        done_events=[row for row in rows if row["ack"]][:100],
+        learned=bool(state.get("last_quick")),
+        counts={part: len(items) for part, items in known.items() if isinstance(items, dict)},
+        last_quick=_when(state.get("last_quick")),
+        last_round=_when(state.get("last_round")),
+    )
+
+
+async def watch_ack(request: web.Request) -> web.Response:
+    sc = request.app[APP]
+    ids = {str(value) for value in (await request.post()).getall("id", [])}
+    await asyncio.to_thread(sc["watch"].acknowledge, None if "all" in ids else ids)
+    await watcher.refresh_notification(sc)
+    raise web.HTTPSeeOther("../watch")
+
+
 async def _second_step(request: web.Request, action: str) -> web.Response:
     sc = request.app[APP]
     from ..fixes.catalog import REGISTRY
@@ -910,11 +957,14 @@ def create_app(
     private_dir: Path | None = None,
     options_reader: Any = read_options,
     rules_url: str = updater.RULES_UPDATE_URL,
+    notifier: Any = None,
+    arp_reader: Any = read_arp,
 ) -> web.Application:
     """supervisor: factory returning a SupervisorClient, or None outside the add-on.
 
     core, fix_supervisor: factories for the two clients the fix mode writes with; None switches the fix mode off.
     private_dir: folder no share shows (/data in the app) for the encrypted router login.
+    notifier: factory for the client the watcher tells Home Assistant with; None keeps its findings inside the app.
     """
     app = web.Application(middlewares=[_guard], client_max_size=64 * 1024)
     env = Environment(
@@ -952,6 +1002,10 @@ def create_app(
         "router_login": RouterLogin(private_dir or data_dir / "private"),
         "router_errors": {},  # report id -> (reason, detail) of the last failed router query
         "router_test": None,  # result of the test in the settings
+        "watch": watch.Watch(data_dir),
+        "watch_lock": asyncio.Lock(),
+        "notifier": notifier,
+        "arp_reader": arp_reader,
     }
     app[APP]["store"].drop_stored_pages()
     app.add_routes(
@@ -979,6 +1033,8 @@ def create_app(
             web.get("/fixes", fix_log),
             web.post("/undo/{entry_id}", fix_undo),
             web.post("/confirm/{entry_id}", fix_confirm),
+            web.get("/watch", watch_page),
+            web.post("/watch/ack", watch_ack),
         ]
     )
     return app
@@ -1013,6 +1069,7 @@ async def _serve(args: argparse.Namespace) -> None:
         fix_supervisor=fixes.SupervisorAdmin if in_addon else None,
         lang=_language(args.data),
         private_dir=OPTIONS_FILE.parent if in_addon else None,
+        notifier=CoreNotifier if in_addon else None,
     )
     runner = web.AppRunner(app, access_log=None)
     await runner.setup()
@@ -1030,7 +1087,7 @@ async def _serve(args: argparse.Namespace) -> None:
         break
     else:
         raise SystemExit("no address to listen on")
-    await asyncio.Event().wait()
+    await watcher.loop(app[APP])
 
 
 def main(argv: list[str] | None = None) -> None:
