@@ -1,6 +1,6 @@
 {% extends "base.html.j2" %}
-{% macro shield(value, light, cls="") %}
-<svg class="shield {{ light }} {{ cls }}" viewBox="0 0 100 112" role="img" aria-label="{{ value }} {{ t("ui.score") }}, {{ t("ui.light_" ~ light) }}">
+{% macro shield(value, light, cls="", label="") %}
+<svg class="shield {{ light }} {{ cls }}" viewBox="0 0 100 112" role="img" aria-label="{{ label or (value ~ " " ~ t("ui.score") ~ ", " ~ t("ui.light_" ~ light)) }}">
   <path class="body" d="M50 6 90 19v35c0 24-16 41-40 52C26 95 10 78 10 54V19z"/>
   <path class="rim" d="M50 15.500 81.500 25.700V54c0 19.500-12.500 33.500-31.500 42.700C31 87.500 18.500 73.500 18.500 54V25.700z"/>
   <text x="50" y="65" text-anchor="middle">{{ value }}</text>
@@ -21,6 +21,7 @@
 </section>
 {% else %}
 {% set s = last.summary if last else none %}
+<div class="scores">
 <section class="hb-card result" data-help="punktzahl">
   <h2>{{ t("web.score_title") }}</h2>
   {% if s %}
@@ -41,14 +42,30 @@
   <div class="chips">
     {% for sev in ("critical", "high", "medium", "low", "info") %}{% if s.counts[sev] %}<a class="chip sev sev-{{ sev }}" href="view/{{ last.id }}?go={{ sev }}"><b>{{ s.counts[sev] }}</b>{{ t("ui.chip_" ~ sev, n=s.counts[sev]) }}</a>{% endif %}{% endfor %}
   </div>
-  {% elif last %}
-  <p>{{ t("web.run_from", created=last.created) }}</p>
   {% else %}
-  <p>{{ t("web.no_run") }}</p>
+  <p>{{ t("web.run_from", created=last.created) if last else t("web.no_run") }}</p>
+  <div class="chips"></div>
   {% endif %}
-  {% if last %}<div class="hb-buttons hb-end"><a class="hb-btn" href="view/{{ last.id }}">{{ t("web.open_report") }}</a></div>{% endif %}
-  <form method="post" action="scan" id="scan"><input type="hidden" name="csrf" value="{{ csrf }}"></form>
+  <div class="hb-buttons hb-end">{% if last %}<a class="hb-btn" href="view/{{ last.id }}">{{ t("web.open_report") }}</a>{% endif %}</div>
 </section>
+<section class="hb-card result" data-help="live-score">
+  <h2>{{ t("web.live_title") }}</h2>
+  {% set state = "off" if not live.on else ("wait" if not live.learned else "") %}
+  {% set words = t("web.live_" ~ state ~ "_text") if state else t("web.live_" ~ live.light ~ ("" if live.light_reason == "severity" else "_" ~ live.light_reason) ~ "_text") %}
+  <div class="hero">
+    {{ shield("–" if state else live.score, "grey" if state else live.light, "big", words if state else "") }}
+    <div class="total">
+      <div class="label">{{ words }}</div>
+      <div class="sub">{% if state == "off" %}<a href="settings#waechter">{{ t("web.change_settings") }}</a>{% elif state %}{{ t("web.live_wait_sub") }}{% else %}{{ t("web.live_from", created=live.last) }}{% endif %}</div>
+    </div>
+  </div>
+  <div class="chips">
+    {% for level in ("critical", "high", "medium", "info") %}{% if live.counts[level] %}<a class="chip sev sev-{{ level }}" href="watch"><b>{{ live.counts[level] }}</b>{{ t("ui.chip_" ~ level, n=live.counts[level]) }}</a>{% endif %}{% endfor %}
+  </div>
+  <div class="hb-buttons hb-end"><a class="hb-btn" href="watch">{{ t("web.open_watch") }}</a></div>
+</section>
+</div>
+<form method="post" action="scan" id="scan"><input type="hidden" name="csrf" value="{{ csrf }}"></form>
 
 <details class="hb-card" data-help="umfang">
   <summary>{{ t("web.about_result") }}</summary>

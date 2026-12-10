@@ -8,6 +8,17 @@
 .result .part { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; }
 .result .part .shield { width: 68px; }
 .result .chips { margin: 16px 0 18px; }
+/* overview: two score cards side by side in a wide window; their parts share the rows, so chips and buttons line up */
+@media (min-width: 1041px) {
+  .scores { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--hb-s4); margin-bottom: var(--hb-s4); }
+  .scores > .hb-card { display: grid; grid-template-rows: subgrid; grid-row: span 4; margin: 0; }
+  .scores .hero { display: grid; grid-template-columns: minmax(0, min(150px, 36%)) minmax(0, 1fr); row-gap: 14px; align-content: center; }
+  .scores .hero .shield.big { width: 100%; grid-row: span 2; }
+  .scores .hero .total { align-self: end; }
+  .scores .hero .total:last-child { grid-row: span 2; align-self: center; }
+  .scores .hero .parts { grid-column: 2; align-self: start; }
+  .scores .chips { align-self: start; }
+}
 iframe.report { width: 100%; border: 0; display: block; min-height: 320px; }
 
 @media (max-width: 760px) {

@@ -37,7 +37,13 @@ async def run(sc: dict[str, Any], now: datetime, *, full: bool) -> list[dict[str
         sc["config_dir"], sc["rules"], now=now, options=options, supervisor=sc["supervisor"]() if in_addon else None
     )
     options.router_login = None
-    arp = await asyncio.to_thread(sc["arp_reader"]) if in_addon else None
+    return await _take(sc, state, facts, now, full=full)
+
+
+async def _take(sc: dict[str, Any], state: dict[str, Any], facts: dict[str, Any], now: datetime, *, full: bool) -> list[dict[str, Any]]:
+    """Compare what was read with the known state, store it and tell Home Assistant."""
+    store: watch.Watch = sc["watch"]
+    arp = await asyncio.to_thread(sc["arp_reader"]) if sc["supervisor"] is not None else None
     seen = watch.snapshot(facts, arp, state["salt"])
     del facts
     events = watch.compare(state, seen, sc["rules"], now)
@@ -48,8 +54,26 @@ async def run(sc: dict[str, Any], now: datetime, *, full: bool) -> list[dict[str
     if not events:
         return []
     added = await asyncio.to_thread(store.add_events, events, now)
-    await _tell(sc, store, added, watch.notify_levels(settings))
+    await _tell(sc, store, added, watch.notify_levels(state["settings"]))
     return added
+
+
+async def after_check(sc: dict[str, Any], facts: dict[str, Any], options: ScanOptions, now: datetime) -> list[dict[str, Any]] | None:
+    """A check has just read the system: the watcher takes from it what its settings allow. None: the watcher is off."""
+    async with sc["watch_lock"]:
+        state = await asyncio.to_thread(sc["watch"].load)
+        settings = state["settings"]
+        if not settings["on"]:
+            return None
+        own = dict(facts)
+        if not settings["lan"]:
+            own["lan"] = None
+        if not settings["router"]:
+            own["router"] = None
+        in_addon = sc["supervisor"] is not None
+        # a round: the check has read all a round of the watcher reads
+        full = all(done or not (in_addon and wanted) for done, wanted in ((options.host_ports, True), (options.lan, settings["lan"]), (options.router, settings["router"])))
+        return await _take(sc, state, own, now, full=full)
 
 
 async def _tell(sc: dict[str, Any], store: watch.Watch, added: list[dict[str, Any]], levels: tuple[str, ...]) -> None:

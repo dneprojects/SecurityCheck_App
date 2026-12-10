@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.10
+
+- Übersicht: Zwei Kacheln nebeneinander, „Security Score“ und „Live Score“; am Telefon untereinander.
+- Live Score: Bewertung aus den offenen Meldungen des Wächters der letzten 7 Tage, mit „Wächter öffnen“.
+- „Prüfung starten“ lässt auch den Wächter laufen.
+- Menü: Keine Anzahl mehr am Punkt „Wächter“.
+
 ## 0.8.9
 
 - Kopf: Leitungen im Banner bleiben in jeder Fensterbreite; am Telefon mit Haus und Wellen, Leitungen blass hinter dem Namen.

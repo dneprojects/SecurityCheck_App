@@ -16,6 +16,7 @@ QUICK_MINUTES = 15
 ROUND_HOURS = (2, 5)  # the round over ports, router and home network starts in these hours
 KEEP_EVENTS = 500
 KEEP_DAYS = 90
+SCORE_DAYS = 7  # an open event counts for the live score so long
 FORGET_DAYS = 30  # a device, port or mapping not seen in the runs of so many days is new again
 DEVICE_RUNS = 2  # a device is reported once it was seen in so many runs
 SETTING_KEYS = ("on", "lan", "router")
@@ -222,6 +223,26 @@ def compare(state: dict[str, Any], seen: dict[str, Any], rules: dict[str, Any], 
 def counts(state: dict[str, Any]) -> dict[str, int]:
     known = state.get("known") or {}
     return {part: len(known.get(part) or {}) for part in (*STATE_PARTS, *SEEN_PARTS)}
+
+
+def rate(events: list[dict[str, Any]], rules: dict[str, Any], now: datetime) -> dict[str, Any]:
+    """Live score from the open events of the last days, counted like the findings of a check. Info events cost nothing."""
+    weights, budgets, limits = rules["weights"], rules["score_budgets"], rules["thresholds"]
+    oldest = (now - timedelta(days=SCORE_DAYS)).isoformat(timespec="seconds")
+    fresh = [e for e in events if not e.get("ack") and str(e.get("time", "")) >= oldest]
+    counts = {level: sum(1 for e in fresh if e.get("level") == level) for level in LEVELS}
+    score = max(0, 100 - sum(min(budgets[level], counts[level] * weights[level]) for level in LEVELS if level in budgets))
+    if counts["critical"]:
+        light, reason = "red", "severity"
+    elif score < limits["light_yellow_min"]:
+        light, reason = "red", "score"
+    elif counts["high"]:
+        light, reason = "yellow", "severity"
+    elif score < limits["light_green_min"]:
+        light, reason = "yellow", "score"
+    else:
+        light, reason = "green", "severity" if fresh else "none"
+    return {"score": score, "light": light, "light_reason": reason, "counts": counts}
 
 
 def round_due(state: dict[str, Any], now: datetime) -> bool:

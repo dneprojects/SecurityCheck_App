@@ -340,7 +340,6 @@ def _page(request: web.Request, template: str, **context: Any) -> web.Response:
         root="../" * (request.path.count("/") - 1) or "./",  # pages sit at different depths behind the ingress path
         latest=latest[0] if latest else None,
         pending=_pending(sc),
-        watch_open=sum(1 for event in sc["watch"].events() if not event.get("ack")),
         offline=sc["supervisor"] is None,
         **context,
     )
@@ -394,7 +393,20 @@ async def index(request: web.Request) -> web.Response:
         settings=settings,
         answered=sum(1 for key in QUESTION_KEYS if settings["answers"][key] != "unknown"),
         bundle=sc["rules"]["bundle"],
+        live=await _live(sc),
     )
+
+
+async def _live(sc: dict[str, Any]) -> dict[str, Any]:
+    """Live score of the watcher for the overview."""
+    state = await asyncio.to_thread(sc["watch"].load)
+    events = await asyncio.to_thread(sc["watch"].events)
+    return {
+        **watch.rate(events, sc["rules"], datetime.now().astimezone()),
+        "on": state["settings"]["on"],
+        "learned": bool(state.get("last_quick")),
+        "last": _when(state.get("last_quick")),
+    }
 
 
 async def archive(request: web.Request) -> web.Response:
@@ -602,6 +614,10 @@ async def _run_scan(app: web.Application, options: ScanOptions) -> None:
         report_id = now.strftime("%Y%m%d-%H%M%S")
         await asyncio.to_thread(sc["store"].save, report_id, report, facts)
         options.router_login = None
+        try:
+            await watcher.after_check(sc, facts, options, now)
+        except Exception:  # the check has its report; the watcher catches up with its next run
+            _LOGGER.exception("watcher run after the check failed")
         if options.router_error:
             sc["router_errors"] = {report_id: (options.router_error, options.router_error_detail)}
         state.report_id, state.percent, state.state = report_id, 100, "done"

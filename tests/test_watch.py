@@ -11,7 +11,7 @@ from datetime import datetime, timedelta
 from aiohttp import web
 from aiohttp.test_utils import TestClient, TestServer
 from conftest import NOW, _user, edit_store
-from test_scan_web import Stage, _client_app
+from test_scan_web import Stage, _client_app, _wait_done
 
 from security_check import watch
 from security_check.collectors import collect
@@ -361,10 +361,10 @@ def test_page_and_settings_outside_the_app(config, tmp_path):
             assert f'<a class="hb-open" href="#m-{first_id}">' in html and f'<details class="hb-subcard" id="m-{first_id}">' in html
             assert f'<label class="hb-check"><input type="checkbox" name="id" value="{first_id}">Bekannt</label>' in html
             assert 'form="ack" class="hb-btn hb-primary" data-hb-save>Speichern</button>' in html and " style=" not in html
-            assert '<span class="hb-count">2</span>' in html and '<span class="hb-badge hb-warn">2 offen</span>' in html
+            assert 'class="hb-count"' not in html and '<span class="hb-badge hb-warn">2 offen</span>' in html
             assert 'form="ack-all"' in html and "<dt>Konten</dt><dd>6</dd>" in html and "<dt>Geräte im Heimnetz</dt>" not in html
             assert "<dt>Letzter Lauf</dt><dd>10.12.2026 12:16</dd>" in html
-            assert '<span class="hb-count">2</span>' in await (await client.get("/")).text()  # the menu counts on every page
+            assert 'class="hb-count"' not in await (await client.get("/")).text()  # the menu shows no count
 
             refused = await client.post("/watch/ack", data={"id": "all"}, allow_redirects=False)
             assert refused.status == 303 and refused.headers["Location"] == "../?msg=err_form"
@@ -373,7 +373,7 @@ def test_page_and_settings_outside_the_app(config, tmp_path):
             assert done.status == 303 and done.headers["Location"] == "../watch"
             assert [e["ack"] for e in store.events()] == [True, False]
             html = await (await client.get("/watch")).text()
-            assert "Als bekannt markiert (1)" in html and '<span class="hb-count">1</span>' in html and 'form="ack-all"' not in html
+            assert "Als bekannt markiert (1)" in html and '<span class="hb-badge hb-warn">1 offen</span>' in html and 'form="ack-all"' not in html
             await client.post("/watch/ack", data={"csrf": _csrf(html), "id": "all"}, allow_redirects=False)
             html = await (await client.get("/watch")).text()
             assert "Keine offenen Meldungen." in html and 'class="hb-count"' not in html and "Als bekannt markiert (2)" in html
@@ -401,5 +401,61 @@ def test_marking_as_known_updates_the_notification(config, tmp_path, rules):
                 assert FakeCore.calls[-1][0] == "notification" and "Portfreigabe: TCP 22" in FakeCore.calls[-1][2] and "Administrator" not in FakeCore.calls[-1][2]
                 await client.post("/watch/ack", data={"csrf": _csrf(html), "id": added[1]["id"]}, allow_redirects=False)
                 assert FakeCore.calls[-1] == ("dismiss",)
+
+    asyncio.run(go())
+
+
+def test_live_score_counts_the_open_events_of_a_week(rules):
+    def event(level, days=0, ack=False):
+        return {"level": level, "ack": ack, "time": (NOW - timedelta(days=days)).isoformat(timespec="seconds")}
+
+    assert watch.rate([], rules, NOW) == {"score": 100, "light": "green", "light_reason": "none", "counts": dict.fromkeys(watch.LEVELS, 0)}
+    rated = watch.rate([event("critical"), event("high"), event("medium"), event("medium"), event("info")], rules, NOW)
+    assert rated["score"] == 78 and (rated["light"], rated["light_reason"]) == ("red", "severity")
+    assert rated["counts"] == {"critical": 1, "high": 1, "medium": 2, "info": 1}
+    # marked as known or older than a week: no longer counted
+    rated = watch.rate([event("critical", ack=True), event("high", days=watch.SCORE_DAYS + 1), event("medium", days=6)], rules, NOW)
+    assert rated["score"] == 97 and (rated["light"], rated["light_reason"]) == ("green", "severity") and rated["counts"]["medium"] == 1
+    assert watch.rate([event("high")], rules, NOW)["light"] == "yellow" and watch.rate([event("info")], rules, NOW)["score"] == 100
+    many = watch.rate([event("medium")] * 9, rules, NOW)  # a level never costs more than its budget
+    assert many["score"] == 85 and (many["light"], many["light_reason"]) == ("yellow", "score")
+
+
+def test_overview_shows_the_live_score_and_a_check_runs_the_watcher(config, tmp_path):
+    def live(html):
+        return html.split('data-help="live-score"')[1].split("</section>")[0]
+
+    async def go():
+        async with TestClient(TestServer(_client_app(config, tmp_path))) as client:
+            store = client.server.app[APP]["watch"]
+            html = await (await client.get("/")).text()
+            assert '<div class="scores">' in html and html.count('<section class="hb-card result"') == 2
+            assert "<h2>Live Score</h2>" in live(html) and "Wächter aus" in live(html) and 'class="shield grey big"' in live(html)
+            assert '<a class="hb-btn" href="watch">Wächter öffnen</a>' in live(html) and 'href="settings#waechter"' in live(html)
+            await client.post("/scan", data={"csrf": _csrf(html)}, allow_redirects=False)
+            assert (await _wait_done(client))["state"] == "done" and not store.path.exists()  # switched off: the check leaves it alone
+
+            store.save_settings({"on": True})
+            html = await (await client.get("/")).text()
+            assert "Noch kein Lauf" in live(html) and "Der erste Lauf lernt den Stand." in live(html)
+            await client.post("/scan", data={"csrf": _csrf(html)}, allow_redirects=False)
+            assert (await _wait_done(client))["state"] == "done"
+            state = store.load()
+            assert state["last_quick"] and state["last_round"] == state["last_quick"] and store.events() == []  # the first run learns
+            html = await (await client.get("/")).text()
+            assert "Keine neuen Meldungen" in live(html) and 'class="shield green big"' in live(html) and ">100</text>" in live(html)
+            assert "Wächter-Lauf vom " in live(html) and 'class="chip sev' not in live(html)
+
+            edit_store(config, "auth", lambda data: data["users"].append(_user("u-neu", "Neu", admin=True)))
+            await client.post("/scan", data={"csrf": _csrf(html)}, allow_redirects=False)
+            assert (await _wait_done(client))["state"] == "done"
+            assert [(e["kind"], e["ack"]) for e in store.events()] == [("admin_new", False)]
+            html = await (await client.get("/")).text()
+            assert "Hohe Meldungen offen" in live(html) and 'class="shield yellow big"' in live(html) and ">94</text>" in live(html)
+            assert '<a class="chip sev sev-high" href="watch"><b>1</b>Hoch</a>' in live(html) and 'class="hb-count"' not in html
+
+            store.acknowledge(None)
+            html = await (await client.get("/")).text()
+            assert "Keine neuen Meldungen" in live(html) and ">100</text>" in live(html)
 
     asyncio.run(go())

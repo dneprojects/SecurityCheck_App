@@ -63,11 +63,14 @@ Die App läuft auch am Telefon und in der Home-Assistant-App. Karten stehen unte
 
 In der App: Menü › Übersicht
 
-Das Ergebnis der letzten Prüfung: Punktzahl im Schild, daneben die Teilwerte Extern und Intern, darunter die Zahl der Befunde je Schweregrad.
+Zwei Kacheln nebeneinander, in schmalen Fenstern untereinander:
 
-<!-- bild: uebersicht | Übersicht mit dem Ergebnis der letzten Prüfung -->
+- **Security Score**: das Ergebnis der letzten Prüfung. Punktzahl im Schild, daneben ein kurzer Text und darunter die Teilwerte Extern und Intern. Unten die Zahl der Befunde je Schweregrad.
+- **Live Score**: wie es seit der letzten Prüfung aussieht, aus den Meldungen des Wächters, siehe [Live Score](#live-score).
 
-- Ein farbiges Feld mit Zahl öffnet im Bericht den ersten Befund dieser Stufe.
+<!-- bild: uebersicht | Übersicht mit Security Score und Live Score -->
+
+- Ein farbiges Feld mit Zahl im Security Score öffnet im Bericht den ersten Befund dieser Stufe.
 - **Bericht öffnen** rechts unten in der Karte Security Score zeigt den ganzen Bericht.
 - **Anmerkungen** klappt auf und zeigt, was geprüft wurde.
 
@@ -77,6 +80,8 @@ Das Ergebnis der letzten Prüfung: Punktzahl im Schild, daneben die Teilwerte Ex
 2. Warten, bis die Prüfung fertig ist. → Der neue Bericht öffnet sich, die Übersicht zeigt sein Ergebnis.
 
 Was geprüft wird, steht unter [Umfang](#umfang).
+
+Ist der [Wächter](#waechter) eingeschaltet, läuft er bei der Prüfung mit. Er nimmt, was die Prüfung gelesen hat, aber nur so weit, wie [seine Einstellungen](#waechter-einschalten) es erlauben. Neue Meldungen erscheinen dann sofort im Wächter und im Live Score.
 
 ## Punktzahl
 
@@ -111,6 +116,24 @@ Jeder Befund trägt eine von fünf Stufen, überall in derselben Farbe.
 | Mittel | Gelb | beheben, wenn Zeit ist |
 | Niedrig | Blau | kleines Risiko |
 | Hinweis | Grau | Auffälligkeit ohne Abzug |
+
+## Live Score
+
+In der App: Menü › Übersicht, Kachel rechts
+
+Der Live Score zeigt, wie es zwischen zwei Prüfungen steht. Er zählt die offenen Meldungen des [Wächters](#waechter) aus den letzten 7 Tagen.
+
+- Er beginnt bei 100 Punkten. Jede offene Meldung zieht ab wie ein Befund: kritisch 10, hoch 6, mittel 3, Hinweise nichts. Je Stufe zieht er höchstens so viel ab, wie das [Regelwerk](#regelwerk) erlaubt.
+- Als bekannt markierte Meldungen zählen sofort nicht mehr, Meldungen älter als 7 Tage auch nicht.
+
+Die Ampel färbt das Schild:
+
+- **Grün**: 90 Punkte und mehr, keine kritische und keine hohe Meldung.
+- **Gelb**: eine hohe Meldung offen oder 75 bis 89 Punkte.
+- **Rot**: eine kritische Meldung offen oder unter 75 Punkte.
+- **Grau** mit Strich: Der Wächter ist aus, oder er war noch nicht im Einsatz. Der erste Lauf lernt nur den Stand.
+
+Der Text neben dem Schild nennt den Grund, etwa „Kritische Meldungen offen“ oder „Keine neuen Meldungen“. Darunter steht, wann der Wächter zuletzt gelaufen ist. Die farbigen Felder und **Wächter öffnen** führen zum Wächter.
 
 ## Bericht
 
@@ -250,7 +273,7 @@ Die Tabelle zeigt je Meldung einen Farbpunkt für die [Stufe](#schweregrade), di
 
 Ab einer wählbaren Stufe, zuerst „Hoch“, schickt der Wächter eine Benachrichtigung in Home Assistant, mehrere Meldungen zusammengefasst. Für eigene Automationen löst jede Meldung außerdem das Ereignis `habitron_security_check_alert` aus, mit `kind`, `level`, `text` und `time`.
 
-Der Wächter ändert nichts an der Anlage und nichts am Gesamtwert. Es verlässt nichts das Haus. Anmeldungen an Home Assistant und die Protokolle von SSH-App und Fritz!Box wertet er noch nicht aus.
+Wie viel die offenen Meldungen wiegen, zeigt der [Live Score](#live-score) in der Übersicht. Der Wächter ändert nichts an der Anlage und nichts am Gesamtwert. Es verlässt nichts das Haus. Anmeldungen an Home Assistant und die Protokolle von SSH-App und Fritz!Box wertet er noch nicht aus.
 
 ## Einstellungen
 
