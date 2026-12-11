@@ -114,6 +114,7 @@ def compare(state: dict[str, Any], seen: dict[str, Any], rules: dict[str, Any], 
     known: dict[str, Any] = state.setdefault("known", {})
     pending: dict[str, int] = state.setdefault("pending", {})
     runs: dict[str, str] = state.setdefault("runs", {})
+    names: dict[str, str] = state.setdefault("names", {})
     today = now.date().isoformat()
     events: list[dict[str, Any]] = []
 
@@ -190,19 +191,25 @@ def compare(state: dict[str, Any], seen: dict[str, Any], rules: dict[str, Any], 
         before = known.get("devices")
         merged = current("devices")
         waiting: dict[str, int] = {}
+        named: dict[str, str] = {}
         for key, item in devices.items():
             if before is None or key in merged:
                 merged[key] = {**item, "name": item["name"] or (merged.get(key) or {}).get("name", ""), "seen": today}
                 continue
+            name = item["name"] or names.get(key, "")
             times = pending.get(key, 0) + 1
             if times < DEVICE_RUNS:
                 waiting[key] = times
+                if name:
+                    named[key] = name
                 continue
-            merged[key] = {**item, "seen": today}
-            report("device_roaming" if item["random"] else "device_new", "info", ip=item["ip"], name=item["name"], oui=item["oui"])
+            merged[key] = {**item, "name": name, "seen": today}
+            report("device_roaming" if item["random"] else "device_new", "info", ip=item["ip"], name=name, oui=item["oui"])
         known["devices"] = merged
         pending.clear()
         pending.update(waiting)
+        names.clear()
+        names.update(named)
 
     grow("host_ports", lambda key, item: report("host_port_new", "medium", port=item["port"], label=item["label"]))
     grow("device_ports", lambda key, item: report("device_port_new", "medium", ip=item["ip"], port=item["port"], name=item["name"]))
@@ -292,6 +299,7 @@ class Watch:
             "salt": doc["salt"] if isinstance(doc.get("salt"), str) and doc["salt"] else secrets.token_hex(8),
             "known": doc.get("known") if isinstance(doc.get("known"), dict) else {},
             "pending": doc.get("pending") if isinstance(doc.get("pending"), dict) else {},
+            "names": doc.get("names") if isinstance(doc.get("names"), dict) else {},
             "runs": doc.get("runs") if isinstance(doc.get("runs"), dict) else {},
             "last_quick": doc.get("last_quick"),
             "last_round": doc.get("last_round"),
@@ -360,6 +368,9 @@ def about(texts: Any, event: dict[str, Any]) -> str:
 def text(texts: Any, event: dict[str, Any]) -> str:
     """One line for an event, in the language of the app."""
     params = {key: ("" if value is None else value) for key, value in (event.get("params") or {}).items()}
-    line = texts.t(f"watch.events.{event.get('kind')}", **params)
+    key = f"watch.events.{event.get('kind')}"
+    if params.get("name") and isinstance(texts.get(f"{key}_named"), str):
+        key += "_named"  # the name stands for address and vendor part
+    line = texts.t(key, **params)
     # an empty name or label leaves "()" or a doubled blank behind
     return " ".join(line.replace("()", "").split()).replace(" :", ":").replace(" ,", ",")

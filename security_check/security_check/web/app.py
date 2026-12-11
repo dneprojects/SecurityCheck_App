@@ -22,7 +22,7 @@ from markupsafe import escape
 
 from .. import fixes, watch
 from ..collectors import QUESTION_KEYS, collect, normalize_answers
-from ..collectors.netscan import read_arp
+from ..collectors.netscan import read_arp, reverse_name
 from ..collectors.router import RouterError, collect_tr064
 from ..collectors.supervisor import SupervisorClient, own_ingress_port
 from ..collectors.supervisor import gateway as router_address
@@ -1014,6 +1014,7 @@ def create_app(
     rules_url: str = updater.RULES_UPDATE_URL,
     notifier: Any = None,
     arp_reader: Any = read_arp,
+    name_reader: Any = reverse_name,
 ) -> web.Application:
     """supervisor: factory returning a SupervisorClient, or None outside the add-on.
 
@@ -1061,6 +1062,7 @@ def create_app(
         "watch_lock": asyncio.Lock(),
         "notifier": notifier,
         "arp_reader": arp_reader,
+        "name_reader": name_reader,
     }
     app[APP]["store"].drop_stored_pages()
     app.add_routes(

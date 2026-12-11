@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.11
+
+- Wächter: Meldungen zu Geräten nennen den Gerätenamen statt Adresse und Hersteller-Kennung, wenn Router oder Heimnetz ihn kennen.
+- Habitron UI 0.54.0.
+
 ## 0.8.10
 
 - Übersicht: Zwei Kacheln nebeneinander, „Security Score“ und „Live Score“; am Telefon untereinander.

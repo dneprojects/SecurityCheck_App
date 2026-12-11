@@ -1,5 +1,5 @@
 /*!
- * Habitron UI 0.53.1 - shared behaviour of Smart Configurator, SEA and Security Check.
+ * Habitron UI 0.54.0 - shared behaviour of Smart Configurator, SEA and Security Check.
  * Single source: repo Habitron_UI. Apps hold a copy; never edit the copy.
  *
  * - Context help: F1 and the "?" in the header (.hb-helpbtn) open the help for

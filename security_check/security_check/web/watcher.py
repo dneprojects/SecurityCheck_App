@@ -9,10 +9,12 @@ from typing import Any
 
 from .. import watch
 from ..notify import NotifyError
+from ..redact import mask_name
 from ..scan import ScanOptions, run_scan
 
 _LOGGER = logging.getLogger(__name__)
 _MAX_LINES = 8  # events named in the notification
+_MAX_NAMES = 16  # new devices a run asks the name of
 
 
 async def run(sc: dict[str, Any], now: datetime, *, full: bool) -> list[dict[str, Any]]:
@@ -46,6 +48,7 @@ async def _take(sc: dict[str, Any], state: dict[str, Any], facts: dict[str, Any]
     arp = await asyncio.to_thread(sc["arp_reader"]) if sc["supervisor"] is not None else None
     seen = watch.snapshot(facts, arp, state["salt"])
     del facts
+    await _name_new(sc, state, seen)
     events = watch.compare(state, seen, sc["rules"], now)
     state["last_quick"] = now.isoformat(timespec="seconds")
     if full:
@@ -56,6 +59,22 @@ async def _take(sc: dict[str, Any], state: dict[str, Any], facts: dict[str, Any]
     added = await asyncio.to_thread(store.add_events, events, now)
     await _tell(sc, store, added, watch.notify_levels(state["settings"]))
     return added
+
+
+async def _name_new(sc: dict[str, Any], state: dict[str, Any], seen: dict[str, Any]) -> None:
+    """Devices not known yet and without a name: ask the name service of the home network."""
+    known = (state.get("known") or {}).get("devices")
+    if known is None or not seen.get("devices"):
+        return
+    kept = state.get("names") or {}
+    todo = [item for key, item in seen["devices"].items() if key not in known and key not in kept and not item["name"]][:_MAX_NAMES]
+    if not todo:
+        return
+    found = await asyncio.gather(*(sc["name_reader"](item["ip"]) for item in todo))
+    short = sc["settings"].load()["scope"]["anonymize"]
+    for item, name in zip(todo, found):
+        if name:
+            item["name"] = mask_name(name) if short else name
 
 
 async def after_check(sc: dict[str, Any], facts: dict[str, Any], options: ScanOptions, now: datetime) -> list[dict[str, Any]] | None:

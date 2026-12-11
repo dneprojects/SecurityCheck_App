@@ -262,7 +262,7 @@ Gemeldet wird zum Beispiel ein neues Konto, ein neuer Administrator, ein entfern
 
 ### Meldungen
 
-Die Tabelle zeigt je Meldung einen Farbpunkt für die [Stufe](#schweregrade), die Zeit und den Text. Ein Klick auf eine Meldung öffnet ihre Karte unter **Details**.
+Die Tabelle zeigt je Meldung einen Farbpunkt für die [Stufe](#schweregrade), die Zeit und den Text. Ein Klick auf eine Meldung öffnet ihre Karte unter **Details**. Kennen Router oder Heimnetz den Namen eines Geräts, nennt die Meldung ihn, etwa „Neues Gerät im Heimnetz: tv-wohnzimmer“. Sonst stehen dort Adresse und Hersteller-Kennung; die Karte zeigt alle drei.
 
 1. Meldung prüfen. War die Änderung gewollt, bei **Bekannt** einen Haken setzen.
 2. **Speichern** drücken. → Die Meldung wandert nach „Als bekannt markiert“.

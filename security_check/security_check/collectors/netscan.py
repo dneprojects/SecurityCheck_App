@@ -375,7 +375,8 @@ def read_arp(path: Path = ARP_TABLE) -> dict[str, str]:
     return result
 
 
-async def _reverse_name(ip: str) -> str | None:
+async def reverse_name(ip: str) -> str | None:
+    """Name of a device as the name service of the home network knows it."""
     loop = asyncio.get_running_loop()
     try:
         name, _ = await asyncio.wait_for(loop.getnameinfo((ip, 0)), 1.5)
@@ -437,7 +438,7 @@ async def scan_lan(
             open_ports = sorted(p for p, state in states.items() if state == "open")
             probes = await asyncio.gather(*(probe_port(session, host, p, rules) for p in open_ports))
             mac = arp.get(host)
-            name = await _reverse_name(host)
+            name = await reverse_name(host)
             known = [info for info in (by_ip.get(host), by_mac.get(mac or "")) if info]
             return {
                 "ip": host,

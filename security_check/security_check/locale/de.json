@@ -2199,10 +2199,13 @@
       "app_new": "Neue App: {name} ({rights})",
       "app_rights": "App mit mehr Rechten: {name} ({rights})",
       "app_unprotected": "Schutzmodus abgeschaltet: {name}",
-      "device_new": "Neues Gerät im Heimnetz: {ip} {name} ({oui})",
-      "device_roaming": "Neues Gerät mit wechselnder Adresse: {ip} {name}",
+      "device_new": "Neues Gerät im Heimnetz: {ip} ({oui})",
+      "device_new_named": "Neues Gerät im Heimnetz: {name}",
+      "device_roaming": "Neues Gerät mit wechselnder Adresse: {ip}",
+      "device_roaming_named": "Neues Gerät mit wechselnder Adresse: {name}",
       "host_port_new": "Neuer offener Port am HA-Host: {port}",
-      "device_port_new": "Neuer offener Port: {ip}:{port} {name}",
+      "device_port_new": "Neuer offener Port: {ip}:{port}",
+      "device_port_new_named": "Neuer offener Port: {name}, Port {port}",
       "forward_new": "Neue Portfreigabe: {protocol} {external} auf {target}:{internal}"
     },
     "params": {

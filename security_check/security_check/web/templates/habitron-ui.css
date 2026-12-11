@@ -1,5 +1,5 @@
 /*!
- * Habitron UI 0.53.1 - shared look of Smart Configurator, SEA and Security Check.
+ * Habitron UI 0.54.0 - shared look of Smart Configurator, SEA and Security Check.
  * Single source: repo Habitron_UI. Apps hold a copy; never edit the copy,
  * change it here and run tools/sync.py.
  *
@@ -454,6 +454,14 @@ details.hb-legend > .hb-kv > dd { font-weight: 400; text-align: left; max-width:
 .hb-kpi .hb-kpi-value { font-size: 22px; font-weight: 600; }
 /* key figures are short: they pack tighter than other grid content */
 .hb-grid:has(> .hb-kpi) { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--hb-s3); }
+
+/* two cards side by side in a wide window; their parts share the rows, so
+   headings, chips and buttons line up. Narrower: one under the other. A card
+   with more than 6 parts: --hb-pair-rows on .hb-cardpair. */
+@media (min-width: 1041px) {
+  .hb-cardpair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--hb-s4); margin-bottom: var(--hb-s4); }
+  .hb-cardpair > .hb-card { display: grid; grid-template-rows: subgrid; grid-row: span var(--hb-pair-rows, 6); align-content: start; margin: 0; }
+}
 
 /* picture tiles: a choice of things with a photo (modules, devices) */
 .hb-tiles { display: grid; gap: var(--hb-s3); grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }

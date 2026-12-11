@@ -93,7 +93,7 @@ def test_changes_are_reported_once(config, rules):
     texts = Texts("de")
     lines = sorted(watch.text(texts, e) for e in events)
     assert "Neue App: Harmlos" in lines and "Neue App: Werkzeug (SYS_ADMIN, full_access)" in lines
-    assert "Neue Portfreigabe: TCP 8123 auf 192.168.1.10:8123" in lines and "Neuer offener Port: 192.168.1.20:23 kamera" in lines
+    assert "Neue Portfreigabe: TCP 8123 auf 192.168.1.10:8123" in lines and "Neuer offener Port: kamera, Port 23" in lines
     assert "Neues langlebiges Token: skript (Tom)" in lines and "App mit mehr Rechten: Terminal (host_network)" in lines
     assert watch.compare(state, watch.snapshot(later, ARP, SALT), rules, NOW + timedelta(minutes=30)) == []
 
@@ -150,6 +150,27 @@ def test_a_new_device_is_reported_at_its_second_run(config, rules):
     assert watch.counts(state)["devices"] == 2 and watch.counts(state)["host_ports"] == 2
     assert watch.compare(state, watch.snapshot(facts, more, SALT), rules, NOW + 2 * month + step) == []
     assert len(watch.compare(state, watch.snapshot(facts, more, SALT), rules, NOW + 2 * month + 2 * step)) == 2
+
+
+def test_a_new_device_carries_the_name_a_run_knew(config, rules):
+    state: dict = {}
+    facts = _facts(config, rules)
+    watch.compare(state, watch.snapshot(facts, ARP, SALT), rules, NOW)
+    more = {**ARP, "192.168.1.50": "00:aa:bb:cc:dd:50", "192.168.1.51": "02:aa:bb:cc:dd:51"}
+    named = copy.deepcopy(facts)
+    named["router"]["tr064"]["hosts"].append({"ip": "192.168.1.50", "name": "drucker"})
+    named["lan"]["hosts"].append({"ip": "192.168.1.51", "name": "tablet", "ports": []})
+    step = timedelta(minutes=15)
+    assert watch.compare(state, watch.snapshot(named, more, SALT), rules, NOW + step) == []
+    assert sorted(state["names"].values()) == ["drucker", "tablet"]
+    quick = copy.deepcopy(facts)
+    quick.update(lan=None, router=None)  # the run that reports reads no names
+    events = watch.compare(state, watch.snapshot(quick, more, SALT), rules, NOW + 2 * step)
+    texts = Texts("de")
+    assert sorted(watch.text(texts, e) for e in events) == ["Neues Gerät im Heimnetz: drucker", "Neues Gerät mit wechselnder Adresse: tablet"]
+    new = next(e for e in events if e["kind"] == "device_new")
+    assert watch.details(texts, new) == [("Adresse", "192.168.1.50"), ("Name", "drucker"), ("Hersteller-Kennung", "00:aa:bb")]
+    assert state["names"] == {} and "drucker" in [d["name"] for d in state["known"]["devices"].values()]
 
 
 def test_round_is_due_once_a_night():
@@ -213,8 +234,14 @@ def test_runs_in_the_app_and_tells_home_assistant(config, tmp_path, rules):
     async def go():
         FakeCore.calls, FakeCore.fail = [], False
         arp = {"127.0.0.2": "00:11:22:33:44:02"}
+        asked: list[str] = []
+
+        async def name_of(ip):
+            asked.append(ip)
+            return {"127.0.0.3": "tablet"}.get(ip)
+
         async with Stage() as stage:
-            app = _client_app(config, tmp_path, stage, rules, notifier=FakeCore, arp_reader=lambda: dict(arp))
+            app = _client_app(config, tmp_path, stage, rules, notifier=FakeCore, arp_reader=lambda: dict(arp), name_reader=name_of)
             sc = app[APP]
             now = datetime(2026, 12, 10, 12, 0).astimezone()
             assert await watcher.tick(sc, now) is None  # switched off
@@ -250,6 +277,7 @@ def test_runs_in_the_app_and_tells_home_assistant(config, tmp_path, rules):
 
             second = await watcher.tick(sc, now + timedelta(minutes=40))
             assert [(e["kind"], e["level"]) for e in second] == [("device_new", "info")]
+            assert FakeCore.calls[2][1]["text"] == "Neues Gerät im Heimnetz: tablet" and asked == ["127.0.0.3"]  # asked once, at the first sight
             assert [c[0] for c in FakeCore.calls] == ["event", "notification", "event"]  # a hint changes no notification
 
             # Home Assistant does not answer: the events are kept all the same
@@ -429,7 +457,7 @@ def test_overview_shows_the_live_score_and_a_check_runs_the_watcher(config, tmp_
         async with TestClient(TestServer(_client_app(config, tmp_path))) as client:
             store = client.server.app[APP]["watch"]
             html = await (await client.get("/")).text()
-            assert '<div class="scores">' in html and html.count('<section class="hb-card result"') == 2
+            assert '<div class="hb-cardpair">' in html and html.count('<section class="hb-card result"') == 2
             assert "<h2>Live Score</h2>" in live(html) and "Wächter aus" in live(html) and 'class="shield grey big"' in live(html)
             assert '<a class="hb-btn" href="watch">Wächter öffnen</a>' in live(html) and 'href="settings#waechter"' in live(html)
             await client.post("/scan", data={"csrf": _csrf(html)}, allow_redirects=False)
