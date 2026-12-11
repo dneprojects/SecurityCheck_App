@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.12
+
+- Wächter: Ports eines neu gemeldeten Geräts werden ohne eigene Meldung gelernt.
+
 ## 0.8.11
 
 - Wächter: Meldungen zu Geräten nennen den Gerätenamen statt Adresse und Hersteller-Kennung, wenn Router oder Heimnetz ihn kennen.

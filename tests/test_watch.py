@@ -173,6 +173,37 @@ def test_a_new_device_carries_the_name_a_run_knew(config, rules):
     assert state["names"] == {} and "drucker" in [d["name"] for d in state["known"]["devices"].values()]
 
 
+def test_ports_of_a_new_device_are_learned_without_an_event(config, rules):
+    state: dict = {}
+    facts = _facts(config, rules)
+    watch.compare(state, watch.snapshot(facts, ARP, SALT), rules, NOW)
+    more = {**ARP, "192.168.1.50": "00:aa:bb:cc:dd:50"}
+    quick = copy.deepcopy(facts)
+    quick.update(lan=None)
+    step = timedelta(minutes=15)
+    # first seen in a run that reads the ports: the device waits, its ports are learned
+    full = copy.deepcopy(facts)
+    full["lan"]["hosts"].append({"ip": "192.168.1.50", "name": "drucker", "ports": [{"port": 631}]})
+    assert watch.compare(state, watch.snapshot(full, more, SALT), rules, NOW + step) == []
+    events = watch.compare(state, watch.snapshot(quick, more, SALT), rules, NOW + 2 * step)
+    assert _kinds(events) == [("device_new", "info")]
+    # the next run with ports: what the new device offers is no event, a port after that is
+    full["lan"]["hosts"][-1]["ports"].append({"port": 80})
+    assert watch.compare(state, watch.snapshot(full, more, SALT), rules, NOW + 3 * step) == []
+    assert not any(d.get("fresh") for d in state["known"]["devices"].values())
+    full["lan"]["hosts"][-1]["ports"].append({"port": 23})
+    events = watch.compare(state, watch.snapshot(full, more, SALT), rules, NOW + 4 * step)
+    assert [watch.text(Texts("de"), e) for e in events] == ["Neuer offener Port: drucker, Port 23"]
+    # a new device that is away when the ports are read keeps its mark
+    later = {**more, "192.168.1.60": "00:aa:bb:cc:dd:60"}
+    watch.compare(state, watch.snapshot(quick, later, SALT), rules, NOW + 5 * step)
+    assert _kinds(watch.compare(state, watch.snapshot(quick, later, SALT), rules, NOW + 6 * step)) == [("device_new", "info")]
+    assert watch.compare(state, watch.snapshot(full, more, SALT), rules, NOW + 7 * step) == []
+    full["lan"]["hosts"].append({"ip": "192.168.1.60", "name": "", "ports": [{"port": 8080}]})
+    assert watch.compare(state, watch.snapshot(full, later, SALT), rules, NOW + 8 * step) == []
+    assert watch.counts(state)["device_ports"] == 6
+
+
 def test_round_is_due_once_a_night():
     night = datetime(2026, 12, 10, 3, 0).astimezone()
     assert watch.round_due({}, night.replace(hour=14))  # never made

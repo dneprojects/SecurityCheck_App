@@ -194,7 +194,10 @@ def compare(state: dict[str, Any], seen: dict[str, Any], rules: dict[str, Any], 
         named: dict[str, str] = {}
         for key, item in devices.items():
             if before is None or key in merged:
-                merged[key] = {**item, "name": item["name"] or (merged.get(key) or {}).get("name", ""), "seen": today}
+                old = merged.get(key) or {}
+                merged[key] = {**item, "name": item["name"] or old.get("name", ""), "seen": today}
+                if old.get("fresh"):
+                    merged[key]["fresh"] = True
                 continue
             name = item["name"] or names.get(key, "")
             times = pending.get(key, 0) + 1
@@ -203,7 +206,7 @@ def compare(state: dict[str, Any], seen: dict[str, Any], rules: dict[str, Any], 
                 if name:
                     named[key] = name
                 continue
-            merged[key] = {**item, "name": name, "seen": today}
+            merged[key] = {**item, "name": name, "seen": today, "fresh": True}
             report("device_roaming" if item["random"] else "device_new", "info", ip=item["ip"], name=name, oui=item["oui"])
         known["devices"] = merged
         pending.clear()
@@ -211,8 +214,18 @@ def compare(state: dict[str, Any], seen: dict[str, Any], rules: dict[str, Any], 
         names.clear()
         names.update(named)
 
+    # ports of a device that is new itself are learned without an event
+    fresh = set(pending) | {key for key, item in (known.get("devices") or {}).items() if item.get("fresh")}
+
+    def new_device_port(key: str, item: dict[str, Any]) -> None:
+        if key.split("/")[0] not in fresh:
+            report("device_port_new", "medium", ip=item["ip"], port=item["port"], name=item["name"])
+
     grow("host_ports", lambda key, item: report("host_port_new", "medium", port=item["port"], label=item["label"]))
-    grow("device_ports", lambda key, item: report("device_port_new", "medium", ip=item["ip"], port=item["port"], name=item["name"]))
+    grow("device_ports", new_device_port)
+    if seen.get("device_ports") is not None:
+        for key in devices or {}:  # this run has looked at the ports of these devices
+            known["devices"].get(key, {}).pop("fresh", None)
     grow(
         "forwards",
         lambda key, item: report(
